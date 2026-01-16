@@ -14,9 +14,9 @@ export default defineNuxtPlugin(() => {
   const baseApi = $fetch.create({
     baseURL: config.public.apiBase,
     async onRequest({ options }) {
-      if (session.value?.accessToken) {
+      if (session.value?.tokens?.accessToken) {
         const headers = new Headers(options.headers)
-        headers.set('Authorization', `Bearer ${session.value.accessToken}`)
+        headers.set('Authorization', `Bearer ${session.value.tokens.accessToken}`)
         options.headers = headers
       }
     }

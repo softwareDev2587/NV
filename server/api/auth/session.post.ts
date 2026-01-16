@@ -1,12 +1,11 @@
 import type { Session } from "~/modules/auth/domain/Session"
 
 export default defineEventHandler(async (event) => {
-  const { user, tokens } = await readBody<Session>(event)
+  const session = await readBody<Session>(event)
 
   await setUserSession(event, {
-    user,
-    accessToken: tokens.accessToken,
-    refreshToken: tokens.refreshToken,
+    user: session.user,
+    tokens: session.tokens,
     loggedInAt: Date.now()
   })
 

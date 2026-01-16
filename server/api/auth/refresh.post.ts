@@ -1,6 +1,4 @@
-import { buildSession } from "~/modules/auth/domain"
-import { SessionDto } from "~/modules/auth/infra"
-
+import { AUTH_API_PATHS } from "~/modules/auth/infra/authApiPaths"
 
 export default defineEventHandler(async (event) => {
   const config = useRuntimeConfig()
@@ -14,7 +12,7 @@ export default defineEventHandler(async (event) => {
   }
 
   try {
-    const refreshedToken = await $fetch<{ accessToken: string, refreshToken: string }>(`${config.public.apiBase}/user/auth/refresh-token`, {
+    const refreshedToken = await $fetch<{ accessToken: string, refreshToken: string }>(`${config.public.apiBase}${AUTH_API_PATHS.refreshToken}`, {
       method: 'POST',
       body: { refreshToken: session.refreshToken }
     })

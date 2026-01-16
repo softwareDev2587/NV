@@ -13,13 +13,15 @@
       <UFormField :label="$t('components.loginForm.password')" name="password">
         <UInput class="w-full" v-model="state.password" type="password" :disabled="loading" />
       </UFormField>
-      <div class="flex justify-end">
+      <div class="flex justify-between items-center">
+        <NuxtLink to="/recover" class="text-cosec-300 text-xs">
+          {{ $t('components.loginForm.resetPasswordCta') }}
+        </NuxtLink>
         <UButton size="lg" type="submit" :loading="loading">
-          {{ loading ? 'Iniciando sesión...' : 'Iniciar sesión' }}
+          {{ $t('components.loginForm.submitCta') }}
         </UButton>
       </div>
     </UForm>
-    <!-- <template #footer> </template> -->
   </UCard>
 </template>
 
@@ -43,14 +45,9 @@ const state = reactive<Partial<FormSchema>>({
 })
 
 async function onSubmit(event: FormSubmitEvent<FormSchema>) {
-  try {
-    await login({
-      username: event.data.email,
-      password: event.data.password
-    })
-  } catch (error) {
-    // Error is handled in useAuth composable
-    console.error('Login error:', error)
-  }
+  await login({
+    username: event.data.email,
+    password: event.data.password
+  })
 }
 </script>

@@ -1,4 +1,4 @@
-import type { LoginCommand, SessionDto } from "."
+import type { LoginCommand, RecoverPasswordCommand, SessionDto } from "."
 import { buildSession } from "../domain"
 import { AUTH_API_PATHS } from "./authApiPaths"
 
@@ -12,9 +12,13 @@ export const authRepository = () => {
         method: 'POST',
         body: credentials,
       })
-
-
       return buildSession(response)
+    },
+    recoverPassword: async (credentials: RecoverPasswordCommand) => {
+      await $api(AUTH_API_PATHS.recoverPassword, {
+        method: 'POST',
+        body: credentials,
+      })
     }
   }
 }

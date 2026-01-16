@@ -15,7 +15,7 @@
           </template>
         </DashboardSubMenu>
       </template>
-      <!-- <template #body>
+      <template #body>
         <UPageHero
           :title="'Nuxt ' + store.getCount + ' Template'"
           :description="`Bienvenido, ${user?.name || user?.email || 'Usuario'}!`"
@@ -28,13 +28,13 @@
               </template>
               <div class="space-y-2">
                 <p><strong>Email:</strong> {{ user.email }}</p>
-                <p><strong>Nombre:</strong> {{ user.name }}</p>
+                <p><strong>Nombre:</strong> {{ user.fullName }}</p>
                 <p><strong>ID:</strong> {{ user.id }}</p>
               </div>
             </UCard>
           </div>
         </UPageHero>
-      </template> -->
+      </template>
     </UDashboardPanel>
   </div>
 </template>
@@ -46,6 +46,8 @@ definePageMeta({
 
 const store = useTestStore()
 const { user, logout } = useAuth()
+
+console.log(user.value)
 
 const handleLogout = async () => {
   await logout()
