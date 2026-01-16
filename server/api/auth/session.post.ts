@@ -1,20 +1,16 @@
-export default defineEventHandler(async (event) => {
-  const { user, accessToken, refreshToken } = await readBody<{
-    user: any
-    accessToken: string
-    refreshToken: string
-  }>(event)
+import type { Session } from "~/modules/auth/domain/Session"
 
-  // This endpoint receives the auth data from the client after external backend login
-  // and sets it in the nuxt-auth-utils session
+export default defineEventHandler(async (event) => {
+  const { user, tokens } = await readBody<Session>(event)
+
   await setUserSession(event, {
     user,
-    accessToken,
-    refreshToken,
+    accessToken: tokens.accessToken,
+    refreshToken: tokens.refreshToken,
     loggedInAt: Date.now()
   })
 
   return {
-    success: true
+    success: true,
   }
 })

@@ -8,6 +8,6 @@
 
 <script setup lang="ts">
 useHead({
-  title: 'My Nuxt App Template' // TODO: Change this
+  title: 'Nicolás y Valero'
 })
 </script>

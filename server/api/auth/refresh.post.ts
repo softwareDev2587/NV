@@ -1,13 +1,6 @@
-interface RefreshResponse {
-  user?: {
-    id: string
-    email: string
-    name: string
-    [key: string]: unknown
-  }
-  accessToken: string
-  refreshToken?: string
-}
+import { buildSession } from "~/modules/auth/domain"
+import { SessionDto } from "~/modules/auth/infra"
+
 
 export default defineEventHandler(async (event) => {
   const config = useRuntimeConfig()
@@ -21,27 +14,20 @@ export default defineEventHandler(async (event) => {
   }
 
   try {
-    // Call external backend to refresh the token
-    const refreshed = await $fetch<RefreshResponse>(`${config.public.apiBase}/auth/refresh`, {
+    const refreshedToken = await $fetch<{ accessToken: string, refreshToken: string }>(`${config.public.apiBase}/user/auth/refresh-token`, {
       method: 'POST',
       body: { refreshToken: session.refreshToken }
     })
 
-    // Use backend user if returned, otherwise keep the existing one
-    const user = refreshed.user ?? session.user
-
     await setUserSession(event, {
       ...session,
-      user,
-      accessToken: refreshed.accessToken,
-      refreshToken: refreshed.refreshToken ?? session.refreshToken,
+      accessToken: refreshedToken.accessToken,
+      refreshToken: refreshedToken.refreshToken,
       loggedInAt: Date.now()
     })
 
     return {
-      user,
-      accessToken: refreshed.accessToken,
-      refreshToken: refreshed.refreshToken ?? session.refreshToken
+      accessToken: refreshedToken.accessToken,
     }
   } catch (error: any) {
     await clearUserSession(event)

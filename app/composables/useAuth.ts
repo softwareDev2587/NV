@@ -1,54 +1,47 @@
-import type { AuthResponse, LoginRequest } from '~/types/auth'
+import { authRepository } from "~/modules/auth/infra"
+import type { LoginCommand } from "~/modules/auth/infra/command"
+import type { Error } from "~/modules/shared/infra/Error"
+import type { FetchError } from "ofetch"
 
 export const useAuth = () => {
-  const { $api } = useNuxtApp()
   const router = useRouter()
-
   const { loggedIn, user, clear, fetch: fetchSession } = useUserSession()
+  const loading = ref(false)
+  const { showError } = useErrorToast()
 
-  const login = async (credentials: LoginRequest) => {
+  const login = async (credentials: LoginCommand) => {
+    loading.value = true
+
     try {
-      const response = await $api<AuthResponse>('/auth/login', {
-        method: 'POST',
-        body: credentials
-      })
+      const userSession = await authRepository().login(credentials)
+
       await $fetch('/api/auth/session', {
         method: 'POST',
-        body: {
-          user: response.user,
-          accessToken: response.accessToken,
-          refreshToken: response.refreshToken
-        }
+        body: userSession
       })
 
       await fetchSession()
 
       await router.push('/')
 
-      return response
-    } catch (error: any) {
-      throw error
+    } catch (err) {
+      const error = err as FetchError<Error>
+      showError(error.data?.errorCode || '')
+    } finally {
+      loading.value = false
     }
   }
 
   const logout = async () => {
-    try {
-      await $api('/auth/logout', {
-        method: 'POST'
-      }).catch(() => {})
-
-      await clear()
-
-      await router.push('/login')
-    } catch (error: any) {
-      throw error
-    }
+    await clear()
+    await router.push('/login')
   }
 
   return {
     loggedIn,
     user,
+    loading,
     login,
-    logout
+    logout,
   }
 }

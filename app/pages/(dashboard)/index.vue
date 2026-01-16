@@ -15,7 +15,7 @@
           </template>
         </DashboardSubMenu>
       </template>
-      <template #body>
+      <!-- <template #body>
         <UPageHero
           :title="'Nuxt ' + store.getCount + ' Template'"
           :description="`Bienvenido, ${user?.name || user?.email || 'Usuario'}!`"
@@ -34,7 +34,7 @@
             </UCard>
           </div>
         </UPageHero>
-      </template>
+      </template> -->
     </UDashboardPanel>
   </div>
 </template>

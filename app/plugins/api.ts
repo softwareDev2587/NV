@@ -29,15 +29,14 @@ export default defineNuxtPlugin(() => {
 
     refreshPromise = (async () => {
       try {
-        const refreshed = await $fetch<{ accessToken: string } | null>('/api/auth/refresh', {
+        const refreshedToken = await $fetch<{ accessToken: string } | null>('/api/auth/refresh', {
           method: 'POST'
         })
 
-        // Sync session on the client after server-side refresh
         await fetchSession()
 
-        return refreshed?.accessToken || null
-      } catch (_error) {
+        return refreshedToken?.accessToken || null
+      } catch (e) {
         return null
       } finally {
         refreshPromise = null
@@ -73,11 +72,10 @@ export default defineNuxtPlugin(() => {
           const headers = new Headers((rest.headers as HeadersInit) || {})
           headers.set('Authorization', `Bearer ${newToken}`)
 
-          return baseApi<T>(request as unknown as RequestInfo, {
+          return (await baseApi<T>(request as unknown as RequestInfo, {
             ...rest,
-            headers,
-            _retry: true
-          })
+            headers
+          })) as T
         }
 
         await handleSessionExpired()

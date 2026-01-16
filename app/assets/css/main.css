@@ -2,30 +2,29 @@
 @import '@nuxt/ui';
 @import './transitions.css';
 
-/* TODO: Change this colors */
 /* Generate Custom Colors https://www.tints.dev/palette/v1:Z29sZHxGQkJGMjR8MzAwfHB8MHwwfDB8MTAwfGE */
 @theme static {
-  --color-copri-50: oklch(0.936 0.103 155.74);
-  --color-copri-100: oklch(0.881 0.21 155.69);
-  --color-copri-200: oklch(0.786 0.192 155.63);
-  --color-copri-300: oklch(0.705 0.172 155.76);
-  --color-copri-400: oklch(0.62 0.152 155.6);
-  --color-copri-500: oklch(0.545 0.133 155.6);
-  --color-copri-600: oklch(0.461 0.112 155.71);
-  --color-copri-700: oklch(0.376 0.091 156.12);
-  --color-copri-800: oklch(0.293 0.071 155.77);
-  --color-copri-900: oklch(0.218 0.053 155.73);
-  --color-copri-950: oklch(0.172 0.042 156.2);
+  --color-copri-50: oklch(0.967 0.018 64.95);
+  --color-copri-100: oklch(0.925 0.043 64.99);
+  --color-copri-200: oklch(0.848 0.099 70.2);
+  --color-copri-300: oklch(0.774 0.129 74.09);
+  --color-copri-400: oklch(0.694 0.115 74.05);
+  --color-copri-500: oklch(0.62 0.103 74.1);
+  --color-copri-600: oklch(0.521 0.087 74.14);
+  --color-copri-700: oklch(0.424 0.071 74.39);
+  --color-copri-800: oklch(0.33 0.055 75.04);
+  --color-copri-900: oklch(0.235 0.039 73.84);
+  --color-copri-950: oklch(0.189 0.031 71.68);
 
-  --color-cosec-50: oklch(0.97 0.031 165.26);
-  --color-cosec-100: oklch(0.93 0.077 164.65);
-  --color-cosec-200: oklch(0.871 0.122 164.59);
-  --color-cosec-300: oklch(0.779 0.108 164.46);
-  --color-cosec-400: oklch(0.686 0.096 164.76);
-  --color-cosec-500: oklch(0.593 0.083 164.13);
-  --color-cosec-600: oklch(0.5 0.07 164.59);
-  --color-cosec-700: oklch(0.416 0.058 165.05);
-  --color-cosec-800: oklch(0.323 0.046 163.49);
-  --color-cosec-900: oklch(0.228 0.031 165.79);
-  --color-cosec-950: oklch(0.175 0.025 161.4);
+  --color-cosec-50: #f1f1f1;
+  --color-cosec-100: #e5e5e5;
+  --color-cosec-200: #cccccc;
+  --color-cosec-300: #b0b0b0;
+  --color-cosec-400: #989898;
+  --color-cosec-500: #818181;
+  --color-cosec-600: #6a6a6a;
+  --color-cosec-700: #525252;
+  --color-cosec-800: #3e3e3e;
+  --color-cosec-900: #2a2a2a;
+  --color-cosec-950: #1f1f1f;
 }
