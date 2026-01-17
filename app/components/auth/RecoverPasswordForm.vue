@@ -10,7 +10,10 @@
         <UInput class="w-full" v-model="state.email" :disabled="loading" />
       </UFormField>
 
-      <div class="flex justify-end">
+      <div class="flex justify-between items-center">
+        <NuxtLink to="/login" class="text-cosec-300 text-xs">
+          {{ $t('components.recoverPasswordForm.goBackCta') }}
+        </NuxtLink>
         <UButton size="lg" type="submit" :loading="loading">
           {{ $t('components.recoverPasswordForm.submitCta') }}
         </UButton>

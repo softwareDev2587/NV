@@ -20,7 +20,7 @@ export default {
     recoverPasswordForm: {
       email: 'Correo electrónico',
       submitCta: 'Recuperar contraseña',
-
+      goBackCta: 'Volver al inicio',
       successTitle: 'Completado',
       successMessage: 'Se ha enviado un correo electrónico con un enlace para restablecer tu contraseña.',
       rules: {
