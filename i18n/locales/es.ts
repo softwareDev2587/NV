@@ -31,12 +31,14 @@ export default {
     }
   },
   error: {
-    404: 'No encontrado',
-    401: 'No autorizado',
-    403: 'Prohibido',
-    500: 'Error interno del servidor',
     nyv: {
+      common: {
+        unauthorized: 'No autorizado',
+      },
+      user: {
+        not_found: 'Usuario no encontrado'
+      }
+    },
 
-    }
   }
 }
