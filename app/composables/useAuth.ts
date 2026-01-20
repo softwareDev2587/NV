@@ -1,7 +1,7 @@
-import { authRepository } from "~/modules/auth/infra"
-import type { LoginCommand, RecoverPasswordCommand } from "~/modules/auth/infra/command"
-import type { Error } from "~/modules/shared/infra/Error"
-import type { FetchError } from "ofetch"
+import { authRepository } from '~/modules/auth/infra'
+import type { LoginCommand, RecoverPasswordCommand } from '~/modules/auth/infra/command'
+import type { Error } from '~/modules/shared/infra/Error'
+import type { FetchError } from 'ofetch'
 
 export const useAuth = () => {
   const { loggedIn, user, clear, fetch: fetchSession } = useUserSession()
@@ -26,7 +26,6 @@ export const useAuth = () => {
       loading.value = false
 
       await router.push('/')
-
     } catch (err) {
       const error = err as FetchError<Error>
       showError(error.data?.errorCode || '')
@@ -64,6 +63,6 @@ export const useAuth = () => {
     loading,
     login,
     recoverPassword,
-    logout,
+    logout
   }
 }

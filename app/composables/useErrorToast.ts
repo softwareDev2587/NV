@@ -7,8 +7,7 @@ export const useErrorToast = () => {
       title: 'Error',
       description: t(errorMessage),
       closeIcon: true,
-      color: 'error',
-
+      color: 'error'
     })
   }
 

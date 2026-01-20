@@ -1,20 +1,20 @@
-import type { UserDto } from "../infra";
+import type { UserDto } from '../infra'
 
 type UserRole = 'admin' | 'commercial' | 'coordinator' | 'read_only'
 
 export type User = {
-  id: string;
-  fullName: string;
-  email: string;
-  name: string;
-  surname: string;
-  surname2: string | null;
-  avatar: string | null;
-  role: UserRole;
+  id: string
+  fullName: string
+  email: string
+  name: string
+  surname: string
+  surname2: string | null
+  avatar: string | null
+  role: UserRole
   identityDocument: {
-    type: string;
-    number: string;
-  } | null;
+    type: string
+    number: string
+  } | null
 }
 
 export const buildUser = (userDto: UserDto): User => {
@@ -27,9 +27,11 @@ export const buildUser = (userDto: UserDto): User => {
     fullName: `${userDto.name} ${userDto.surname}${userDto.surname2 ? ` ${userDto.surname2}` : ''}`,
     avatar: userDto.avatar,
     role: userDto.role,
-    identityDocument: userDto.identityDocument ? {
-      type: userDto.identityDocument.type,
-      number: userDto.identityDocument.number,
-    } : null,
+    identityDocument: userDto.identityDocument
+      ? {
+          type: userDto.identityDocument.type,
+          number: userDto.identityDocument.number
+        }
+      : null
   }
 }

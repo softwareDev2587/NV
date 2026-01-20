@@ -16,9 +16,9 @@
     <template #footer="{ collapsed }">
       <UButton
         :avatar="{
-          src: 'https://github.com/benjamincanac.png'
+          src: user?.avatar ?? undefined
         }"
-        :label="collapsed ? undefined : 'Alfred'"
+        :label="collapsed ? undefined : user?.name"
         color="neutral"
         variant="ghost"
         class="w-full"
@@ -30,53 +30,14 @@
 
 <script setup lang="ts">
 import type { NavigationMenuItem } from '@nuxt/ui'
+const { user, logout } = useAuth()
 
 const items: NavigationMenuItem[][] = [
   [
     {
-      label: 'Home',
-      icon: 'i-lucide-house',
-      active: true,
-      to: '/login'
-    },
-    {
-      label: 'Inbox',
-      icon: 'i-lucide-inbox',
-      badge: '4'
-    },
-    {
-      label: 'Contacts',
-      icon: 'i-lucide-users'
-    },
-    {
-      label: 'Settings',
-      icon: 'i-lucide-settings',
-      defaultOpen: true,
-      children: [
-        {
-          label: 'General'
-        },
-        {
-          label: 'Members'
-        },
-        {
-          label: 'Notifications'
-        }
-      ]
-    }
-  ],
-  [
-    {
-      label: 'Feedback',
-      icon: 'i-lucide-message-circle',
-      to: 'https://github.com/nuxt-ui-templates/dashboard',
-      target: '_blank'
-    },
-    {
-      label: 'Help & Support',
-      icon: 'i-lucide-info',
-      to: 'https://github.com/nuxt/ui',
-      target: '_blank'
+      label: $t('sideBar.users'),
+      icon: 'i-lucide-users',
+      to: '/users'
     }
   ]
 ]

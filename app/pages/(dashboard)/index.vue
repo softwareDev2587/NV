@@ -4,12 +4,7 @@
       <template #header>
         <DashboardSubMenu title="Dashboard">
           <template #right>
-            <UButton
-              variant="outline"
-              color="primary"
-              icon="i-lucide-log-out"
-              @click="handleLogout"
-            >
+            <UButton variant="outline" color="primary" icon="i-lucide-log-out">
               Cerrar sesión
             </UButton>
           </template>
@@ -37,8 +32,4 @@ definePageMeta({
 })
 
 const { user, logout } = useAuth()
-
-const handleLogout = async () => {
-  await logout()
-}
 </script>

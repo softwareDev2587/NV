@@ -1,9 +1,9 @@
-import type { UserDto } from "./userDto";
+import type { UserDto } from './userDto'
 
 export type SessionDto = {
-  user: UserDto;
+  user: UserDto
   tokens: {
-    accessToken: string;
-    refreshToken: string;
-  };
+    accessToken: string
+    refreshToken: string
+  }
 }

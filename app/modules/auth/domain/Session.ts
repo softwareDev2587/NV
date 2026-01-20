@@ -1,12 +1,12 @@
-import type { SessionDto } from "../infra";
-import { buildUser, type User } from "./User";
+import type { SessionDto } from '../infra'
+import { buildUser, type User } from './User'
 
 export type Session = {
-  user: User;
+  user: User
   tokens: {
-    accessToken: string;
-    refreshToken: string;
-  };
+    accessToken: string
+    refreshToken: string
+  }
 }
 
 export const buildSession = (sessionDto: SessionDto): Session => {
@@ -14,7 +14,7 @@ export const buildSession = (sessionDto: SessionDto): Session => {
     user: buildUser(sessionDto.user),
     tokens: {
       accessToken: sessionDto.tokens.accessToken,
-      refreshToken: sessionDto.tokens.refreshToken,
-    },
+      refreshToken: sessionDto.tokens.refreshToken
+    }
   }
 }

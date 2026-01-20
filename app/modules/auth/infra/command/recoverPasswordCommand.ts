@@ -1,3 +1,3 @@
 export type RecoverPasswordCommand = {
-    email: string
+  email: string
 }

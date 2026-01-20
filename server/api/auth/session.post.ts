@@ -1,4 +1,4 @@
-import type { Session } from "~/modules/auth/domain/Session"
+import type { Session } from '~/modules/auth/domain/Session'
 
 export default defineEventHandler(async (event) => {
   const session = await readBody<Session>(event)
@@ -10,6 +10,6 @@ export default defineEventHandler(async (event) => {
   })
 
   return {
-    success: true,
+    success: true
   }
 })
