@@ -23,6 +23,7 @@ export const useAuth = () => {
       })
 
       await fetchSession()
+      loading.value = false
 
       await router.push('/')
 
@@ -44,8 +45,8 @@ export const useAuth = () => {
     try {
       await authRepository().recoverPassword(credentials)
       toast.add({
-        title: t('components.recoverPasswordForm.successTitle'),
-        description: t('components.recoverPasswordForm.successMessage'),
+        title: t('auth.recover.successTitle'),
+        description: t('auth.recover.successMessage'),
         color: 'success'
       })
       await router.push('/login')

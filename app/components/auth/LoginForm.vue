@@ -6,19 +6,19 @@
       </figure>
     </template>
     <UForm :schema="schema" :state="state" class="space-y-4" @submit="onSubmit">
-      <UFormField :label="$t('components.loginForm.email')" name="email">
+      <UFormField :label="$t('auth.login.email')" name="email">
         <UInput class="w-full" v-model="state.email" :disabled="loading" />
       </UFormField>
 
-      <UFormField :label="$t('components.loginForm.password')" name="password">
+      <UFormField :label="$t('auth.login.password')" name="password">
         <UInput class="w-full" v-model="state.password" type="password" :disabled="loading" />
       </UFormField>
       <div class="flex justify-between items-center">
         <NuxtLink to="/recover" class="text-cosec-300 text-xs">
-          {{ $t('components.loginForm.resetPasswordCta') }}
+          {{ $t('auth.login.resetPasswordCta') }}
         </NuxtLink>
         <UButton size="lg" type="submit" :loading="loading">
-          {{ $t('components.loginForm.submitCta') }}
+          {{ $t('auth.login.submitCta') }}
         </UButton>
       </div>
     </UForm>
@@ -31,10 +31,10 @@ import type { FormSubmitEvent } from '@nuxt/ui'
 const { login, loading } = useAuth()
 
 const schema = z.object({
-  email: z.email($t('components.loginForm.rules.email.email')),
+  email: z.email($t('auth.login.rules.email.email')),
   password: z
-    .string($t('components.loginForm.rules.password.required'))
-    .min(6, $t('components.loginForm.rules.password.min'))
+    .string($t('auth.login.rules.password.required'))
+    .min(6, $t('auth.login.rules.password.min'))
 })
 
 type FormSchema = z.output<typeof schema>

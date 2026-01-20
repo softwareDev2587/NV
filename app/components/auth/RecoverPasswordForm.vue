@@ -6,16 +6,16 @@
       </figure>
     </template>
     <UForm :schema="schema" :state="state" class="space-y-4" @submit="onSubmit">
-      <UFormField :label="$t('components.recoverPasswordForm.email')" name="email">
+      <UFormField :label="$t('auth.recover.email')" name="email">
         <UInput class="w-full" v-model="state.email" :disabled="loading" />
       </UFormField>
 
       <div class="flex justify-between items-center">
         <NuxtLink to="/login" class="text-cosec-300 text-xs">
-          {{ $t('components.recoverPasswordForm.goBackCta') }}
+          {{ $t('auth.recover.goBackCta') }}
         </NuxtLink>
         <UButton size="lg" type="submit" :loading="loading">
-          {{ $t('components.recoverPasswordForm.submitCta') }}
+          {{ $t('auth.recover.submitCta') }}
         </UButton>
       </div>
     </UForm>
@@ -29,7 +29,7 @@ import type { FormSubmitEvent } from '@nuxt/ui'
 const { recoverPassword, loading } = useAuth()
 
 const schema = z.object({
-  email: z.email($t('components.recoverPasswordForm.rules.email.email'))
+  email: z.email($t('auth.recover.rules.email.email'))
 })
 
 type FormSchema = z.output<typeof schema>
