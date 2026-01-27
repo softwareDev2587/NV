@@ -13,10 +13,7 @@
       <UFormField :label="$t('auth.login.password')" name="password">
         <UInput class="w-full" v-model="state.password" type="password" :disabled="loading" />
       </UFormField>
-      <div class="flex justify-between items-center">
-        <NuxtLink to="/recover" class="text-cosec-300 text-xs">
-          {{ $t('auth.login.resetPasswordCta') }}
-        </NuxtLink>
+      <div class="flex justify-end">
         <UButton size="lg" type="submit" :loading="loading">
           {{ $t('auth.login.submitCta') }}
         </UButton>

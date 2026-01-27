@@ -1,4 +1,4 @@
-const publicRoutes = ['/login', '/recover']
+const publicRoutes = ['/login']
 
 export default defineNuxtRouteMiddleware((to) => {
   const { loggedIn } = useUserSession()

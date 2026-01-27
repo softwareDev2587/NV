@@ -1,5 +1,5 @@
 import { authRepository } from '~/modules/auth/infra'
-import type { LoginCommand, RecoverPasswordCommand } from '~/modules/auth/infra/command'
+import type { LoginCommand } from '~/modules/auth/infra/command'
 import type { Error } from '~/modules/shared/infra/Error'
 import type { FetchError } from 'ofetch'
 
@@ -39,30 +39,11 @@ export const useAuth = () => {
     await router.push('/login')
   }
 
-  const recoverPassword = async (credentials: RecoverPasswordCommand) => {
-    loading.value = true
-    try {
-      await authRepository().recoverPassword(credentials)
-      toast.add({
-        title: t('auth.recover.successTitle'),
-        description: t('auth.recover.successMessage'),
-        color: 'success'
-      })
-      await router.push('/login')
-    } catch (err) {
-      const error = err as FetchError<Error>
-      showError(error.data?.errorCode || '')
-    } finally {
-      loading.value = false
-    }
-  }
-
   return {
     loggedIn,
     user,
     loading,
     login,
-    recoverPassword,
     logout
   }
 }
