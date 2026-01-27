@@ -14,16 +14,31 @@
     </template>
 
     <template #footer="{ collapsed }">
-      <UButton
-        :avatar="{
-          src: user?.avatar ?? undefined
-        }"
-        :label="collapsed ? undefined : user?.name"
-        color="neutral"
-        variant="ghost"
-        class="w-full"
-        :block="collapsed"
-      />
+      <UPopover mode="hover" :content="{ side: 'right' }">
+        <UButton
+          :avatar="{
+            src: user?.avatar ?? '/generic-avatar.png'
+          }"
+          :label="collapsed ? undefined : user?.name"
+          color="neutral"
+          variant="ghost"
+          class="w-full"
+          :block="collapsed"
+        />
+
+        <template #content>
+          <div class="p-2">
+            <UButton
+              label="Cerrar sesión"
+              icon="i-heroicons-arrow-left-on-rectangle"
+              variant="ghost"
+              color="error"
+              block
+              @click="logout"
+            />
+          </div>
+        </template>
+      </UPopover>
     </template>
   </UDashboardSidebar>
 </template>
@@ -31,6 +46,8 @@
 <script setup lang="ts">
 import type { NavigationMenuItem } from '@nuxt/ui'
 const { user, logout } = useAuth()
+
+console.log(user.value)
 
 const items: NavigationMenuItem[][] = [
   [

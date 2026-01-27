@@ -25,13 +25,13 @@ export const buildUser = (userDto: UserDto): User => {
     surname: userDto.surname,
     surname2: userDto.surname2,
     fullName: `${userDto.name} ${userDto.surname}${userDto.surname2 ? ` ${userDto.surname2}` : ''}`,
-    avatar: userDto.avatar,
+    avatar: userDto.avatar ?? null,
     role: userDto.role,
     identityDocument: userDto.identityDocument
       ? {
-          type: userDto.identityDocument.type,
-          number: userDto.identityDocument.number
-        }
+        type: userDto.identityDocument.type,
+        number: userDto.identityDocument.number
+      }
       : null
   }
 }
