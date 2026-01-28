@@ -1,3 +1,4 @@
+import type { UserRoleDto } from "~/modules/users/infra"
 export type UserDto = {
   id: string
   email: string
@@ -12,4 +13,3 @@ export type UserDto = {
   } | null
 }
 
-type UserRoleDto = 'admin' | 'commercial' | 'coordinator' | 'read_only'

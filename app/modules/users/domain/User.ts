@@ -1,5 +1,5 @@
 import type { UserDto } from '../infra/dto/UsersDto'
-import type { UserRole } from '~/modules/auth/domain/UserRole'
+import type { UserRole } from '~/modules/users/domain/UserRole'
 
 export type User = {
   id: string

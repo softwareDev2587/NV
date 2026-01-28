@@ -1,3 +1,4 @@
 export const USERS_API_PATHS = Object.freeze({
-    list: '/users'
+  list: '/users',
+  roles: '/user/roles'
 })

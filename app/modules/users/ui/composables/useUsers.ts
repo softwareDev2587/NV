@@ -1,4 +1,4 @@
-import type { Users } from "../../domain"
+import type { Users, UserRole } from "../../domain"
 import { usersRepository, type UsersQuery } from "../../infra"
 import type { FetchError } from 'ofetch'
 import type { Error } from '~/modules/shared/infra/Error'
@@ -23,7 +23,7 @@ export const useUsers = () => {
   const fetchUsers = async (query?: Partial<UsersQuery>) => {
     loading.value = true
     try {
-      const response = await repository.listUsers({
+      const response = await repository.getUsers({
         page: page.value,
         limit: limit.value,
         ...query
@@ -42,13 +42,29 @@ export const useUsers = () => {
     }
   }
 
+  const roles = ref<UserRole[]>([])
+  const fetchRoles = async () => {
+    loading.value = true
+    try {
+      const response = await repository.getRoles()
+      roles.value = response
+    } catch (err) {
+      const error = err as FetchError<Error>
+      showError(error.data?.errorCode || '')
+    } finally {
+      loading.value = false
+    }
+  }
+
   return {
     users,
+    roles,
     total,
     page,
     limit,
     loading,
     totalUsersByRole,
-    fetchUsers
+    fetchUsers,
+    fetchRoles
   }
 }

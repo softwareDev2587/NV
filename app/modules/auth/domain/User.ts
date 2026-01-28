@@ -1,5 +1,5 @@
 import type { UserDto } from '../infra'
-import type { UserRole } from './UserRole'
+import { buildUserRole, type UserRole } from '~/modules/users/domain/UserRole'
 
 
 export type User = {
@@ -26,7 +26,7 @@ export const buildUser = (userDto: UserDto): User => {
     surname2: userDto.surname2,
     fullName: `${userDto.name} ${userDto.surname}${userDto.surname2 ? ` ${userDto.surname2}` : ''}`,
     avatar: userDto.avatar ?? null,
-    role: userDto.role,
+    role: buildUserRole(userDto.role),
     identityDocument: userDto.identityDocument
       ? {
         type: userDto.identityDocument.type,
