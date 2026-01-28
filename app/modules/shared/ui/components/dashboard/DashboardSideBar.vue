@@ -47,8 +47,6 @@
 import type { NavigationMenuItem } from '@nuxt/ui'
 const { user, logout } = useAuth()
 
-console.log(user.value)
-
 const items: NavigationMenuItem[][] = [
   [
     {

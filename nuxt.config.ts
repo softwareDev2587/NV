@@ -16,6 +16,21 @@ export default defineNuxtConfig({
     'nuxt-auth-utils'
   ],
   css: ['~/assets/css/main.css'],
+
+  components: [
+    {
+      path: '~/modules',
+      pattern: '**/components/**/*.vue',
+      pathPrefix: false
+    },
+    '~/components'
+  ],
+  imports: {
+    dirs: [
+      '~/app/composables',
+      '~/modules/**/composables/**'
+    ]
+  },
   i18n,
   runtimeConfig: {
     public: {
