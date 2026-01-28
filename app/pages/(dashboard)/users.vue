@@ -15,7 +15,22 @@
       </template>
       <template #body>
         <UserKpiList :kpis="totalUsersByRole" class="mb-4" />
-        <UTable :loading="loading" :data="users" class="flex-1" />
+        <UsersTable
+          :users="users"
+          :loading="loading"
+          :page="page"
+          :limit="limit"
+          :total="total"
+          @update:page="
+            (p) => {
+              page = p
+              fetchUsers()
+            }
+          "
+          @edit="console.log('Edit user', $event)"
+          @password="console.log('Change password', $event)"
+          class="flex-1"
+        />
       </template>
     </UDashboardPanel>
     <UsersAddModal v-model="addUserModalIsOpen" />
@@ -24,7 +39,7 @@
 
 <script setup lang="ts">
 const addUserModalIsOpen = ref(false)
-const { users, fetchUsers, loading, totalUsersByRole } = useUsers()
+const { users, fetchUsers, loading, totalUsersByRole, page, limit, total } = useUsers()
 
 onMounted(async () => {
   await fetchUsers()

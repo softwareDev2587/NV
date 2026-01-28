@@ -1,0 +1,152 @@
+<template>
+  <div class="flex flex-col gap-4">
+    <UTable size="sm" :loading="loading" :data="users" :columns="columns" class="w-full" />
+
+    <div class="flex justify-end border-t border-gray-200 dark:border-gray-700 pt-4 px-4">
+      <UPagination v-model="currentPage" :page-count="limit" :total="total" />
+    </div>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { h, resolveComponent, computed } from 'vue'
+import type { TableColumn } from '@nuxt/ui'
+import type { User, UserRole } from '~/modules/users/domain'
+import { formatDate } from '~/modules/shared/utils/date'
+
+const props = defineProps<{
+  users: User[]
+  loading: boolean
+  page: number
+  limit: number
+  total: number
+}>()
+
+const emit = defineEmits<{
+  (e: 'update:page', value: number): void
+  (e: 'update:limit', value: number): void
+  (e: 'edit', user: User): void
+  (e: 'password', user: User): void
+}>()
+
+const { t } = useI18n()
+const UBadge = resolveComponent('UBadge')
+const UButton = resolveComponent('UButton')
+const UAvatar = resolveComponent('UAvatar')
+
+const currentPage = computed({
+  get: () => props.page,
+  set: (value) => emit('update:page', value)
+})
+
+const getRoleColor = (role: UserRole) => {
+  const colors: Record<UserRole, string> = {
+    admin: 'neutral',
+    commercial: 'secondary',
+    coordinator: 'warning',
+    read_only: 'info'
+  }
+  return colors[role] || 'gray'
+}
+
+const columns = computed<TableColumn<User>[]>(() => [
+  {
+    accessorKey: 'fullName',
+    header: t('usersTable.fullName'),
+    cell: ({ row }) => {
+      return h('div', { class: 'flex items-center gap-3' }, [
+        h(UAvatar, {
+          src: row.getValue('avatar') || undefined,
+          alt: row.getValue('fullName'),
+          imgClass: 'object-cover'
+        }),
+        h('span', { class: 'font-medium' }, row.getValue('fullName'))
+      ])
+    }
+  },
+  {
+    accessorKey: 'email',
+    header: t('usersTable.email'),
+    cell: ({ row }) => {
+      const email = row.getValue('email') as string
+      return h(
+        'a',
+        {
+          href: `mailto:${email}`,
+          class: 'hover:underline'
+        },
+        email
+      )
+    }
+  },
+  {
+    accessorKey: 'role',
+    header: t('usersTable.role'),
+    cell: ({ row }) => {
+      const role = row.getValue('role') as UserRole
+      return h(UBadge, { color: getRoleColor(role), variant: 'subtle' }, () =>
+        t(`usersTable.roles.${role}`)
+      )
+    }
+  },
+  {
+    accessorKey: 'isActive',
+    header: t('usersTable.status'),
+    cell: ({ row }) => {
+      const isActive = row.getValue('isActive') as boolean
+      return h(UBadge, { color: isActive ? 'success' : 'error', variant: 'subtle' }, () =>
+        isActive ? t('usersTable.activeState.active') : t('usersTable.activeState.inactive')
+      )
+    }
+  },
+  {
+    accessorKey: 'phoneNumber',
+    header: t('usersTable.phone'),
+    cell: ({ row }) => {
+      const phoneNumber = row.getValue('phoneNumber') as string | null
+      if (!phoneNumber) return h('span', '-')
+
+      return h(
+        'a',
+        {
+          href: `tel:${phoneNumber}`,
+          class: 'hover:underline'
+        },
+        phoneNumber
+      )
+    }
+  },
+  {
+    accessorKey: 'createdAt',
+    header: t('usersTable.createdAt'),
+    cell: ({ row }) => formatDate(row.getValue('createdAt'))
+  },
+  {
+    accessorKey: 'lastInteraction',
+    header: t('usersTable.lastInteraction'),
+    cell: ({ row }) => formatDate(row.getValue('lastInteraction'))
+  },
+  {
+    identifier: 'actions',
+    header: t('usersTable.actions'),
+    cell: ({ row }) => {
+      return h('div', { class: 'flex items-center gap-1' }, [
+        h(UButton, {
+          icon: 'i-heroicons-pencil',
+          size: 'sm',
+          color: 'gray',
+          variant: 'ghost',
+          onClick: () => emit('edit', row.original)
+        }),
+        h(UButton, {
+          icon: 'i-heroicons-key',
+          size: 'sm',
+          color: 'gray',
+          variant: 'ghost',
+          onClick: () => emit('password', row.original)
+        })
+      ])
+    }
+  }
+])
+</script>
