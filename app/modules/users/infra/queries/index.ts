@@ -1,1 +1,1 @@
-export * from './UsersListQuery'
+export * from './UsersQuery'

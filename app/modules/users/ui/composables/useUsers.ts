@@ -1,40 +1,54 @@
-import { usersRepository } from '../modules/users/infra'
-import type { User } from '../modules/users/domain'
-import type { UsersListQuery } from '../modules/users/infra/queries'
+import type { Users } from "../../domain"
+import { usersRepository, type UsersQuery } from "../../infra"
+import type { FetchError } from 'ofetch'
+import type { Error } from '~/modules/shared/infra/Error'
 
 export const useUsers = () => {
-    const users = ref<User[]>([])
-    const total = ref(0)
-    const page = ref(1)
-    const limit = ref(10)
-    const loading = ref(false)
-    const repository = usersRepository()
+  const users = ref<Users['users']>([])
+  const totalUsersByRole = ref<Users['totalByRole']>({
+    all: 0,
+    active: 0,
+    admin: 0,
+    commercial: 0,
+    coordinator: 0,
+    read_only: 0
+  })
+  const total = ref(0)
+  const page = ref(1)
+  const limit = ref(10)
+  const loading = ref(false)
+  const repository = usersRepository()
+  const { showError } = useErrorToast()
 
-    const fetchUsers = async (query?: Partial<UsersListQuery>) => {
-        loading.value = true
-        try {
-            const response = await repository.list({
-                page: page.value,
-                limit: limit.value,
-                ...query
-            })
-            users.value = response.items
-            total.value = response.pagination.total
-            page.value = response.pagination.page
-            limit.value = response.pagination.limit
-        } catch (error) {
-            console.error('Failed to fetch users', error)
-        } finally {
-            loading.value = false
-        }
-    }
+  const fetchUsers = async (query?: Partial<UsersQuery>) => {
+    loading.value = true
+    try {
+      const response = await repository.listUsers({
+        page: page.value,
+        limit: limit.value,
+        ...query
+      })
 
-    return {
-        users,
-        total,
-        page,
-        limit,
-        loading,
-        fetchUsers
+      totalUsersByRole.value = response.totalByRole
+      users.value = response.users
+      total.value = response.pagination.total
+      page.value = response.pagination.page
+      limit.value = response.pagination.limit
+    } catch (err) {
+      const error = err as FetchError<Error>
+      showError(error.data?.errorCode || '')
+    } finally {
+      loading.value = false
     }
+  }
+
+  return {
+    users,
+    total,
+    page,
+    limit,
+    loading,
+    totalUsersByRole,
+    fetchUsers
+  }
 }

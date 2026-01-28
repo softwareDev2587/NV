@@ -1,6 +1,6 @@
 import type { UserDto } from '../infra'
+import type { UserRole } from './UserRole'
 
-type UserRole = 'admin' | 'commercial' | 'coordinator' | 'read_only'
 
 export type User = {
   id: string

@@ -1,22 +1,19 @@
-import type { UsersListQuery } from './queries'
-import type { UsersListResponseDto } from './dto'
-import { buildUser } from '../domain'
-import { USERS_API_PATHS } from './usersApiPaths'
+import { buildUser, buildUsers } from "../domain"
+import type { UsersDto } from "./dto"
+import type { UsersQuery } from "./queries"
+import { USERS_API_PATHS } from "./usersApiPaths"
 
 export const usersRepository = () => {
-    const { $api } = useNuxtApp()
+  const { $api } = useNuxtApp()
 
-    return {
-        list: async (query: UsersListQuery) => {
-            const response = await $api<UsersListResponseDto>(USERS_API_PATHS.list, {
-                method: 'GET',
-                query
-            })
+  return {
+    listUsers: async (query: UsersQuery) => {
+      const response = await $api<UsersDto>(USERS_API_PATHS.list, {
+        method: 'GET',
+        query
+      })
 
-            return {
-                pagination: response.pagination,
-                items: response.items.map(buildUser)
-            }
-        }
+      return buildUsers(response)
     }
+  }
 }

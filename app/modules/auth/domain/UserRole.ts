@@ -1,0 +1,1 @@
+export type UserRole = 'admin' | 'commercial' | 'read_only' | 'coordinator'

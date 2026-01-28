@@ -6,10 +6,8 @@ import type { FetchError } from 'ofetch'
 export const useAuth = () => {
   const { loggedIn, user, clear, fetch: fetchSession } = useUserSession()
   const router = useRouter()
-  const { t } = useI18n()
   const loading = ref(false)
   const { showError } = useErrorToast()
-  const toast = useToast()
 
   const login = async (credentials: LoginCommand) => {
     loading.value = true
