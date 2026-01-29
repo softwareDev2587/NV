@@ -70,7 +70,6 @@ definePageMeta({
 })
 
 const { t } = useI18n()
-const { isAdmin } = useAuth()
 
 useHead({
   title: t('usersPage.title')

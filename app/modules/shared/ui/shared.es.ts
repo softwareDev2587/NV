@@ -1,6 +1,7 @@
 export default {
   sideBar: {
-    users: 'Usuarios'
+    users: 'Usuarios',
+    maps: 'Prospección'
   },
   validation: {
     required: 'Este campo es obligatorio',

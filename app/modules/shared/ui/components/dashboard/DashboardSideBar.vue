@@ -49,7 +49,13 @@ const { user, logout, isAdmin } = useAuth()
 const { t } = useI18n()
 
 const items = computed<NavigationMenuItem[][]>(() => {
-  const mainItems: NavigationMenuItem[] = []
+  const mainItems: NavigationMenuItem[] = [
+    {
+      label: t('sideBar.maps'),
+      icon: 'i-lucide-map',
+      to: '/maps'
+    }
+  ]
 
   if (isAdmin.value) {
     mainItems.push({
