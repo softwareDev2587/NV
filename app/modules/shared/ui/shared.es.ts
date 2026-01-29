@@ -10,10 +10,18 @@ export default {
   error: {
     nyv: {
       common: {
-        unauthorized: 'No autorizado'
+        unauthorized: 'No autorizado',
+        bad_request: 'Validación fallida (faltan campos o tipo inválido).',
+        forbidden: 'No tienes permisos para crear usuarios.'
       },
       user: {
-        not_found: 'Usuario no encontrado'
+        not_found: 'Usuario no encontrado',
+        duplicated: 'El usuario ya existe (normalmente email duplicado).'
+      },
+      shared: {
+        'upload-file': {
+          exception: 'Error al subir el archivo.'
+        }
       }
     }
   }
