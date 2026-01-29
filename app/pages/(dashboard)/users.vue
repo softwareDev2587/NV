@@ -21,6 +21,10 @@
           :page="page"
           :limit="limit"
           :total="total"
+          :roles="roles"
+          v-model:q="q"
+          v-model:roleFilter="roleFilter"
+          v-model:statusFilter="statusFilter"
           @update:page="
             (p) => {
               page = p
@@ -59,23 +63,38 @@
 <script setup lang="ts">
 import type { User } from '~/modules/users/domain'
 
+definePageMeta({
+  layout: 'dashboard'
+})
+
+const { t } = useI18n()
+
+useHead({
+  title: t('usersPage.title')
+})
+
 const addUserModalIsOpen = ref(false)
 const editPasswordModalIsOpen = ref(false)
 const editUserModalIsOpen = ref(false)
 const selectedUserId = ref<string | null>(null)
 const selectedUser = ref<User | null>(null)
 
-const { users, fetchUsers, loading, totalUsersByRole, page, limit, total } = useUsers()
+const {
+  users,
+  fetchUsers,
+  loading,
+  totalUsersByRole,
+  page,
+  limit,
+  total,
+  q,
+  roleFilter,
+  statusFilter,
+  roles,
+  fetchRoles
+} = useUsers()
 
 onMounted(async () => {
-  await fetchUsers()
-})
-
-definePageMeta({
-  layout: 'dashboard'
-})
-
-useHead({
-  title: $t('usersPage.title')
+  await Promise.all([fetchUsers(), fetchRoles()])
 })
 </script>

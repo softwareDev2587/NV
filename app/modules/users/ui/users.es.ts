@@ -61,6 +61,11 @@ export default {
     activeState: {
       active: 'Activo',
       inactive: 'Inactivo'
+    },
+    filters: {
+      searchPlaceholder: 'Buscar usuarios...',
+      allRoles: 'Roles',
+      allStatuses: 'Estados'
     }
   }
 }

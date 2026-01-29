@@ -20,6 +20,9 @@ export const useUsers = () => {
   const page = ref(1)
   const limit = ref(10)
   const loading = ref(false)
+  const q = ref('')
+  const roleFilter = ref<UserRole | 'all'>('all')
+  const statusFilter = ref<'active' | 'inactive' | 'all'>('all')
   const repository = usersRepository()
   const { showError } = useErrorToast()
 
@@ -29,6 +32,9 @@ export const useUsers = () => {
       const response = await repository.getUsers({
         page: page.value,
         limit: limit.value,
+        name: q.value || undefined,
+        role: roleFilter.value === 'all' ? undefined : roleFilter.value,
+        status: statusFilter.value === 'all' ? undefined : statusFilter.value,
         ...query
       })
 
@@ -111,6 +117,20 @@ export const useUsers = () => {
     }
   }
 
+  let searchTimeout: NodeJS.Timeout
+  watch(q, () => {
+    clearTimeout(searchTimeout)
+    searchTimeout = setTimeout(() => {
+      page.value = 1
+      fetchUsers()
+    }, 300)
+  })
+
+  watch([roleFilter, statusFilter], () => {
+    page.value = 1
+    fetchUsers()
+  })
+
   return {
     users,
     roles,
@@ -118,6 +138,9 @@ export const useUsers = () => {
     page,
     limit,
     loading,
+    q,
+    roleFilter,
+    statusFilter,
     totalUsersByRole,
     fetchUsers,
     fetchRoles,

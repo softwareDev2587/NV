@@ -1,3 +1,6 @@
+import type { UserRoleDto } from "./UserRoleDto"
+import type { UserStatusDto } from "./UserStatusDto"
+
 export type UserDto = {
   id: string
   email: string
@@ -7,9 +10,9 @@ export type UserDto = {
   avatar: string
   identityDocumentNumber: string | null
   identityDocumentType: string | null
-  status: 'active' | 'inactive' | 'blocked'
+  status: UserStatusDto
   loginAttempts: number
-  role: 'admin' | 'commercial' | 'read_only' | 'coordinator'
+  role: UserRoleDto
   phoneNumber: string | null
   lastInteraction: string
   createdAt: string

@@ -1,15 +1,36 @@
 <template>
-  <div class="flex flex-col gap-4">
-    <UTable size="sm" :loading="loading" :data="users" :columns="columns" class="w-full" />
+  <div class="flex items-center gap-4">
+    <UInput
+      v-model="inputSearch"
+      icon="i-heroicons-magnifying-glass"
+      :placeholder="t('usersTable.filters.searchPlaceholder')"
+      class="flex-1"
+    />
+    <USelect
+      v-model="roleFilter"
+      :items="roleOptions"
+      :placeholder="t('usersTable.filters.allRoles')"
+      value-key="value"
+      class="w-48"
+    />
+    <USelect
+      v-model="statusFilter"
+      :items="statusOptions"
+      :placeholder="t('usersTable.filters.allStatuses')"
+      value-key="value"
+      class="w-48"
+    />
+  </div>
 
-    <div class="flex justify-end border-t border-gray-200 pt-4 px-4">
-      <UPagination
-        v-model="currentPage"
-        :page-count="limit"
-        :total="total"
-        @update:page="(p) => emit('update:page', p)"
-      />
-    </div>
+  <UTable size="sm" :loading="loading" :data="users" :columns="columns" class="w-full" />
+
+  <div class="flex justify-end">
+    <UPagination
+      v-model="currentPage"
+      :page-count="limit"
+      :total="total"
+      @update:page="(p) => emit('update:page', p)"
+    />
   </div>
 </template>
 
@@ -25,7 +46,12 @@ const props = defineProps<{
   page: number
   limit: number
   total: number
+  roles: UserRole[]
 }>()
+
+const inputSearch = defineModel<string>('q')
+const roleFilter = defineModel<UserRole | 'all'>('roleFilter')
+const statusFilter = defineModel<'active' | 'inactive' | 'all'>('statusFilter')
 
 const emit = defineEmits<{
   (e: 'update:page', value: number): void
@@ -42,6 +68,20 @@ const currentPage = computed({
   get: () => props.page,
   set: (value) => emit('update:page', value)
 })
+
+const roleOptions = computed(() => [
+  { label: t('usersTable.filters.allRoles'), value: 'all' },
+  ...props.roles.map((role) => ({
+    label: t(`userRoles.${role}`),
+    value: role
+  }))
+])
+
+const statusOptions = computed(() => [
+  { label: t('usersTable.filters.allStatuses'), value: 'all' },
+  { label: t('usersTable.activeState.active'), value: 'active' },
+  { label: t('usersTable.activeState.inactive'), value: 'inactive' }
+])
 
 const getRoleColor = (role: UserRole) => {
   const colors: Record<UserRole, string> = {
