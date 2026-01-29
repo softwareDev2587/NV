@@ -29,8 +29,8 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   (e: 'update:page', value: number): void
-  (e: 'edit', user: User): void
-  (e: 'password', user: User): void
+  (e: 'edit:user', user: User): void
+  (e: 'edit:password', user: User): void
 }>()
 
 const { t } = useI18n()

@@ -27,8 +27,8 @@
               fetchUsers()
             }
           "
-          @edit="console.log('Edit user', $event)"
-          @password="console.log('Change password', $event)"
+          @edit:user="console.log('Edit user', $event)"
+          @edit:password="console.log('Change password', $event)"
         />
       </template>
     </UDashboardPanel>
