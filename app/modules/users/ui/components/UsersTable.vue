@@ -140,14 +140,14 @@ const columns = computed<TableColumn<User>[]>(() => [
           size: 'sm',
           color: 'gray',
           variant: 'ghost',
-          onClick: () => emit('edit', row.original)
+          onClick: () => emit('edit:user', row.original)
         }),
         h(UButton, {
           icon: 'i-heroicons-key',
           size: 'sm',
           color: 'gray',
           variant: 'ghost',
-          onClick: () => emit('password', row.original)
+          onClick: () => emit('edit:password', row.original)
         })
       ])
     }

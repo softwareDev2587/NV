@@ -28,18 +28,30 @@
             }
           "
           @edit:user="console.log('Edit user', $event)"
-          @edit:password="console.log('Change password', $event)"
+          @edit:password="
+            (user) => {
+              selectedUserId = user.id
+              editPasswordModalIsOpen = true
+            }
+          "
         />
       </template>
     </UDashboardPanel>
     <UsersAddModal v-model="addUserModalIsOpen" @success="fetchUsers" />
-    <UsersEditPasswordModal />
+    <UsersEditPasswordModal
+      v-if="selectedUserId"
+      :userId="selectedUserId"
+      v-model="editPasswordModalIsOpen"
+    />
     <UsersEditUserModal />
   </div>
 </template>
 
 <script setup lang="ts">
 const addUserModalIsOpen = ref(false)
+const editPasswordModalIsOpen = ref(false)
+const selectedUserId = ref<string | null>(null)
+
 const { users, fetchUsers, loading, totalUsersByRole, page, limit, total } = useUsers()
 
 onMounted(async () => {

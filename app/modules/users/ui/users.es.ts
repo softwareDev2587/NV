@@ -20,6 +20,15 @@ export default {
       cancelCta: 'Cancelar'
     }
   },
+  changePassword: {
+    title: 'Cambiar contraseña',
+    form: {
+      newPassword: 'Nueva contraseña',
+      submitCta: 'Cambiar',
+      cancelCta: 'Cancelar'
+    },
+    success: 'Contraseña actualizada correctamente'
+  },
   usersKpis: {
     all: 'Total',
     active: 'Activos',
