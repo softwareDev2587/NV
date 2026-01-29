@@ -12,7 +12,6 @@ export default defineNuxtConfig({
     '@nuxt/ui',
     '@nuxtjs/i18n',
     '@nuxt/icon',
-    '@pinia/nuxt',
     'nuxt-auth-utils'
   ],
   css: ['~/assets/css/main.css'],
@@ -34,7 +33,8 @@ export default defineNuxtConfig({
   i18n,
   runtimeConfig: {
     public: {
-      apiBase: ''
+      apiBase: '',
+      googleMapsApiKey: ''
     }
   }
 })

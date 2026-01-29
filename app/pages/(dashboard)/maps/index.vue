@@ -1,10 +1,12 @@
 <template>
-  <div class="w-full overflow-y-auto">
-    <UDashboardPanel>
+  <div class="flex h-full w-full">
+    <UDashboardPanel :ui="{ body: 'p-0 sm:p-0' }">
       <template #header>
         <DashboardSubMenu :title="t('mapsPage.subtitle')"> </DashboardSubMenu>
       </template>
-      <template #body> </template>
+      <template #body>
+        <MapsProspection />
+      </template>
     </UDashboardPanel>
   </div>
 </template>
