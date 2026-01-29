@@ -54,12 +54,17 @@
 
         <div class="flex justify-end gap-3 pt-4">
           <UButton
-            :label="t('common.cancel')"
+            :label="t('createUser.form.cancelCta')"
             color="neutral"
             variant="ghost"
             @click="isOpen = false"
           />
-          <UButton type="submit" :label="t('common.create')" color="primary" :loading="loading" />
+          <UButton
+            type="submit"
+            :label="t('createUser.form.submitCta')"
+            color="primary"
+            :loading="loading"
+          />
         </div>
       </UForm>
     </template>

@@ -5,17 +5,19 @@ export default {
     addUser: 'Agregar usuario'
   },
   createUser: {
-    title: 'Crear Nuevo Usuario',
+    title: 'Crear nuevo usuario',
     form: {
       name: 'Nombre',
-      surname: 'Primer Apellido',
-      surname2: 'Segundo Apellido',
-      email: 'Correo Electrónico',
+      surname: 'Primer apellido',
+      surname2: 'Segundo apellido',
+      email: 'Correo electrónico',
       password: 'Contraseña',
       phone: 'Teléfono',
       role: 'Rol',
       status: 'Estado',
-      avatar: 'Avatar'
+      avatar: 'Avatar',
+      submitCta: 'Crear',
+      cancelCta: 'Cancelar'
     }
   },
   usersKpis: {
