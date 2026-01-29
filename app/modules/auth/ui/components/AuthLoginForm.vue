@@ -28,10 +28,8 @@ import type { FormSubmitEvent } from '@nuxt/ui'
 const { login, loading } = useAuth()
 
 const schema = z.object({
-  email: z.email($t('auth.login.rules.email.email')),
-  password: z
-    .string($t('auth.login.rules.password.required'))
-    .min(6, $t('auth.login.rules.password.min'))
+  email: z.email($t('validation.email')),
+  password: z.string($t('validation.required')).min(6, $t('validation.passwordMinLength'))
 })
 
 type FormSchema = z.output<typeof schema>

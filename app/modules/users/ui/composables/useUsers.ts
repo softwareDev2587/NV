@@ -1,5 +1,6 @@
 import type { Users, UserRole } from "../../domain"
 import { usersRepository, type UsersQuery } from "../../infra"
+import type { CreateUserCommand } from "../../infra/command/CreateUserCommand"
 import type { FetchError } from 'ofetch'
 import type { Error } from '~/modules/shared/infra/Error'
 
@@ -56,6 +57,21 @@ export const useUsers = () => {
     }
   }
 
+  const createUser = async (command: CreateUserCommand) => {
+    loading.value = true
+    try {
+      await repository.createUser(command)
+      await fetchUsers()
+      return true
+    } catch (err) {
+      const error = err as FetchError<Error>
+      showError(error.data?.errorCode || '')
+      return false
+    } finally {
+      loading.value = false
+    }
+  }
+
   return {
     users,
     roles,
@@ -65,6 +81,7 @@ export const useUsers = () => {
     loading,
     totalUsersByRole,
     fetchUsers,
-    fetchRoles
+    fetchRoles,
+    createUser
   }
 }

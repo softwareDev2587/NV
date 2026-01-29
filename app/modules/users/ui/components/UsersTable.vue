@@ -56,11 +56,11 @@ const columns = computed<TableColumn<User>[]>(() => [
     cell: ({ row }) => {
       return h('div', { class: 'flex items-center gap-3' }, [
         h(UAvatar, {
-          src: row.getValue('avatar') || undefined,
-          alt: row.getValue('fullName'),
+          src: row.original.avatar || undefined,
+          alt: row.original.fullName,
           imgClass: 'object-cover'
         }),
-        h('span', { class: 'font-medium' }, row.getValue('fullName'))
+        h('span', { class: 'font-medium' }, row.original.fullName)
       ])
     }
   },
@@ -85,7 +85,7 @@ const columns = computed<TableColumn<User>[]>(() => [
     cell: ({ row }) => {
       const role = row.getValue('role') as UserRole
       return h(UBadge, { color: getRoleColor(role), variant: 'subtle' }, () =>
-        t(`usersTable.roles.${role}`)
+        t(`userRoles.${role}`)
       )
     }
   },

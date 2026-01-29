@@ -33,7 +33,7 @@
         />
       </template>
     </UDashboardPanel>
-    <UsersAddModal v-model="addUserModalIsOpen" />
+    <UsersAddModal v-model="addUserModalIsOpen" @success="fetchUsers" />
   </div>
 </template>
 

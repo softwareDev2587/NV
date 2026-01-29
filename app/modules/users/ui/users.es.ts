@@ -4,11 +4,31 @@ export default {
     subtitle: 'Gestión de usuarios',
     addUser: 'Agregar usuario'
   },
+  createUser: {
+    title: 'Crear Nuevo Usuario',
+    form: {
+      name: 'Nombre',
+      surname: 'Primer Apellido',
+      surname2: 'Segundo Apellido',
+      email: 'Correo Electrónico',
+      password: 'Contraseña',
+      phone: 'Teléfono',
+      role: 'Rol',
+      status: 'Estado',
+      avatar: 'Avatar'
+    }
+  },
   usersKpis: {
     all: 'Total',
     active: 'Activos',
     admin: 'Administradores',
     commercial: 'Comerciales',
+  },
+  userRoles: {
+    admin: 'Administrador',
+    commercial: 'Comercial',
+    coordinator: 'Coordinador',
+    read_only: 'Solo lectura'
   },
   usersTable: {
     fullName: 'Nombre',
@@ -19,12 +39,6 @@ export default {
     createdAt: 'Fecha de alta',
     lastInteraction: 'Último acceso',
     actions: 'Acciones',
-    roles: {
-      admin: 'Administrador',
-      commercial: 'Comercial',
-      coordinator: 'Coordinador',
-      read_only: 'Solo lectura'
-    },
     activeState: {
       active: 'Activo',
       inactive: 'Inactivo'
