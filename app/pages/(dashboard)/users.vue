@@ -27,7 +27,12 @@
               fetchUsers()
             }
           "
-          @edit:user="console.log('Edit user', $event)"
+          @edit:user="
+            (user) => {
+              selectedUser = user
+              editUserModalIsOpen = true
+            }
+          "
           @edit:password="
             (user) => {
               selectedUserId = user.id
@@ -43,14 +48,22 @@
       :userId="selectedUserId"
       v-model="editPasswordModalIsOpen"
     />
-    <UsersEditUserModal />
+    <UsersEditUserModal
+      v-bind:user="selectedUser"
+      v-model="editUserModalIsOpen"
+      @success="fetchUsers"
+    />
   </div>
 </template>
 
 <script setup lang="ts">
+import type { User } from '~/modules/users/domain'
+
 const addUserModalIsOpen = ref(false)
 const editPasswordModalIsOpen = ref(false)
+const editUserModalIsOpen = ref(false)
 const selectedUserId = ref<string | null>(null)
+const selectedUser = ref<User | null>(null)
 
 const { users, fetchUsers, loading, totalUsersByRole, page, limit, total } = useUsers()
 

@@ -1,5 +1,5 @@
 import { buildUsers, buildUsersRoles } from "../domain"
-import type { CreateUserCommand, UsersChangePasswordCommand } from "./command"
+import type { CreateUserCommand, UsersChangePasswordCommand, UsersUpdateUserCommand } from "./command"
 import * as UsersDto from "./dto"
 import type { UsersQuery } from "./queries"
 import { USERS_API_PATHS } from "./usersApiPaths"
@@ -45,6 +45,21 @@ export const usersRepository = () => {
       await $api(USERS_API_PATHS.changePassword(userId), {
         method: 'PUT',
         body: command
+      })
+    },
+    updateUser: async (userId: string, command: UsersUpdateUserCommand) => {
+      const formData = new FormData()
+      formData.append('name', command.name)
+      formData.append('surname', command.surname)
+      if (command.surname2) formData.append('surname2', command.surname2)
+      formData.append('role', command.role)
+      formData.append('status', command.status)
+      if (command.phoneNumber) formData.append('phoneNumber', command.phoneNumber)
+      if (command.avatar) formData.append('avatar', command.avatar)
+
+      await $api(USERS_API_PATHS.update(userId), {
+        method: 'PUT',
+        body: formData
       })
     }
   }

@@ -29,6 +29,14 @@ export default {
     },
     success: 'Contraseña actualizada correctamente'
   },
+  editUser: {
+    title: 'Editar usuario',
+    form: {
+      submitCta: 'Actualizar',
+      cancelCta: 'Cancelar',
+    },
+    success: 'Usuario actualizado correctamente'
+  },
   usersKpis: {
     all: 'Total',
     active: 'Activos',

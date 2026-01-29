@@ -1,6 +1,6 @@
 import type { Users, UserRole } from "../../domain"
 import { usersRepository, type UsersQuery } from "../../infra"
-import type { CreateUserCommand, UsersChangePasswordCommand } from "../../infra/command"
+import type { CreateUserCommand, UsersChangePasswordCommand, UsersUpdateUserCommand } from "../../infra/command"
 import type { FetchError } from 'ofetch'
 import type { Error } from '~/modules/shared/infra/Error'
 
@@ -92,6 +92,25 @@ export const useUsers = () => {
     }
   }
 
+  const updateUser = async (userId: string, command: UsersUpdateUserCommand) => {
+    loading.value = true
+    try {
+      await repository.updateUser(userId, command)
+      toast.add({
+        title: t('editUser.success'),
+        color: 'success'
+      })
+      await fetchUsers()
+      return true
+    } catch (err) {
+      const error = err as FetchError<Error>
+      showError(error.data?.errorCode || '')
+      return false
+    } finally {
+      loading.value = false
+    }
+  }
+
   return {
     users,
     roles,
@@ -103,6 +122,7 @@ export const useUsers = () => {
     fetchUsers,
     fetchRoles,
     createUser,
-    changePassword
+    changePassword,
+    updateUser
   }
 }
