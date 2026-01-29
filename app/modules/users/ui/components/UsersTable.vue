@@ -1,5 +1,5 @@
 <template>
-  <div class="flex items-center gap-4">
+  <div class="flex items-center gap-2">
     <UInput
       v-model="inputSearch"
       icon="i-heroicons-magnifying-glass"
