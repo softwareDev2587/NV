@@ -16,11 +16,11 @@
           </UFormField>
 
           <UFormField :label="t('createUser.form.email')" name="email">
-            <UInput v-model="state.email" type="email" class="w-full" />
+            <UInput v-model="state.email" type="email" class="w-full" autocomplete="off" />
           </UFormField>
 
           <UFormField :label="t('createUser.form.password')" name="password">
-            <UInput v-model="state.password" type="password" class="w-full" />
+            <UInput v-model="state.password" class="w-full" />
           </UFormField>
 
           <UFormField :label="t('createUser.form.phone')" name="phoneNumber">
@@ -28,21 +28,14 @@
           </UFormField>
 
           <UFormField :label="t('createUser.form.role')" name="role">
-            <USelectMenu
-              v-model="state.role"
-              :options="roleOptions"
-              value-attribute="value"
-              option-attribute="label"
-              class="w-full"
-            />
+            <USelect v-model="state.role" :items="roleOptions" value-key="value" class="w-full" />
           </UFormField>
 
           <UFormField :label="t('createUser.form.status')" name="status">
-            <USelectMenu
+            <USelect
               v-model="state.status"
-              :options="statusOptions"
-              value-attribute="value"
-              option-attribute="label"
+              :items="statusOptions"
+              value-key="value"
               class="w-full"
             />
           </UFormField>
@@ -57,7 +50,7 @@
             :label="t('createUser.form.cancelCta')"
             color="neutral"
             variant="ghost"
-            @click="isOpen = false"
+            @click="onCancel"
           />
           <UButton
             type="submit"
@@ -75,6 +68,7 @@
 import { z } from 'zod'
 import type { FormSubmitEvent } from '#ui/types'
 import type { UserRole } from '~/modules/users/domain'
+import type { SelectItem } from '@nuxt/ui'
 
 const isOpen = defineModel<boolean>({ required: true })
 
@@ -102,7 +96,10 @@ const schema = z.object({
   surname: z.string().min(1, t('validation.required')),
   surname2: z.string().optional(),
   email: z.string().email(t('validation.email')),
-  password: z.string().min(6, t('validation.passwordMinLength')),
+  password: z
+    .string()
+    .min(6, t('validation.passwordMinLength'))
+    .regex(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)\S{6,}$/, t('validation.passwordRegex')),
   phoneNumber: z.string().optional(),
   role: z.custom<UserRole>().refine((val) => val, t('validation.required')),
   status: z.enum(['active', 'inactive']),
@@ -115,13 +112,13 @@ const roleOptions = computed(() => {
   return roles.value.map((role) => ({
     label: t(`userRoles.${role}`),
     value: role
-  }))
+  })) as SelectItem[]
 })
 
 const statusOptions = [
   { label: t('usersTable.activeState.active'), value: 'active' },
   { label: t('usersTable.activeState.inactive'), value: 'inactive' }
-]
+] as SelectItem[]
 
 const onFileChange = (e: Event) => {
   const input = e.target as HTMLInputElement
@@ -146,22 +143,29 @@ const onSubmit = async (event: FormSubmitEvent<Schema>) => {
 
   if (success) {
     isOpen.value = false
+    resetForm()
     emit('success')
-
-    Object.assign(state, {
-      name: '',
-      surname: '',
-      surname2: '',
-      email: '',
-      password: '',
-      phoneNumber: '',
-      role: undefined,
-      status: 'active',
-      avatar: null
-    })
   }
 }
 
+const resetForm = () => {
+  Object.assign(state, {
+    name: '',
+    surname: '',
+    surname2: '',
+    email: '',
+    password: '',
+    phoneNumber: '',
+    role: undefined,
+    status: 'active',
+    avatar: null
+  })
+}
+
+const onCancel = () => {
+  isOpen.value = false
+  resetForm()
+}
 onMounted(async () => {
   if (roles.value.length === 0) {
     await fetchRoles()

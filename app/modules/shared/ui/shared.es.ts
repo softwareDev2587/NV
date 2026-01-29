@@ -5,7 +5,8 @@ export default {
   validation: {
     required: 'Este campo es obligatorio',
     email: 'Debe ser un email válido',
-    passwordMinLength: 'La contraseña debe tener al menos 6 caracteres'
+    passwordMinLength: 'La contraseña debe tener al menos 6 caracteres',
+    passwordRegex: 'La contraseña debe tener al menos una mayúscula, una minúscula y un número'
   },
   error: {
     nyv: {
