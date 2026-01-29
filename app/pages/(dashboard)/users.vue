@@ -29,11 +29,12 @@
           "
           @edit="console.log('Edit user', $event)"
           @password="console.log('Change password', $event)"
-          class="flex-1"
         />
       </template>
     </UDashboardPanel>
     <UsersAddModal v-model="addUserModalIsOpen" @success="fetchUsers" />
+    <UsersEditPasswordModal />
+    <UsersEditUserModal />
   </div>
 </template>
 

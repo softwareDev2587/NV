@@ -2,8 +2,13 @@
   <div class="flex flex-col gap-4">
     <UTable size="sm" :loading="loading" :data="users" :columns="columns" class="w-full" />
 
-    <div class="flex justify-end border-t border-gray-200 dark:border-gray-700 pt-4 px-4">
-      <UPagination v-model="currentPage" :page-count="limit" :total="total" />
+    <div class="flex justify-end border-t border-gray-200 pt-4 px-4">
+      <UPagination
+        v-model="currentPage"
+        :page-count="limit"
+        :total="total"
+        @update:page="(p) => emit('update:page', p)"
+      />
     </div>
   </div>
 </template>
@@ -24,7 +29,6 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   (e: 'update:page', value: number): void
-  (e: 'update:limit', value: number): void
   (e: 'edit', user: User): void
   (e: 'password', user: User): void
 }>()
