@@ -45,15 +45,20 @@
 
 <script setup lang="ts">
 import type { NavigationMenuItem } from '@nuxt/ui'
-const { user, logout } = useAuth()
+const { user, logout, isAdmin } = useAuth()
+const { t } = useI18n()
 
-const items: NavigationMenuItem[][] = [
-  [
-    {
-      label: $t('sideBar.users'),
+const items = computed<NavigationMenuItem[][]>(() => {
+  const mainItems: NavigationMenuItem[] = []
+
+  if (isAdmin.value) {
+    mainItems.push({
+      label: t('sideBar.users'),
       icon: 'i-lucide-users',
       to: '/users'
-    }
-  ]
-]
+    })
+  }
+
+  return [mainItems]
+})
 </script>

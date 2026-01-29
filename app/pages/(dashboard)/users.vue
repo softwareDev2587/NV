@@ -2,12 +2,12 @@
   <div class="w-full overflow-y-auto">
     <UDashboardPanel>
       <template #header>
-        <DashboardSubMenu :title="$t('usersPage.subtitle')">
+        <DashboardSubMenu :title="t('usersPage.subtitle')">
           <template #right>
             <UButton
               color="primary"
               size="sm"
-              :label="$t('usersPage.addUser')"
+              :label="t('usersPage.addUser')"
               @click="addUserModalIsOpen = true"
             />
           </template>
@@ -64,10 +64,13 @@
 import type { User } from '~/modules/users/domain'
 
 definePageMeta({
-  layout: 'dashboard'
+  layout: 'dashboard',
+  middleware: ['role'],
+  allowedRoles: ['admin']
 })
 
 const { t } = useI18n()
+const { isAdmin } = useAuth()
 
 useHead({
   title: t('usersPage.title')
