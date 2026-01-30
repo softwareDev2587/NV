@@ -7,7 +7,12 @@
       :center="center"
       :zoom="zoom"
     >
-      <MapsMarker v-for="prospect in prospects" :key="prospect.id" :prospect="prospect" />
+      <MapsMarker
+        v-for="prospect in prospects"
+        :key="prospect.id"
+        :prospect="prospect"
+        :is-hovered="hoveredProspectId === prospect.id"
+      />
 
       <!-- User Location Marker -->
       <Marker
@@ -40,6 +45,7 @@ const props = defineProps<{
   zoom: number
   prospects: any[]
   userLocation?: { lat: number; lng: number } | null
+  hoveredProspectId?: string | null
 }>()
 
 const mapRef = ref<any>(null)

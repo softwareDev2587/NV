@@ -8,7 +8,9 @@
       <UCard
         v-for="prospect in prospects"
         :key="prospect.id"
-        class="hover:ring-1 hover:ring-primary-500 transition-all"
+        class="hover:ring-1 hover:ring-primary-500 transition-all cursor-pointer"
+        @mouseenter="emit('hover:prospect', prospect.id)"
+        @mouseleave="emit('hover:prospect', null)"
       >
         <div class="space-y-1">
           <h4 class="font-bold text-gray-900 line-clamp-1">{{ prospect.name }}</h4>
@@ -41,5 +43,9 @@ defineProps<{
   prospects: any[]
   loading: boolean
   hasSearched: boolean
+}>()
+
+const emit = defineEmits<{
+  (e: 'hover:prospect', id: string | null): void
 }>()
 </script>

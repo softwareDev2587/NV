@@ -14,7 +14,12 @@
       />
 
       <!-- Results List -->
-      <MapsProspectList :prospects="prospects" :loading="loading" :has-searched="hasSearched" />
+      <MapsProspectList
+        :prospects="prospects"
+        :loading="loading"
+        :has-searched="hasSearched"
+        @hover:prospect="hoveredProspectId = $event"
+      />
     </div>
 
     <!-- Right Panel: Map -->
@@ -27,16 +32,12 @@
         :zoom="zoom"
         :prospects="prospects"
         :user-location="userLocation"
+        :hovered-prospect-id="hoveredProspectId"
       />
 
       <!-- Mobile Toggle Button -->
       <div class="absolute bottom-4 left-1/2 transform -translate-x-1/2 md:hidden z-20">
-        <UButton
-          color="gray"
-          label="Ver lista"
-          icon="i-heroicons-list-bullet"
-          @click="showMapMobile = false"
-        />
+        <UButton label="Ver lista" icon="i-heroicons-list-bullet" @click="showMapMobile = false" />
       </div>
     </div>
 
@@ -69,7 +70,8 @@ const {
   geolocate,
   searchProspects,
   userLocation,
-  searchQuery
+  searchQuery,
+  hoveredProspectId
 } = useMaps()
 
 const showMapMobile = ref(false)

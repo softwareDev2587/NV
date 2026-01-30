@@ -17,6 +17,7 @@ export const useMaps = () => {
   const userLocation = ref<{ lat: number; lng: number } | null>(null)
 
   const searchQuery = ref('')
+  const hoveredProspectId = ref<string | null>(null)
 
   const geocode = async (address: string): Promise<{ lat: number; lng: number } | null> => {
     try {
@@ -113,6 +114,7 @@ export const useMaps = () => {
     hasSearched,
     userLocation,
     searchQuery,
+    hoveredProspectId,
     geolocate,
     searchProspects
   }
