@@ -8,32 +8,29 @@
       <UCard
         v-for="prospect in prospects"
         :key="prospect.id"
-        :ui="{ body: { padding: 'p-3' } }"
-        class="cursor-pointer hover:ring-2 hover:ring-primary-500 transition-all"
+        class="hover:ring-1 hover:ring-primary-500 transition-all"
       >
-        <div class="flex justify-between items-start">
-          <div>
-            <h4 class="font-bold text-gray-900">{{ prospect.name }}</h4>
-            <p class="text-sm text-gray-500 mt-1 flex items-center gap-1">
-              <UIcon name="i-heroicons-map-pin" class="w-3 h-3" />
-              {{ prospect.address }}
-            </p>
-            <UBadge size="xs" color="gray" variant="soft" class="mt-2 capitalize">
-              {{ prospect.type }}
-            </UBadge>
-          </div>
+        <div class="space-y-1">
+          <h4 class="font-bold text-gray-900 line-clamp-1">{{ prospect.name }}</h4>
+          <p class="text-gray-500 flex items-center gap-1">
+            <UIcon name="i-heroicons-map-pin" />
+            {{ prospect.address }}
+          </p>
+          <UBadge variant="outline">
+            {{ prospect.primaryType }}
+          </UBadge>
         </div>
       </UCard>
     </div>
 
     <div v-else-if="hasSearched" class="text-center text-gray-500 mt-10">
       <UIcon name="i-heroicons-face-frown" class="w-10 h-10 mb-2" />
-      <p>No se encontraron resultados</p>
+      <p>{{ $t('mapsPage.prospection.noResults') }}</p>
     </div>
 
     <div v-else class="text-center text-gray-400 mt-10">
       <UIcon name="i-heroicons-map" class="w-12 h-12 mb-2 opacity-50" />
-      <p>Realiza una búsqueda para ver los resultados</p>
+      <p>{{ $t('mapsPage.prospection.startSearch') }}</p>
     </div>
   </div>
 </template>

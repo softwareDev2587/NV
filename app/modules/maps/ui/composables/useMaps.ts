@@ -1,14 +1,60 @@
 
 
+import { mapsRepository } from "../../infra/mapsRepository"
+import type { Place } from "../../domain"
+
 export const useMaps = () => {
+  const repository = mapsRepository()
   const center = ref({ lat: 37.9922, lng: -1.1307 })
   const zoom = ref(13)
   const radius = ref(5)
 
-  const prospects = ref<any[]>([])
+  const prospects = ref<Place[]>([])
   const loading = ref(false)
 
   const hasSearched = ref(false)
+
+  const userLocation = ref<{ lat: number; lng: number } | null>(null)
+
+  const searchQuery = ref('')
+
+  const geocode = async (address: string): Promise<{ lat: number; lng: number } | null> => {
+    try {
+      if (!(window as any).google?.maps) return null
+
+      const geocoder = new (window as any).google.maps.Geocoder()
+      const result = await geocoder.geocode({ address })
+
+      if (result.results && result.results.length > 0) {
+        const location = result.results[0].geometry.location
+        return {
+          lat: location.lat(),
+          lng: location.lng()
+        }
+      }
+      return null
+    } catch (error) {
+      console.error('Error geocoding address', error)
+      return null
+    }
+  }
+
+  const reverseGeocode = async (lat: number, lng: number): Promise<string | null> => {
+    try {
+      if (!(window as any).google?.maps) return null
+
+      const geocoder = new (window as any).google.maps.Geocoder()
+      const result = await geocoder.geocode({ location: { lat, lng } })
+
+      if (result.results && result.results.length > 0) {
+        return result.results[0].formatted_address
+      }
+      return null
+    } catch (error) {
+      console.error('Error reverse geocoding location', error)
+      return null
+    }
+  }
 
   const geolocate = () => {
     if (!navigator.geolocation) {
@@ -17,12 +63,19 @@ export const useMaps = () => {
     }
 
     navigator.geolocation.getCurrentPosition(
-      (position) => {
-        center.value = {
+      async (position) => {
+        const pos = {
           lat: position.coords.latitude,
           lng: position.coords.longitude
         }
+        center.value = pos
+        userLocation.value = pos
         zoom.value = 15
+
+        const address = await reverseGeocode(pos.lat, pos.lng)
+        if (address) {
+          searchQuery.value = address
+        }
       },
       (error) => {
         console.error('Error getting location', error)
@@ -33,21 +86,22 @@ export const useMaps = () => {
   const searchProspects = async () => {
     loading.value = true
     hasSearched.value = true
-    console.log('Searching prospects at', center.value, 'with radius', radius.value)
 
-    // Mock data
-    const mockProspects = [
-      { id: '1', name: 'Restaurante El Churra', address: 'Calle Obispo Sancho Dávila, 13', lat: 37.9942, lng: -1.1300, type: 'restaurant' },
-      { id: '2', name: 'Bar Los Zagales', address: 'Calle Polo de Medina, 4', lat: 37.9838, lng: -1.1280, type: 'bar' },
-      { id: '3', name: 'La Pequeña Taberna', address: 'Plaza San Juan, 7', lat: 37.9860, lng: -1.1250, type: 'restaurant' },
-      { id: '4', name: 'Madre de Dios', address: 'Calle Madre de Dios, 15', lat: 37.9800, lng: -1.1350, type: 'bar' },
-      { id: '5', name: 'Restaurante Salzillo', address: 'Calle Cánovas del Castillo, 28', lat: 37.9900, lng: -1.1320, type: 'restaurant' },
-    ]
+    try {
+      if (searchQuery.value) {
+        const coords = await geocode(searchQuery.value)
+        if (coords) {
+          center.value = coords
+        }
+      }
 
-    setTimeout(() => {
-      prospects.value = mockProspects
+      const radiusInMeters = radius.value * 1000
+      prospects.value = await repository.getNearbyPlaces(center.value.lat, center.value.lng, radiusInMeters)
+    } catch (error) {
+      console.error('Error searching prospects', error)
+    } finally {
       loading.value = false
-    }, 1000)
+    }
   }
 
   return {
@@ -57,6 +111,8 @@ export const useMaps = () => {
     prospects,
     loading,
     hasSearched,
+    userLocation,
+    searchQuery,
     geolocate,
     searchProspects
   }

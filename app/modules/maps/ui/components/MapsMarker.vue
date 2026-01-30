@@ -1,20 +1,23 @@
 <template>
   <!-- Using CustomMarker to render custom HTML content -->
   <CustomMarker
-    :options="{ position: { lat: prospect.lat, lng: prospect.lng }, anchorPoint: 'BOTTOM_CENTER' }"
+    :options="{
+      position: { lat: prospect.location.latitude, lng: prospect.location.longitude },
+      anchorPoint: 'BOTTOM_CENTER'
+    }"
   >
     <div class="relative group cursor-pointer">
       <!-- Pin Design -->
       <div
         class="bg-white rounded-full p-1 shadow-md border-2 border-primary-500 transform transition-transform group-hover:scale-110 group-hover:-translate-y-1"
         :class="{
-          'border-orange-500': prospect.type === 'restaurant',
-          'border-purple-500': prospect.type === 'bar'
+          'border-orange-500': prospect.types.includes('restaurant'),
+          'border-purple-500': prospect.types.includes('bar')
         }"
       >
         <div class="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center">
           <UIcon
-            v-if="prospect.type === 'restaurant'"
+            v-if="prospect.types.includes('restaurant')"
             name="i-heroicons-cake"
             class="w-5 h-5 text-orange-500"
           />

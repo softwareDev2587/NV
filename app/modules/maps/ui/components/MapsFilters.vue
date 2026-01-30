@@ -21,12 +21,15 @@
         />
       </div>
 
-      <UFormField :label="`${t('mapsPage.prospection.searchRadius')}: ${radius} km`">
+      <UFormField
+        :label="`${t('mapsPage.prospection.searchRadius')}: ${radius < 1 ? Math.round(radius * 1000) + ' m' : radius + ' km'}`"
+      >
         <USlider
           :model-value="radius"
-          @update:model-value="emit('update:radius', $event ?? 1)"
-          :min="1"
+          @update:model-value="emit('update:radius', $event ?? 0.1)"
+          :min="0.1"
           :max="50"
+          :step="0.1"
         />
       </UFormField>
 

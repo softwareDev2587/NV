@@ -1,24 +1,68 @@
 <template>
   <div class="w-full h-full relative">
     <GoogleMap
+      ref="mapRef"
       :api-key="config.public.googleMapsApiKey || ''"
       class="w-full h-full"
       :center="center"
       :zoom="zoom"
     >
       <MapsMarker v-for="prospect in prospects" :key="prospect.id" :prospect="prospect" />
+
+      <!-- User Location Marker -->
+      <Marker
+        v-if="userLocation"
+        :options="{
+          position: userLocation,
+          icon: 'http://maps.google.com/mapfiles/ms/icons/blue-dot.png',
+          title: 'Tu ubicación'
+        }"
+      />
+
+      <!-- Search Center Marker -->
+      <Marker
+        :options="{
+          position: center,
+          title: 'Zona de búsqueda'
+        }"
+      />
     </GoogleMap>
   </div>
 </template>
 
 <script setup lang="ts">
-import { GoogleMap } from 'vue3-google-map'
+import { GoogleMap, Marker } from 'vue3-google-map'
 
 const config = useRuntimeConfig()
 
-defineProps<{
+const props = defineProps<{
   center: { lat: number; lng: number }
   zoom: number
   prospects: any[]
+  userLocation?: { lat: number; lng: number } | null
 }>()
+
+const mapRef = ref<any>(null)
+
+watch(
+  () => props.prospects,
+  (newProspects) => {
+    if (newProspects.length > 0 && mapRef.value?.map) {
+      const bounds = new (window as any).google.maps.LatLngBounds()
+
+      newProspects.forEach((p) => {
+        if (p.location?.latitude && p.location?.longitude) {
+          bounds.extend({ lat: p.location.latitude, lng: p.location.longitude })
+        } else if (p.geometry?.location) {
+          bounds.extend(p.geometry.location)
+        } else if (p.lat && p.lng) {
+          bounds.extend({ lat: p.lat, lng: p.lng })
+        }
+      })
+
+      mapRef.value.map.fitBounds(bounds)
+    }
+  },
+  { deep: true }
+)
 </script>
