@@ -5,19 +5,40 @@ import type { Place } from "../../domain"
 
 export const useMaps = () => {
   const repository = mapsRepository()
-  const center = ref({ lat: 37.9922, lng: -1.1307 })
+  const route = useRoute()
+  const router = useRouter()
+
+
+  const initialLat = route.query.lat ? parseFloat(route.query.lat as string) : 37.9922
+  const initialLng = route.query.lng ? parseFloat(route.query.lng as string) : -1.1307
+  const initialRadius = route.query.radius ? parseInt(route.query.radius as string) : 5
+  const initialQuery = route.query.q ? (route.query.q as string) : ''
+
+  const center = ref({ lat: initialLat, lng: initialLng })
   const zoom = ref(13)
-  const radius = ref(5)
+  const radius = ref(initialRadius)
 
   const prospects = ref<Place[]>([])
   const loading = ref(false)
 
-  const hasSearched = ref(false)
+  const hasSearched = ref(!!(route.query.lat && route.query.lng))
 
   const userLocation = ref<{ lat: number; lng: number } | null>(null)
 
-  const searchQuery = ref('')
+  const searchQuery = ref(initialQuery)
   const hoveredProspectId = ref<string | null>(null)
+
+  const updateUrl = () => {
+    router.replace({
+      query: {
+        ...route.query,
+        lat: center.value.lat.toString(),
+        lng: center.value.lng.toString(),
+        radius: radius.value.toString(),
+        q: searchQuery.value
+      }
+    })
+  }
 
   const geocode = async (address: string): Promise<{ lat: number; lng: number } | null> => {
     try {
@@ -60,6 +81,7 @@ export const useMaps = () => {
   const geolocate = () => {
     if (!navigator.geolocation) {
       console.warn('Geolocation is not supported by this browser.')
+
       return
     }
 
@@ -77,9 +99,11 @@ export const useMaps = () => {
         if (address) {
           searchQuery.value = address
         }
+        updateUrl()
       },
       (error) => {
         console.error('Error getting location', error)
+
       },
       {
         enableHighAccuracy: true,
@@ -89,12 +113,12 @@ export const useMaps = () => {
     )
   }
 
-  const searchProspects = async () => {
+  const searchProspects = async (skipGeocode = false) => {
     loading.value = true
     hasSearched.value = true
 
     try {
-      if (searchQuery.value) {
+      if (searchQuery.value && !skipGeocode) {
         const coords = await geocode(searchQuery.value)
         if (coords) {
           center.value = coords
@@ -103,12 +127,20 @@ export const useMaps = () => {
 
       const radiusInMeters = radius.value * 1000
       prospects.value = await repository.getNearbyPlaces(center.value.lat, center.value.lng, radiusInMeters)
+
+      updateUrl()
     } catch (error) {
       console.error('Error searching prospects', error)
     } finally {
       loading.value = false
     }
   }
+
+  onMounted(() => {
+    if (route.query.lat && route.query.lng) {
+      searchProspects(true)
+    }
+  })
 
   return {
     center,
