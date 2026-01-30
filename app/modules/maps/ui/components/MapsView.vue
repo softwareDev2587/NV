@@ -6,6 +6,7 @@
       class="w-full h-full"
       :center="center"
       :zoom="zoom"
+      :options="{ styles: mapStyles, clickableIcons: false }"
     >
       <MapsMarker
         v-for="prospect in prospects"
@@ -49,6 +50,17 @@ const props = defineProps<{
 }>()
 
 const mapRef = ref<any>(null)
+
+const mapStyles = [
+  {
+    featureType: 'poi',
+    stylers: [{ visibility: 'off' }]
+  },
+  {
+    featureType: 'transit',
+    stylers: [{ visibility: 'off' }]
+  }
+]
 
 watch(
   () => props.prospects,

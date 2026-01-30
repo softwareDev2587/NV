@@ -1,6 +1,10 @@
 <template>
-  <div class="p-4 shadow-2xl border-b border-cosec-100">
-    <h3 class="font-semibold text-lg mb-3">{{ t('mapsPage.prospection.title') }}</h3>
+  <div
+    class="p-4 shadow-xs border-b border-cosec-100 dark:border-gray-800 bg-white dark:bg-gray-900"
+  >
+    <h3 class="font-semibold text-lg text-gray-900 dark:text-white mb-3">
+      {{ t('mapsPage.prospection.title') }}
+    </h3>
 
     <div class="space-y-4">
       <div class="flex gap-2">

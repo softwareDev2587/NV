@@ -1,1 +1,3 @@
-<template></template>
+<template>
+  <p>DETALLE BMG</p>
+</template>

@@ -1,36 +1,56 @@
 <template>
-  <div class="flex-1 overflow-y-auto p-4 bg-gray-50">
+  <div class="flex-1 overflow-y-auto p-4">
     <div v-if="loading" class="space-y-4">
       <USkeleton class="h-24 w-full" v-for="n in 3" :key="n" />
     </div>
 
     <div v-else-if="hasSearched && prospects.length > 0" class="space-y-4">
       <UCard
+        @click="goToProspectDetail(prospect.id)"
         v-for="prospect in prospects"
         :key="prospect.id"
         class="hover:ring-1 hover:ring-primary-500 transition-all cursor-pointer"
         @mouseenter="emit('hover:prospect', prospect.id)"
         @mouseleave="emit('hover:prospect', null)"
       >
-        <div class="space-y-1">
-          <h4 class="font-bold text-gray-900 line-clamp-1">{{ prospect.name }}</h4>
-          <p class="text-gray-500 flex items-center gap-1">
+        <div class="space-y-3">
+          <h4 class="font-bold text-gray-900 dark:text-white line-clamp-1">{{ prospect.name }}</h4>
+          <p class="text-gray-500 dark:text-gray-400 flex items-center gap-1">
             <UIcon name="i-heroicons-map-pin" />
             {{ prospect.address }}
           </p>
-          <UBadge variant="outline">
-            {{ prospect.primaryType }}
-          </UBadge>
+          <div class="flex items-center gap-2 justify-between">
+            <UBadge variant="outline">
+              {{ prospect.primaryType }}
+            </UBadge>
+
+            <div class="flex items-center gap-1 text-gray-500 dark:text-gray-400">
+              <UIcon name="i-heroicons-map-pin" class="w-4 h-4" />
+              <span class="text-xs font-medium"
+                >{{
+                  typeof prospect.distance === 'number'
+                    ? prospect.distance.toFixed(1)
+                    : prospect.distance
+                }}
+                km</span
+              >
+            </div>
+            <div class="flex items-center gap-1">
+              <UIcon name="i-heroicons-star-20-solid" class="w-4 h-4 text-yellow-500" />
+              <span class="text-sm font-medium">{{ prospect.rating }}</span>
+              <span class="text-sm text-gray-400">/ 5</span>
+            </div>
+          </div>
         </div>
       </UCard>
     </div>
 
-    <div v-else-if="hasSearched" class="text-center text-gray-500 mt-10">
+    <div v-else-if="hasSearched" class="text-center mt-10">
       <UIcon name="i-heroicons-face-frown" class="w-10 h-10 mb-2" />
       <p>{{ $t('mapsPage.prospection.noResults') }}</p>
     </div>
 
-    <div v-else class="text-center text-gray-400 mt-10">
+    <div v-else class="text-center mt-10">
       <UIcon name="i-heroicons-map" class="w-12 h-12 mb-2 opacity-50" />
       <p>{{ $t('mapsPage.prospection.startSearch') }}</p>
     </div>
@@ -38,9 +58,12 @@
 </template>
 
 <script setup lang="ts">
-// We use any for now for the prospect type as defined in useMaps
+import type { Place } from '../../domain'
+
+const { push } = useRouter()
+
 defineProps<{
-  prospects: any[]
+  prospects: Place[]
   loading: boolean
   hasSearched: boolean
 }>()
@@ -48,4 +71,8 @@ defineProps<{
 const emit = defineEmits<{
   (e: 'hover:prospect', id: string | null): void
 }>()
+
+const goToProspectDetail = (id: string) => {
+  push(`/maps/${id}`)
+}
 </script>

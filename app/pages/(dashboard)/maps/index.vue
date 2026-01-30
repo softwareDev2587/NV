@@ -1,11 +1,30 @@
 <template>
   <div class="flex h-full w-full">
-    <UDashboardPanel :ui="{ body: 'p-0 sm:p-0' }">
+    <UDashboardPanel :ui="{ body: 'p-0 mb-10 sm:p-0' }">
       <template #header>
-        <DashboardSubMenu :title="t('mapsPage.subtitle')"> </DashboardSubMenu>
+        <DashboardSubMenu :title="t('mapsPage.subtitle')">
+          <template #right>
+            <div class="flex gap-2 md:hidden">
+              <UButton
+                v-if="!showMapMobile"
+                label="Mapa"
+                icon="i-heroicons-map"
+                size="sm"
+                @click="showMapMobile = true"
+              />
+              <UButton
+                v-else
+                label="Ver lista"
+                icon="i-heroicons-list-bullet"
+                size="sm"
+                @click="showMapMobile = false"
+              />
+            </div>
+          </template>
+        </DashboardSubMenu>
       </template>
       <template #body>
-        <MapsProspection />
+        <MapsProspection :showMapMobile="showMapMobile" />
       </template>
     </UDashboardPanel>
   </div>
@@ -17,6 +36,7 @@ definePageMeta({
 })
 
 const { t } = useI18n()
+const showMapMobile = ref(false)
 
 useHead({
   title: t('mapsPage.title')
