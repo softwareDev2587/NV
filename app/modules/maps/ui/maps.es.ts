@@ -13,4 +13,10 @@ export default {
       startSearch: 'Realiza una búsqueda para ver los resultados',
     }
   },
+  geolocation: {
+    error: 'Error al obtener la ubicación',
+    permissionDenied: 'Permiso de geolocalización denegado. Por favor, habilítalo en la configuración de tu navegador.',
+    positionUnavailable: 'La ubicación no está disponible.',
+    timeout: 'Se agotó el tiempo de espera para obtener la ubicación.'
+  }
 }

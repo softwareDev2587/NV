@@ -14,6 +14,9 @@ export const useMaps = () => {
   const initialRadius = route.query.radius ? parseInt(route.query.radius as string) : 5
   const initialQuery = route.query.q ? (route.query.q as string) : ''
 
+  const toast = useToast()
+  const { t } = useI18n()
+
   const center = ref({ lat: initialLat, lng: initialLng })
   const zoom = ref(13)
   const radius = ref(initialRadius)
@@ -103,7 +106,24 @@ export const useMaps = () => {
       },
       (error) => {
         console.error('Error getting location', error)
+        let message = t('geolocation.error')
 
+        switch (error.code) {
+          case error.PERMISSION_DENIED:
+            message = t('geolocation.permissionDenied')
+            break
+          case error.POSITION_UNAVAILABLE:
+            message = t('geolocation.positionUnavailable')
+            break
+          case error.TIMEOUT:
+            message = t('geolocation.timeout')
+            break
+        }
+
+        toast.add({
+          title: message,
+          color: 'error'
+        })
       },
       {
         enableHighAccuracy: true,
