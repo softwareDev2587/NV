@@ -2,10 +2,10 @@
   <UCard class="hover:shadow-md transition-shadow duration-300">
     <div class="flex items-center justify-between">
       <div>
-        <p class="text-3xl font-bold text-gray-900">
+        <p class="text-3xl font-bold">
           {{ kpi.total }}
         </p>
-        <p class="text-sm font-medium text-gray-500">
+        <p class="text-sm font-medium">
           {{ $t(kpi.labelKey) }}
         </p>
       </div>
