@@ -14,6 +14,36 @@ export interface Place {
   types: string[]
   distance: number
   priceLevel?: string
+  photos?: {
+    name: string
+    widthPx: number
+    heightPx: number
+    authorAttributions: {
+      displayName: string
+      uri: string
+      photoUri: string
+    }[]
+    photo_reference?: string
+  }[]
+  reviews?: {
+    name: string
+    relativePublishTimeDescription: string
+    rating: number
+    text: {
+      text: string
+      languageCode: string
+    }
+    originalText: {
+      text: string
+      languageCode: string
+    }
+    authorAttribution: {
+      displayName: string
+      uri: string
+      photoUri: string
+    }
+    publishTime: string
+  }[]
 }
 
 export function buildPlaces(dto: NearbyPlacesResponseDto): Place[] {

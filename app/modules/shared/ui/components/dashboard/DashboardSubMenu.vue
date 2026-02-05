@@ -1,6 +1,9 @@
 <template>
   <UDashboardToolbar class="flex justify-between w-full sticky top-0 z-10 bg-default">
-    <h5 class="font-bold">{{ title }}</h5>
+    <div class="flex items-center gap-2">
+      <slot name="left" />
+      <h5 class="font-bold">{{ title }}</h5>
+    </div>
     <div>
       <slot name="right" />
     </div>

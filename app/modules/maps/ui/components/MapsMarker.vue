@@ -2,7 +2,8 @@
   <CustomMarker
     :options="{
       position: { lat: prospect.location.latitude, lng: prospect.location.longitude },
-      anchorPoint: 'BOTTOM_CENTER'
+      anchorPoint: 'BOTTOM_CENTER',
+      zIndex: isSelected || isHovered ? 999 : 1
     }"
   >
     <div class="relative group cursor-pointer" @click.stop="emit('toggle-select')">
@@ -30,7 +31,7 @@
       <!-- Tooltip -->
       <div
         v-if="isSelected"
-        class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-max max-w-[150px] transition-opacity z-50 pointer-events-auto"
+        class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-max max-w-[150px] transition-opacity z-[999] pointer-events-auto"
         @click.stop="navigateToDetail"
       >
         <div
