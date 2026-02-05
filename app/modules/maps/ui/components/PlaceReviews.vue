@@ -9,10 +9,15 @@
           {{ t('mapsPage.reviews.subtitle') }}
         </p>
       </div>
-      <UBadge color="primary" variant="subtle" class="gap-1">
-        <UIcon name="i-mdi-google" class="w-4 h-4" />
-        <span>Google</span>
-      </UBadge>
+      <div class="flex items-center gap-3">
+        <UBadge color="primary" variant="subtle" class="gap-1">
+          <UIcon name="i-mdi-google" class="w-4 h-4" />
+          <span>Google</span>
+        </UBadge>
+        <p v-if="userRatingCount" class="text-xs text-gray-500 dark:text-gray-400">
+          {{ t('mapsPage.reviews.googleCount', { count: userRatingCount }) }}
+        </p>
+      </div>
     </div>
 
     <div v-if="loading" class="space-y-3">
@@ -70,11 +75,13 @@ const props = withDefaults(
     reviews: PlaceReview[]
     loading?: boolean
     maxItems?: number
+    userRatingCount?: number
   }>(),
   {
     reviews: () => [],
     loading: false,
-    maxItems: 6
+    maxItems: 6,
+    userRatingCount: 0
   }
 )
 

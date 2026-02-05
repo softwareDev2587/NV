@@ -17,10 +17,21 @@ export default {
       subtitle: 'Opiniones más relevantes en Google',
       empty: 'No hay reseñas disponibles',
       noComment: 'Sin comentario',
-      anonymous: 'Usuario de Google'
+      anonymous: 'Usuario de Google',
+      googleCount: '{count} reseñas en Google'
     },
     gallery: {
       title: 'Galería'
+    },
+    details: {
+      title: 'Información',
+      address: 'Dirección',
+      phone: 'Teléfono',
+      rating: 'Valoración',
+      price: 'Precio',
+      openInMaps: 'Abrir en Maps',
+      notAvailable: 'No disponible',
+      priceUnavailable: 'Sin datos'
     }
   },
   geolocation: {
