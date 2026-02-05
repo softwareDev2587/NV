@@ -12,7 +12,8 @@
       <template #body>
         <div class="flex flex-col">
           <PlaceCover :photo="selectedPlace?.photos?.[0]" :name="selectedPlace?.name" />
-          <div class="px-6 pb-10 pt-6">
+          <div class="px-6 pb-10 pt-6 space-y-8">
+            <PlaceBentoGrid :photos="selectedPlace?.photos || []" />
             <PlaceReviews :reviews="selectedPlace?.reviews || []" :loading="loadingDetail" />
           </div>
         </div>
@@ -24,6 +25,7 @@
 <script setup lang="ts">
 import { useMaps } from '~/modules/maps/ui/composables/useMaps'
 import PlaceReviews from '~/modules/maps/ui/components/PlaceReviews.vue'
+import PlaceBentoGrid from '~/modules/maps/ui/components/PlaceBentoGrid.vue'
 
 definePageMeta({
   layout: 'dashboard'

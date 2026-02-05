@@ -18,6 +18,9 @@ export default {
       empty: 'No hay reseñas disponibles',
       noComment: 'Sin comentario',
       anonymous: 'Usuario de Google'
+    },
+    gallery: {
+      title: 'Galería'
     }
   },
   geolocation: {
