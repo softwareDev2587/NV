@@ -19,14 +19,14 @@
             <UIcon name="i-heroicons-map-pin" />
             {{ prospect.address }}
           </p>
-          <div class="flex items-center gap-2 justify-between">
-            <UBadge variant="outline">
-              {{ prospect.primaryType }}
+          <div class="grid grid-cols-[55%_25%_20%] items-center gap-2">
+            <UBadge variant="outline" class="w-full justify-center">
+              <span class="truncate block w-full text-center">{{ prospect.primaryType }}</span>
             </UBadge>
 
-            <div class="flex items-center gap-1 text-gray-500 dark:text-gray-400">
-              <UIcon name="i-heroicons-map-pin" class="w-4 h-4" />
-              <span class="text-xs font-medium"
+            <div class="flex items-center justify-center gap-1 text-gray-500 dark:text-gray-400">
+              <UIcon name="i-heroicons-map-pin" class="w-4 h-4 flex-shrink-0" />
+              <span class="text-xs font-medium truncate"
                 >{{
                   typeof prospect.distance === 'number'
                     ? prospect.distance.toFixed(1)
@@ -35,10 +35,12 @@
                 km</span
               >
             </div>
-            <div class="flex items-center gap-1">
-              <UIcon name="i-heroicons-star-20-solid" class="w-4 h-4 text-yellow-500" />
+            <div class="flex items-center justify-center gap-1">
+              <UIcon
+                name="i-heroicons-star-20-solid"
+                class="w-4 h-4 text-yellow-500 flex-shrink-0"
+              />
               <span class="text-sm font-medium">{{ prospect.rating }}</span>
-              <span class="text-sm text-gray-400">/ 5</span>
             </div>
           </div>
         </div>
