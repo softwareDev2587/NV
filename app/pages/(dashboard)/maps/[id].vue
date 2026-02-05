@@ -18,8 +18,6 @@
 
 <script setup lang="ts">
 import { useMaps } from '~/modules/maps/ui/composables/useMaps'
-import PlaceCover from '~/modules/maps/ui/components/PlaceCover.vue'
-import PlaceReviews from '~/modules/maps/ui/components/PlaceReviews.vue'
 
 definePageMeta({
   layout: 'dashboard'
