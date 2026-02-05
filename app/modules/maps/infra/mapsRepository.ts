@@ -1,5 +1,5 @@
-import { buildPlaces } from "../domain"
-import type { NearbyPlacesResponseDto } from "./dto"
+import { buildPlaces, buildPlaceDetail } from "../domain"
+import type { NearbyPlacesResponseDto, PlaceDetailDto } from "./dto"
 import { MAPS_API_PATHS } from "./mapsApiPaths"
 
 export const mapsRepository = () => {
@@ -13,6 +13,14 @@ export const mapsRepository = () => {
       })
 
       return buildPlaces(response)
+    },
+
+    getPlaceDetail: async (id: string) => {
+      const response = await $api<PlaceDetailDto>(`${MAPS_API_PATHS.PLACE_DETAIL}/${id}`, {
+        method: 'GET'
+      })
+
+      return buildPlaceDetail(response)
     }
   }
 }

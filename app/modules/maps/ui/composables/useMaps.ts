@@ -1,7 +1,7 @@
 
 
 import { mapsRepository } from "../../infra/mapsRepository"
-import type { Place } from "../../domain"
+import type { Place, PlaceDetail } from "../../domain"
 
 export const useMaps = () => {
   const repository = mapsRepository()
@@ -23,6 +23,9 @@ export const useMaps = () => {
 
   const prospects = ref<Place[]>([])
   const loading = ref(false)
+
+  const selectedPlace = ref<PlaceDetail | null>(null)
+  const loadingDetail = ref(false)
 
   const hasSearched = ref(!!(route.query.lat && route.query.lng))
 
@@ -156,6 +159,17 @@ export const useMaps = () => {
     }
   }
 
+  const getPlaceDetail = async (id: string) => {
+    loadingDetail.value = true
+    try {
+      selectedPlace.value = await repository.getPlaceDetail(id)
+    } catch (error) {
+      console.error('Error getting place detail', error)
+    } finally {
+      loadingDetail.value = false
+    }
+  }
+
   onMounted(() => {
     if (route.query.lat && route.query.lng) {
       searchProspects(true)
@@ -172,7 +186,10 @@ export const useMaps = () => {
     userLocation,
     searchQuery,
     hoveredProspectId,
+    selectedPlace,
+    loadingDetail,
     geolocate,
-    searchProspects
+    searchProspects,
+    getPlaceDetail
   }
 }
