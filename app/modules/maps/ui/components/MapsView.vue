@@ -13,6 +13,8 @@
         :key="prospect.id"
         :prospect="prospect"
         :is-hovered="hoveredProspectId === prospect.id"
+        :is-selected="selectedProspectId === prospect.id"
+        @toggle-select="toggleSelection(prospect.id)"
       />
 
       <!-- User Location Marker -->
@@ -50,6 +52,16 @@ const props = defineProps<{
 }>()
 
 const mapRef = ref<any>(null)
+
+const selectedProspectId = ref<string | null>(null)
+
+const toggleSelection = (id: string) => {
+  if (selectedProspectId.value === id) {
+    selectedProspectId.value = null
+  } else {
+    selectedProspectId.value = id
+  }
+}
 
 const mapStyles = [
   {

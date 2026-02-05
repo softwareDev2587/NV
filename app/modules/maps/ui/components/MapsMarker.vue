@@ -1,51 +1,41 @@
 <template>
-  <!-- Using CustomMarker to render custom HTML content -->
   <CustomMarker
     :options="{
       position: { lat: prospect.location.latitude, lng: prospect.location.longitude },
       anchorPoint: 'BOTTOM_CENTER'
     }"
   >
-    <div class="relative group cursor-pointer">
+    <div class="relative group cursor-pointer" @click.stop="emit('toggle-select')">
       <!-- Pin Design -->
       <div
         class="bg-white rounded-full p-1 shadow-md border-2 transform transition-transform duration-200"
         :class="{
-          'border-orange-500': prospect.types.includes('restaurant') && !isHovered,
-          'border-purple-500': prospect.types.includes('bar') && !isHovered,
-          'border-primary-600 bg-primary-50': isHovered,
-          'scale-125 -translate-y-2 z-50': isHovered,
-          'group-hover:scale-110 group-hover:-translate-y-1': !isHovered
+          'border-primary-600 bg-primary-50 scale-125 -translate-y-2 z-50': isSelected || isHovered,
+          'border-primary-500': !isSelected && !isHovered,
+          'group-hover:scale-110 group-hover:-translate-y-1': !isSelected && !isHovered
         }"
       >
         <div
           class="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center transition-colors"
-          :class="{ 'bg-primary-100': isHovered }"
+          :class="{ 'bg-primary-100': isSelected || isHovered }"
         >
           <UIcon
-            v-if="prospect.types.includes('restaurant')"
-            name="i-heroicons-cake"
+            name="i-mdi-silverware"
             class="w-5 h-5 transition-colors"
-            :class="isHovered ? 'text-primary-600' : 'text-orange-500'"
-          />
-          <UIcon
-            v-else
-            name="i-heroicons-beaker"
-            class="w-5 h-5 transition-colors"
-            :class="isHovered ? 'text-primary-600' : 'text-purple-500'"
+            :class="isSelected || isHovered ? 'text-primary-600' : 'text-primary-500'"
           />
         </div>
       </div>
 
       <!-- Tooltip -->
       <div
-        class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-max max-w-[150px] transition-opacity pointer-events-none z-50"
-        :class="{
-          'opacity-100': isHovered,
-          'opacity-0 group-hover:opacity-100': !isHovered
-        }"
+        v-if="isSelected"
+        class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-max max-w-[150px] transition-opacity z-50 pointer-events-auto"
+        @click.stop="navigateToDetail"
       >
-        <div class="bg-gray-900 text-white text-xs rounded py-1 px-2 shadow-lg">
+        <div
+          class="bg-gray-900 text-white text-xs rounded py-1 px-2 shadow-lg hover:bg-gray-800 cursor-pointer"
+        >
           {{ prospect.name }}
         </div>
         <!-- Arrow -->
@@ -60,8 +50,19 @@
 <script setup lang="ts">
 import { CustomMarker } from 'vue3-google-map'
 
-defineProps<{
+const props = defineProps<{
   prospect: any
   isHovered?: boolean
+  isSelected?: boolean
 }>()
+
+const emit = defineEmits<{
+  (e: 'toggle-select'): void
+}>()
+
+const router = useRouter()
+
+const navigateToDetail = () => {
+  router.push(`/maps/${props.prospect.id}`)
+}
 </script>

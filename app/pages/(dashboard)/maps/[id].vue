@@ -4,12 +4,7 @@
       <template #header>
         <DashboardSubMenu :title="selectedPlace?.name || 'Detalle'">
           <template #right>
-            <UButton
-              icon="i-heroicons-x-mark"
-              color="gray"
-              variant="ghost"
-              @click="router.back()"
-            />
+            <UButton icon="i-heroicons-x-mark" variant="ghost" @click="router.back()" />
           </template>
         </DashboardSubMenu>
       </template>
