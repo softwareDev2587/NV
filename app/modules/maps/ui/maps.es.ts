@@ -10,7 +10,14 @@ export default {
       mapTitle: 'Mapa de Prospectos',
       searchButton: 'Buscar Negocios',
       noResults: 'No se encontraron resultados',
-      startSearch: 'Realiza una búsqueda para ver los resultados',
+      startSearch: 'Realiza una búsqueda para ver los resultados'
+    },
+    reviews: {
+      title: 'Reseñas destacadas',
+      subtitle: 'Opiniones más relevantes en Google',
+      empty: 'No hay reseñas disponibles',
+      noComment: 'Sin comentario',
+      anonymous: 'Usuario de Google'
     }
   },
   geolocation: {

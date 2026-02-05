@@ -10,7 +10,12 @@
       </template>
 
       <template #body>
-        <PlaceCover :photo="selectedPlace?.photos?.[0]" :name="selectedPlace?.name" />
+        <div class="flex flex-col">
+          <PlaceCover :photo="selectedPlace?.photos?.[0]" :name="selectedPlace?.name" />
+          <div class="px-6 pb-10 pt-6">
+            <PlaceReviews :reviews="selectedPlace?.reviews || []" :loading="loadingDetail" />
+          </div>
+        </div>
       </template>
     </UDashboardPanel>
   </div>
@@ -18,6 +23,7 @@
 
 <script setup lang="ts">
 import { useMaps } from '~/modules/maps/ui/composables/useMaps'
+import PlaceReviews from '~/modules/maps/ui/components/PlaceReviews.vue'
 
 definePageMeta({
   layout: 'dashboard'
