@@ -1,7 +1,8 @@
 export default {
   sideBar: {
     users: 'Usuarios',
-    maps: 'Prospección'
+    maps: 'Prospección',
+    aiChat: 'Chat IA'
   },
   validation: {
     required: 'Este campo es obligatorio',

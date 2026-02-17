@@ -32,6 +32,7 @@ export default defineNuxtConfig({
   },
   i18n,
   runtimeConfig: {
+    googleGenerativeAiApiKey: '',
     public: {
       apiBase: '',
       googleMapsApiKey: ''

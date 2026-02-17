@@ -1,0 +1,21 @@
+{
+  "permissions": {
+    "allow": [
+      "WebFetch(domain:ai-sdk.dev)",
+      "WebFetch(domain:www.ai-elements-vue.com)",
+      "Bash(cat:*)",
+      "WebSearch",
+      "WebFetch(domain:www.npmjs.com)",
+      "WebFetch(domain:github.com)",
+      "WebFetch(domain:raw.githubusercontent.com)",
+      "WebFetch(domain:registry.ai-elements-vue.com)",
+      "WebFetch(domain:www.vuescript.com)",
+      "WebFetch(domain:elements.ai-sdk.dev)",
+      "Bash(ls:*)",
+      "Bash(pnpm add:*)",
+      "Bash(npx nuxt typecheck:*)",
+      "Bash(node -e:*)",
+      "Bash(npx nuxt build:*)"
+    ]
+  }
+}

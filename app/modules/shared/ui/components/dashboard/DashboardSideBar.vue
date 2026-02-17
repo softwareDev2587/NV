@@ -54,6 +54,11 @@ const items = computed<NavigationMenuItem[][]>(() => {
       label: t('sideBar.maps'),
       icon: 'i-lucide-map',
       to: '/maps'
+    },
+    {
+      label: t('sideBar.aiChat'),
+      icon: 'i-lucide-bot',
+      to: '/ai-chat'
     }
   ]
 

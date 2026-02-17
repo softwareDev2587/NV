@@ -14,11 +14,14 @@
     "format:fix": "prettier --write ."
   },
   "dependencies": {
+    "@ai-sdk/google": "^3.0.29",
+    "@ai-sdk/vue": "^3.0.86",
     "@nuxt/eslint": "1.12.1",
     "@nuxt/icon": "2.2.0",
     "@nuxt/image": "2.0.0",
     "@nuxt/ui": "4.3.0",
     "@nuxtjs/i18n": "^10.2.1",
+    "ai": "^6.0.86",
     "eslint": "^9.39.2",
     "nuxt": "^4.2.2",
     "nuxt-auth-utils": "^0.5.26",
