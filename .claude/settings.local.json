@@ -15,7 +15,8 @@
       "Bash(pnpm add:*)",
       "Bash(npx nuxt typecheck:*)",
       "Bash(node -e:*)",
-      "Bash(npx nuxt build:*)"
+      "Bash(npx nuxt build:*)",
+      "Bash(npx nuxi typecheck:*)"
     ]
   }
 }

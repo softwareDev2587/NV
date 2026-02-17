@@ -5,7 +5,7 @@
         <DashboardSubMenu :title="t('ai.title')" />
       </template>
       <template #body>
-        <AiChat class="h-[calc(100vh-7rem)]" />
+        <AiChat />
       </template>
     </UDashboardPanel>
   </div>

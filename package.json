@@ -23,6 +23,7 @@
     "@nuxtjs/i18n": "^10.2.1",
     "ai": "^6.0.86",
     "eslint": "^9.39.2",
+    "marked": "^17.0.2",
     "nuxt": "^4.2.2",
     "nuxt-auth-utils": "^0.5.26",
     "tailwindcss": "^4.1.18",

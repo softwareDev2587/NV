@@ -1,10 +1,10 @@
 <template>
-  <div class="flex flex-col" :class="$attrs.class">
+  <div class="flex flex-col h-full" :class="$attrs.class">
     <AiConversation ref="conversationRef">
       <template v-if="chat.messages.length === 0">
         <div class="flex flex-col items-center justify-center h-full text-center text-(--ui-text-muted) gap-2 py-12">
           <UIcon name="i-lucide-message-square" class="size-10 opacity-40" />
-          <p class="text-sm">{{ t('ai.emptyState') }}</p>
+          <p class="text-sm">{{ emptyState ?? t('ai.emptyState') }}</p>
         </div>
       </template>
 
@@ -14,7 +14,8 @@
         :from="message.role as 'user' | 'assistant'"
       >
         <template v-for="(part, i) in message.parts" :key="`${message.id}-${part.type}-${i}`">
-          <span v-if="part.type === 'text'">{{ part.text }}</span>
+          <span v-if="part.type === 'text' && message.role === 'user'">{{ part.text }}</span>
+          <span v-else-if="part.type === 'text'" v-html="renderMarkdown(part.text)" />
         </template>
       </AiMessage>
 
@@ -40,24 +41,35 @@
 <script setup lang="ts">
 import { Chat } from '@ai-sdk/vue'
 import { DefaultChatTransport } from 'ai'
+import { marked } from 'marked'
 
 const props = withDefaults(
   defineProps<{
     endpoint?: string
     placeholder?: string
+    emptyState?: string
     disabled?: boolean
+    body?: Record<string, unknown> | (() => Record<string, unknown>)
   }>(),
   {
     endpoint: '/api/ai/chat',
     placeholder: undefined,
-    disabled: false
+    emptyState: undefined,
+    disabled: false,
+    body: undefined
   }
 )
 
 const { t } = useI18n()
 
+marked.setOptions({ breaks: true, gfm: true })
+
+function renderMarkdown(text: string): string {
+  return marked.parse(text, { async: false }) as string
+}
+
 const chat = new Chat({
-  transport: new DefaultChatTransport({ api: props.endpoint })
+  transport: new DefaultChatTransport({ api: props.endpoint, body: props.body })
 })
 const input = ref('')
 

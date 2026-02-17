@@ -26,11 +26,29 @@
               :price-level="selectedPlace?.priceLevel"
             />
             <PlaceBentoGrid :photos="selectedPlace?.photos || []" />
-            <PlaceReviews
-              :reviews="selectedPlace?.reviews || []"
-              :loading="loadingDetail"
-              :user-rating-count="selectedPlace?.userRatingCount"
-            />
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+              <PlaceReviews
+                :reviews="selectedPlace?.reviews || []"
+                :loading="loadingDetail"
+                :user-rating-count="selectedPlace?.userRatingCount"
+              />
+              <UCard class="self-start">
+                <template #header>
+                  <div class="flex items-center gap-2">
+                    <UIcon name="i-lucide-sparkles" class="size-5 text-primary" />
+                    <h3 class="text-lg font-semibold">{{ t('mapsPage.reviewAnalyzer.title') }}</h3>
+                  </div>
+                </template>
+                <AiChat
+                  class="h-96 md:h-[28rem]"
+                  endpoint="/api/ai/review-analyzer"
+                  :body="reviewAnalyzerBody"
+                  :placeholder="t('mapsPage.reviewAnalyzer.placeholder')"
+                  :empty-state="t('mapsPage.reviewAnalyzer.emptyState')"
+                  :disabled="loadingDetail"
+                />
+              </UCard>
+            </div>
           </div>
         </div>
       </template>
@@ -43,15 +61,24 @@ import { useMaps } from '~/modules/maps/ui/composables/useMaps'
 import PlaceReviews from '~/modules/maps/ui/components/PlaceReviews.vue'
 import PlaceBentoGrid from '~/modules/maps/ui/components/PlaceBentoGrid.vue'
 import PlaceInfoSummary from '~/modules/maps/ui/components/PlaceInfoSummary.vue'
+import AiChat from '~/modules/ai/ui/components/AiChat.vue'
 
 definePageMeta({
   layout: 'dashboard'
 })
 
+const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
 
 const { getPlaceDetail, selectedPlace, loadingDetail } = useMaps()
+
+const reviewAnalyzerBody = () => ({
+  context: {
+    reviews: selectedPlace.value?.reviews || [],
+    restaurantName: selectedPlace.value?.name || ''
+  }
+})
 
 onMounted(async () => {
   const id = route.params.id as string

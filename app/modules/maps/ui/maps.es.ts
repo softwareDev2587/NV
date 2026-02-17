@@ -32,6 +32,11 @@ export default {
       openInMaps: 'Abrir en Maps',
       notAvailable: 'No disponible',
       priceUnavailable: 'Sin datos'
+    },
+    reviewAnalyzer: {
+      title: 'Analista de Reseñas IA',
+      placeholder: 'Pregunta sobre las reseñas del restaurante...',
+      emptyState: 'Pregunta algo sobre las reseñas para obtener un análisis detallado'
     }
   },
   geolocation: {
