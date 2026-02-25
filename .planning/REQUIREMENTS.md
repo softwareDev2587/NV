@@ -1,0 +1,107 @@
+# Requirements: NyV Blacklist Feature
+
+**Defined:** 2026-02-25
+**Core Value:** Users can efficiently manage which restaurants they don't want to see, keeping their prospecting results clean and relevant.
+
+## v1 Requirements
+
+### Domain & Infrastructure
+
+- [ ] **INFRA-01**: Blacklist domain types defined (BlacklistPlace interface with id, name, type, address, rating, userRatingCount, createdAt)
+- [ ] **INFRA-02**: Blacklist DTOs and builder function to transform API response to domain entity
+- [ ] **INFRA-03**: Blacklist API paths defined for all 4 endpoints (GET blacklist, GET blacklist/global, PUT blacklist, PUT blacklist/global)
+- [ ] **INFRA-04**: Blacklist repository with methods: getBlacklist (commercial), getGlobalBlacklist (admin), assignToBlacklist (commercial), assignToGlobalBlacklist (admin)
+- [ ] **INFRA-05**: Blacklist query type with pagination (page, limit) and filters (name, type, address, order, orderBy)
+
+### Blacklist Composable
+
+- [ ] **COMP-01**: useBlacklist composable manages blacklist state (items, pagination, loading, filters)
+- [ ] **COMP-02**: useBlacklist automatically calls the correct endpoint based on user role (commercial = personal, admin = global)
+- [ ] **COMP-03**: useBlacklist supports search by name with debounced input (300ms, matching useUsers pattern)
+- [ ] **COMP-04**: useBlacklist supports sorting by rating (ASC/DESC)
+- [ ] **COMP-05**: useBlacklist supports filter by type and address
+- [ ] **COMP-06**: useBlacklist exposes addToBlacklist(placeId) and removeFromBlacklist(placeId) methods that call the correct PUT endpoint based on role
+
+### Blacklist Table View
+
+- [ ] **TABLE-01**: Blacklist table component following UsersTable pattern (UTable with render-function columns, pagination, filters)
+- [ ] **TABLE-02**: Table displays columns: name, type, address, rating, userRatingCount, createdAt, actions
+- [ ] **TABLE-03**: Table has search input for filtering by name
+- [ ] **TABLE-04**: Table has filter selects for type and sort order
+- [ ] **TABLE-05**: Table has pagination (UPagination) synced with API pagination
+- [ ] **TABLE-06**: Table has remove action button per row to unblacklist a place (calls PUT with assign: false)
+
+### Place Detail Integration
+
+- [ ] **DETAIL-01**: Blacklist button on place detail page (/maps/[id]) to add the current place to the blacklist
+- [ ] **DETAIL-02**: Blacklist button calls the correct PUT endpoint based on user role (commercial = /blacklist, admin = /blacklist/global)
+- [ ] **DETAIL-03**: Success/error toast feedback after blacklist action
+
+### Navigation & UI
+
+- [ ] **NAV-01**: Sub-menu button in maps page header (DashboardSubMenu) to navigate to blacklist view
+- [ ] **NAV-02**: Blacklist view is a new page or route within the maps module
+- [ ] **NAV-03**: Navigation back from blacklist to maps search view
+
+### i18n
+
+- [ ] **I18N-01**: All blacklist UI strings added to Spanish locale (table headers, button labels, filters, toasts, empty states)
+
+## v2 Requirements
+
+### Enhanced Filtering
+
+- **FILTER-01**: Filter blacklist by date range (createdAt)
+- **FILTER-02**: Export blacklist to CSV
+
+### Blacklist Indicator
+
+- **IND-01**: Show blacklist count badge on the sub-menu button
+
+## Out of Scope
+
+| Feature | Reason |
+|---------|--------|
+| Blacklist from prospect card in search results | Keep action intentional — detail page only |
+| Admin viewing individual commercial blacklists | Admin manages only global; matches business rule |
+| Bulk blacklist operations | One place at a time sufficient for v1 |
+| Blacklist history/audit log | Not needed for v1 |
+| Blacklist indicator on place detail | Blacklisted places don't appear in search results |
+
+## Traceability
+
+| Requirement | Phase | Status |
+|-------------|-------|--------|
+| INFRA-01 | — | Pending |
+| INFRA-02 | — | Pending |
+| INFRA-03 | — | Pending |
+| INFRA-04 | — | Pending |
+| INFRA-05 | — | Pending |
+| COMP-01 | — | Pending |
+| COMP-02 | — | Pending |
+| COMP-03 | — | Pending |
+| COMP-04 | — | Pending |
+| COMP-05 | — | Pending |
+| COMP-06 | — | Pending |
+| TABLE-01 | — | Pending |
+| TABLE-02 | — | Pending |
+| TABLE-03 | — | Pending |
+| TABLE-04 | — | Pending |
+| TABLE-05 | — | Pending |
+| TABLE-06 | — | Pending |
+| DETAIL-01 | — | Pending |
+| DETAIL-02 | — | Pending |
+| DETAIL-03 | — | Pending |
+| NAV-01 | — | Pending |
+| NAV-02 | — | Pending |
+| NAV-03 | — | Pending |
+| I18N-01 | — | Pending |
+
+**Coverage:**
+- v1 requirements: 24 total
+- Mapped to phases: 0
+- Unmapped: 24
+
+---
+*Requirements defined: 2026-02-25*
+*Last updated: 2026-02-25 after initial definition*
