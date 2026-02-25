@@ -38,7 +38,7 @@
   3. A user can click the remove action on a table row and the place disappears from the list
   4. A commercial or admin user can blacklist a place from the place detail page and receive a success or error toast
   5. All blacklist UI text (headers, buttons, filters, toasts, empty states) is displayed in Spanish
-**Plans**: TBD
+**Plans**: 02-A (Table View + Navigation + i18n), 02-B (Place Detail Integration)
 
 ---
 
@@ -47,4 +47,4 @@
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Data Layer | 2/2 | Complete    | 2026-02-25 |
-| 2. Blacklist UI | 0/? | Not started | - |
+| 2. Blacklist UI | 1/2 | In Progress | - |

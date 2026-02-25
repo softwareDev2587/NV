@@ -24,12 +24,12 @@
 
 ### Blacklist Table View
 
-- [ ] **TABLE-01**: Blacklist table component following UsersTable pattern (UTable with render-function columns, pagination, filters)
-- [ ] **TABLE-02**: Table displays columns: name, type, address, rating, userRatingCount, createdAt, actions
-- [ ] **TABLE-03**: Table has search input for filtering by name
-- [ ] **TABLE-04**: Table has filter selects for type and sort order
-- [ ] **TABLE-05**: Table has pagination (UPagination) synced with API pagination
-- [ ] **TABLE-06**: Table has remove action button per row to unblacklist a place (calls PUT with assign: false)
+- [x] **TABLE-01**: Blacklist table component following UsersTable pattern (UTable with render-function columns, pagination, filters)
+- [x] **TABLE-02**: Table displays columns: name, type, address, rating, userRatingCount, createdAt, actions
+- [x] **TABLE-03**: Table has search input for filtering by name
+- [x] **TABLE-04**: Table has filter selects for type and sort order
+- [x] **TABLE-05**: Table has pagination (UPagination) synced with API pagination
+- [x] **TABLE-06**: Table has remove action button per row to unblacklist a place (calls PUT with assign: false)
 
 ### Place Detail Integration
 
@@ -39,13 +39,13 @@
 
 ### Navigation & UI
 
-- [ ] **NAV-01**: Sub-menu button in maps page header (DashboardSubMenu) to navigate to blacklist view
-- [ ] **NAV-02**: Blacklist view is a new page or route within the maps module
-- [ ] **NAV-03**: Navigation back from blacklist to maps search view
+- [x] **NAV-01**: Sub-menu button in maps page header (DashboardSubMenu) to navigate to blacklist view
+- [x] **NAV-02**: Blacklist view is a new page or route within the maps module
+- [x] **NAV-03**: Navigation back from blacklist to maps search view
 
 ### i18n
 
-- [ ] **I18N-01**: All blacklist UI strings added to Spanish locale (table headers, button labels, filters, toasts, empty states)
+- [x] **I18N-01**: All blacklist UI strings added to Spanish locale (table headers, button labels, filters, toasts, empty states)
 
 ## v2 Requirements
 
@@ -83,19 +83,19 @@
 | COMP-04 | Phase 1 | Complete |
 | COMP-05 | Phase 1 | Complete |
 | COMP-06 | Phase 1 | Complete |
-| TABLE-01 | Phase 2 | Pending |
-| TABLE-02 | Phase 2 | Pending |
-| TABLE-03 | Phase 2 | Pending |
-| TABLE-04 | Phase 2 | Pending |
-| TABLE-05 | Phase 2 | Pending |
-| TABLE-06 | Phase 2 | Pending |
+| TABLE-01 | Phase 2 | Complete |
+| TABLE-02 | Phase 2 | Complete |
+| TABLE-03 | Phase 2 | Complete |
+| TABLE-04 | Phase 2 | Complete |
+| TABLE-05 | Phase 2 | Complete |
+| TABLE-06 | Phase 2 | Complete |
 | DETAIL-01 | Phase 2 | Pending |
 | DETAIL-02 | Phase 2 | Pending |
 | DETAIL-03 | Phase 2 | Pending |
-| NAV-01 | Phase 2 | Pending |
-| NAV-02 | Phase 2 | Pending |
-| NAV-03 | Phase 2 | Pending |
-| I18N-01 | Phase 2 | Pending |
+| NAV-01 | Phase 2 | Complete |
+| NAV-02 | Phase 2 | Complete |
+| NAV-03 | Phase 2 | Complete |
+| I18N-01 | Phase 2 | Complete |
 
 **Coverage:**
 - v1 requirements: 24 total
@@ -104,4 +104,4 @@
 
 ---
 *Requirements defined: 2026-02-25*
-*Last updated: 2026-02-25 after 01-B execution — all COMP requirements complete*
+*Last updated: 2026-02-25 after 02-A execution — TABLE, NAV, I18N requirements complete*
