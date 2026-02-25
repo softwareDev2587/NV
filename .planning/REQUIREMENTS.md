@@ -15,12 +15,12 @@
 
 ### Blacklist Composable
 
-- [ ] **COMP-01**: useBlacklist composable manages blacklist state (items, pagination, loading, filters)
-- [ ] **COMP-02**: useBlacklist automatically calls the correct endpoint based on user role (commercial = personal, admin = global)
-- [ ] **COMP-03**: useBlacklist supports search by name with debounced input (300ms, matching useUsers pattern)
-- [ ] **COMP-04**: useBlacklist supports sorting by rating (ASC/DESC)
-- [ ] **COMP-05**: useBlacklist supports filter by type and address
-- [ ] **COMP-06**: useBlacklist exposes addToBlacklist(placeId) and removeFromBlacklist(placeId) methods that call the correct PUT endpoint based on role
+- [x] **COMP-01**: useBlacklist composable manages blacklist state (items, pagination, loading, filters)
+- [x] **COMP-02**: useBlacklist automatically calls the correct endpoint based on user role (commercial = personal, admin = global)
+- [x] **COMP-03**: useBlacklist supports search by name with debounced input (300ms, matching useUsers pattern)
+- [x] **COMP-04**: useBlacklist supports sorting by rating (ASC/DESC)
+- [x] **COMP-05**: useBlacklist supports filter by type and address
+- [x] **COMP-06**: useBlacklist exposes addToBlacklist(placeId) and removeFromBlacklist(placeId) methods that call the correct PUT endpoint based on role
 
 ### Blacklist Table View
 
@@ -77,12 +77,12 @@
 | INFRA-03 | Phase 1 | Complete |
 | INFRA-04 | Phase 1 | Complete |
 | INFRA-05 | Phase 1 | Complete |
-| COMP-01 | Phase 1 | Pending |
-| COMP-02 | Phase 1 | Pending |
-| COMP-03 | Phase 1 | Pending |
-| COMP-04 | Phase 1 | Pending |
-| COMP-05 | Phase 1 | Pending |
-| COMP-06 | Phase 1 | Pending |
+| COMP-01 | Phase 1 | Complete |
+| COMP-02 | Phase 1 | Complete |
+| COMP-03 | Phase 1 | Complete |
+| COMP-04 | Phase 1 | Complete |
+| COMP-05 | Phase 1 | Complete |
+| COMP-06 | Phase 1 | Complete |
 | TABLE-01 | Phase 2 | Pending |
 | TABLE-02 | Phase 2 | Pending |
 | TABLE-03 | Phase 2 | Pending |
@@ -104,4 +104,4 @@
 
 ---
 *Requirements defined: 2026-02-25*
-*Last updated: 2026-02-25 after roadmap creation*
+*Last updated: 2026-02-25 after 01-B execution — all COMP requirements complete*
