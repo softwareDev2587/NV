@@ -7,11 +7,11 @@
 
 ### Domain & Infrastructure
 
-- [ ] **INFRA-01**: Blacklist domain types defined (BlacklistPlace interface with id, name, type, address, rating, userRatingCount, createdAt)
-- [ ] **INFRA-02**: Blacklist DTOs and builder function to transform API response to domain entity
-- [ ] **INFRA-03**: Blacklist API paths defined for all 4 endpoints (GET blacklist, GET blacklist/global, PUT blacklist, PUT blacklist/global)
-- [ ] **INFRA-04**: Blacklist repository with methods: getBlacklist (commercial), getGlobalBlacklist (admin), assignToBlacklist (commercial), assignToGlobalBlacklist (admin)
-- [ ] **INFRA-05**: Blacklist query type with pagination (page, limit) and filters (name, type, address, order, orderBy)
+- [x] **INFRA-01**: Blacklist domain types defined (BlacklistPlace interface with id, name, type, address, rating, userRatingCount, createdAt)
+- [x] **INFRA-02**: Blacklist DTOs and builder function to transform API response to domain entity
+- [x] **INFRA-03**: Blacklist API paths defined for all 4 endpoints (GET blacklist, GET blacklist/global, PUT blacklist, PUT blacklist/global)
+- [x] **INFRA-04**: Blacklist repository with methods: getBlacklist (commercial), getGlobalBlacklist (admin), assignToBlacklist (commercial), assignToGlobalBlacklist (admin)
+- [x] **INFRA-05**: Blacklist query type with pagination (page, limit) and filters (name, type, address, order, orderBy)
 
 ### Blacklist Composable
 
@@ -72,36 +72,36 @@
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| INFRA-01 | — | Pending |
-| INFRA-02 | — | Pending |
-| INFRA-03 | — | Pending |
-| INFRA-04 | — | Pending |
-| INFRA-05 | — | Pending |
-| COMP-01 | — | Pending |
-| COMP-02 | — | Pending |
-| COMP-03 | — | Pending |
-| COMP-04 | — | Pending |
-| COMP-05 | — | Pending |
-| COMP-06 | — | Pending |
-| TABLE-01 | — | Pending |
-| TABLE-02 | — | Pending |
-| TABLE-03 | — | Pending |
-| TABLE-04 | — | Pending |
-| TABLE-05 | — | Pending |
-| TABLE-06 | — | Pending |
-| DETAIL-01 | — | Pending |
-| DETAIL-02 | — | Pending |
-| DETAIL-03 | — | Pending |
-| NAV-01 | — | Pending |
-| NAV-02 | — | Pending |
-| NAV-03 | — | Pending |
-| I18N-01 | — | Pending |
+| INFRA-01 | Phase 1 | Complete |
+| INFRA-02 | Phase 1 | Complete |
+| INFRA-03 | Phase 1 | Complete |
+| INFRA-04 | Phase 1 | Complete |
+| INFRA-05 | Phase 1 | Complete |
+| COMP-01 | Phase 1 | Pending |
+| COMP-02 | Phase 1 | Pending |
+| COMP-03 | Phase 1 | Pending |
+| COMP-04 | Phase 1 | Pending |
+| COMP-05 | Phase 1 | Pending |
+| COMP-06 | Phase 1 | Pending |
+| TABLE-01 | Phase 2 | Pending |
+| TABLE-02 | Phase 2 | Pending |
+| TABLE-03 | Phase 2 | Pending |
+| TABLE-04 | Phase 2 | Pending |
+| TABLE-05 | Phase 2 | Pending |
+| TABLE-06 | Phase 2 | Pending |
+| DETAIL-01 | Phase 2 | Pending |
+| DETAIL-02 | Phase 2 | Pending |
+| DETAIL-03 | Phase 2 | Pending |
+| NAV-01 | Phase 2 | Pending |
+| NAV-02 | Phase 2 | Pending |
+| NAV-03 | Phase 2 | Pending |
+| I18N-01 | Phase 2 | Pending |
 
 **Coverage:**
 - v1 requirements: 24 total
-- Mapped to phases: 0
-- Unmapped: 24
+- Mapped to phases: 24
+- Unmapped: 0
 
 ---
 *Requirements defined: 2026-02-25*
-*Last updated: 2026-02-25 after initial definition*
+*Last updated: 2026-02-25 after roadmap creation*
