@@ -53,6 +53,16 @@ export const useBlacklist = () => {
     }
   }
 
+  // Debounced search by name (COMP-03) — 300ms, matching useUsers pattern
+  let searchTimeout: NodeJS.Timeout
+  watch(q, () => {
+    clearTimeout(searchTimeout)
+    searchTimeout = setTimeout(() => {
+      page.value = 1
+      fetchBlacklist()
+    }, 300)
+  })
+
   return {
     items,
     total,
