@@ -4,12 +4,21 @@
       <template #header>
         <DashboardSubMenu :title="t('mapsPage.subtitle')">
           <template #right>
-            <div class="flex gap-2 md:hidden">
+            <div class="flex gap-2">
+              <UButton
+                :label="t('mapsPage.blacklist.navButton')"
+                icon="i-heroicons-no-symbol"
+                size="sm"
+                color="neutral"
+                variant="ghost"
+                @click="navigateTo('/maps/blacklist')"
+              />
               <UButton
                 v-if="!showMapMobile"
                 label="Mapa"
                 icon="i-heroicons-map"
                 size="sm"
+                class="md:hidden"
                 @click="showMapMobile = true"
               />
               <UButton
@@ -17,6 +26,7 @@
                 label="Ver lista"
                 icon="i-heroicons-list-bullet"
                 size="sm"
+                class="md:hidden"
                 @click="showMapMobile = false"
               />
             </div>

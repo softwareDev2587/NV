@@ -52,6 +52,31 @@ export default {
       modalTitle: 'Seleccionar comercial',
       searchPlaceholder: 'Buscar por nombre o email...',
       noCommercials: 'No se encontraron comerciales'
+    },
+    blacklist: {
+      subtitle: 'Lista negra',
+      navButton: 'Lista negra',
+      table: {
+        name: 'Nombre',
+        type: 'Tipo',
+        address: 'Dirección',
+        rating: 'Valoración',
+        reviewCount: 'Reseñas',
+        createdAt: 'Fecha de bloqueo',
+        actions: 'Acciones',
+        searchPlaceholder: 'Buscar por nombre...',
+        allTypes: 'Todos los tipos',
+        sortAsc: 'Valoración ascendente',
+        sortDesc: 'Valoración descendente',
+        empty: 'No hay lugares en la lista negra',
+        removeSuccess: 'Lugar eliminado de la lista negra'
+      },
+      detail: {
+        title: 'Lista negra',
+        description: 'Añade este lugar a la lista negra para que no aparezca en los resultados de búsqueda.',
+        addButton: 'Añadir a lista negra',
+        addSuccess: 'Lugar añadido a la lista negra'
+      }
     }
   },
   geolocation: {
