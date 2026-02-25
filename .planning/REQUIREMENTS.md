@@ -33,9 +33,9 @@
 
 ### Place Detail Integration
 
-- [ ] **DETAIL-01**: Blacklist button on place detail page (/maps/[id]) to add the current place to the blacklist
-- [ ] **DETAIL-02**: Blacklist button calls the correct PUT endpoint based on user role (commercial = /blacklist, admin = /blacklist/global)
-- [ ] **DETAIL-03**: Success/error toast feedback after blacklist action
+- [x] **DETAIL-01**: Blacklist button on place detail page (/maps/[id]) to add the current place to the blacklist
+- [x] **DETAIL-02**: Blacklist button calls the correct PUT endpoint based on user role (commercial = /blacklist, admin = /blacklist/global)
+- [x] **DETAIL-03**: Success/error toast feedback after blacklist action
 
 ### Navigation & UI
 
@@ -89,9 +89,9 @@
 | TABLE-04 | Phase 2 | Complete |
 | TABLE-05 | Phase 2 | Complete |
 | TABLE-06 | Phase 2 | Complete |
-| DETAIL-01 | Phase 2 | Pending |
-| DETAIL-02 | Phase 2 | Pending |
-| DETAIL-03 | Phase 2 | Pending |
+| DETAIL-01 | Phase 2 | Complete |
+| DETAIL-02 | Phase 2 | Complete |
+| DETAIL-03 | Phase 2 | Complete |
 | NAV-01 | Phase 2 | Complete |
 | NAV-02 | Phase 2 | Complete |
 | NAV-03 | Phase 2 | Complete |
@@ -104,4 +104,4 @@
 
 ---
 *Requirements defined: 2026-02-25*
-*Last updated: 2026-02-25 after 02-A execution — TABLE, NAV, I18N requirements complete*
+*Last updated: 2026-02-25 after 02-B execution — All v1 requirements complete (24/24)*

@@ -11,7 +11,7 @@
 ## Phases
 
 - [x] **Phase 1: Data Layer** - Domain types, repository, and composable that power all blacklist interactions
-- [ ] **Phase 2: Blacklist UI** - Table view, place detail integration, navigation, and i18n strings
+- [x] **Phase 2: Blacklist UI** - Table view, place detail integration, navigation, and i18n strings
 
 ---
 
@@ -47,4 +47,4 @@
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Data Layer | 2/2 | Complete    | 2026-02-25 |
-| 2. Blacklist UI | 1/2 | In Progress | - |
+| 2. Blacklist UI | 2/2 | Complete    | 2026-02-25 |
