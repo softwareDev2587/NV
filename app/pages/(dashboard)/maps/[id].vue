@@ -41,6 +41,27 @@
               :loading="loadingCommercials"
               @select="onCommercialSelected"
             />
+            <UCard>
+              <template #header>
+                <div class="flex items-center gap-2">
+                  <UIcon name="i-heroicons-no-symbol" class="size-5 text-error" />
+                  <h3 class="text-lg font-semibold">{{ t('mapsPage.blacklist.detail.title') }}</h3>
+                </div>
+              </template>
+              <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+                <p class="text-sm text-gray-500">{{ t('mapsPage.blacklist.detail.description') }}</p>
+                <UButton
+                  :loading="blacklistLoading"
+                  color="error"
+                  variant="soft"
+                  size="sm"
+                  icon="i-heroicons-no-symbol"
+                  @click="handleBlacklist"
+                >
+                  {{ t('mapsPage.blacklist.detail.addButton') }}
+                </UButton>
+              </div>
+            </UCard>
             <PlaceBentoGrid :photos="selectedPlace?.photos || []" />
             <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
               <PlaceReviews
@@ -75,6 +96,7 @@
 <script setup lang="ts">
 import { useMaps } from '~/modules/maps/ui/composables/useMaps'
 import { useAuth } from '~/modules/auth/ui/composables/useAuth'
+import { useBlacklist } from '~/modules/maps/ui/composables/useBlacklist'
 import PlaceReviews from '~/modules/maps/ui/components/PlaceReviews.vue'
 import PlaceBentoGrid from '~/modules/maps/ui/components/PlaceBentoGrid.vue'
 import PlaceInfoSummary from '~/modules/maps/ui/components/PlaceInfoSummary.vue'
@@ -89,6 +111,7 @@ definePageMeta({
 const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
+const toast = useToast()
 
 const {
   getPlaceDetail, selectedPlace, loadingDetail,
@@ -96,6 +119,7 @@ const {
   commercials, loadingCommercials, fetchCommercials
 } = useMaps()
 const { user, isAdmin, hasRole } = useAuth()
+const { addToBlacklist, loading: blacklistLoading } = useBlacklist()
 
 const isCommercial = computed(() => hasRole('commercial'))
 const showCommercialModal = ref(false)
@@ -114,6 +138,18 @@ const handleUnassign = () => {
     adminAssignCommercial(false, null)
   } else {
     selfAssignCommercial(false)
+  }
+}
+
+const handleBlacklist = async () => {
+  const placeId = selectedPlace.value?.id
+  if (!placeId) return
+  const success = await addToBlacklist(placeId)
+  if (success) {
+    toast.add({
+      title: t('mapsPage.blacklist.detail.addSuccess'),
+      color: 'success'
+    })
   }
 }
 
