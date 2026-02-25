@@ -69,6 +69,44 @@ export const useBlacklist = () => {
     fetchBlacklist()
   })
 
+  // Mutation methods (COMP-06)
+  const addToBlacklist = async (placeId: string) => {
+    loading.value = true
+    try {
+      if (isAdmin.value) {
+        await repository.assignToGlobalBlacklist(placeId, true)
+      } else {
+        await repository.assignToBlacklist(placeId, true)
+      }
+      return true
+    } catch (err) {
+      const error = err as FetchError<Error>
+      showError(error.data?.errorCode || '')
+      return false
+    } finally {
+      loading.value = false
+    }
+  }
+
+  const removeFromBlacklist = async (placeId: string) => {
+    loading.value = true
+    try {
+      if (isAdmin.value) {
+        await repository.assignToGlobalBlacklist(placeId, false)
+      } else {
+        await repository.assignToBlacklist(placeId, false)
+      }
+      await fetchBlacklist()
+      return true
+    } catch (err) {
+      const error = err as FetchError<Error>
+      showError(error.data?.errorCode || '')
+      return false
+    } finally {
+      loading.value = false
+    }
+  }
+
   return {
     items,
     total,
@@ -79,6 +117,8 @@ export const useBlacklist = () => {
     typeFilter,
     addressFilter,
     orderFilter,
-    fetchBlacklist
+    fetchBlacklist,
+    addToBlacklist,
+    removeFromBlacklist
   }
 }
