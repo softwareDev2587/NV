@@ -6,6 +6,25 @@ export type PlaceReviewDto = {
   publishTime: string
 }
 
+export type PlaceCommercialDto = {
+  id: string
+  name: string
+  email: string
+}
+
+export type CommercialListItemDto = {
+  id: string
+  name: string
+  surname: string
+  surname2: string | null
+  email: string
+  status: string
+}
+
+export type CommercialsResponseDto = {
+  items: CommercialListItemDto[]
+}
+
 export type PlaceDetailDto = {
   id: string
   name: string
@@ -23,4 +42,5 @@ export type PlaceDetailDto = {
   type: string
   reviews: PlaceReviewDto[]
   photos: string[]
+  commercial: PlaceCommercialDto | null
 }

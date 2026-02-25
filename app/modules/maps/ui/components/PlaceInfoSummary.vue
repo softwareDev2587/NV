@@ -6,38 +6,42 @@
 
     <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
       <!-- Address Card -->
-      <UCard
-        :as="googleMapsUri ? 'a' : 'div'"
+      <component
+        :is="googleMapsUri ? 'a' : 'div'"
         :href="googleMapsUri || undefined"
         :target="googleMapsUri ? '_blank' : undefined"
-        :rel="googleMapsUri ? 'noopener' : undefined"
-        class="group relative h-full overflow-hidden transition-all duration-300 hover:ring-2 hover:ring-primary-500/50 dark:hover:ring-primary-400/50"
-        :class="[
-          googleMapsUri ? 'cursor-pointer hover:-translate-y-1 hover:shadow-lg' : '',
-          'bg-white dark:bg-gray-900 ring-1 ring-gray-200 dark:ring-gray-800'
-        ]"
-        :ui="{ body: 'h-full flex items-center' }"
+        :rel="googleMapsUri ? 'noopener noreferrer' : undefined"
+        class="no-underline"
       >
-        <div class="flex w-full items-center gap-4 p-1">
-          <div
-            class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary-50 text-primary-600 transition-colors group-hover:bg-primary-100 dark:bg-primary-950/50 dark:text-primary-400 dark:group-hover:bg-primary-900/50"
-          >
-            <UIcon name="i-heroicons-map-pin" class="h-5 w-5" />
-          </div>
-          <div class="min-w-0 flex-1 space-y-1">
-            <p
-              class="text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-400"
+        <UCard
+          class="group relative h-full overflow-hidden transition-all duration-300 hover:ring-2 hover:ring-primary-500/50 dark:hover:ring-primary-400/50"
+          :class="[
+            googleMapsUri ? 'cursor-pointer hover:-translate-y-1 hover:shadow-lg' : '',
+            'bg-white dark:bg-gray-900 ring-1 ring-gray-200 dark:ring-gray-800'
+          ]"
+          :ui="{ body: 'h-full flex items-center' }"
+        >
+          <div class="flex w-full items-center gap-4 p-1">
+            <div
+              class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary-50 text-primary-600 transition-colors group-hover:bg-primary-100 dark:bg-primary-950/50 dark:text-primary-400 dark:group-hover:bg-primary-900/50"
             >
-              {{ t('mapsPage.details.address') }}
-            </p>
-            <p
-              class="line-clamp-2 text-sm font-medium text-gray-900 transition-colors group-hover:text-primary-600 dark:text-white dark:group-hover:text-primary-400"
-            >
-              {{ address || t('mapsPage.details.notAvailable') }}
-            </p>
+              <UIcon name="i-heroicons-map-pin" class="h-5 w-5" />
+            </div>
+            <div class="min-w-0 flex-1 space-y-1">
+              <p
+                class="text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-400"
+              >
+                {{ t('mapsPage.details.address') }}
+              </p>
+              <p
+                class="line-clamp-2 text-sm font-medium text-gray-900 transition-colors group-hover:text-primary-600 dark:text-white dark:group-hover:text-primary-400"
+              >
+                {{ address || t('mapsPage.details.notAvailable') }}
+              </p>
+            </div>
           </div>
-        </div>
-      </UCard>
+        </UCard>
+      </component>
 
       <!-- Phone Card -->
       <UCard

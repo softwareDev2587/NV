@@ -19,28 +19,28 @@
             <UIcon name="i-heroicons-map-pin" />
             {{ prospect.address }}
           </p>
-          <div class="grid grid-cols-[55%_25%_20%] items-center gap-2">
-            <UBadge variant="outline" class="w-full justify-center">
-              <span class="truncate block w-full text-center">{{ prospect.primaryType }}</span>
+          <div class="grid grid-cols-2 gap-2">
+            <UBadge variant="outline" class="justify-center">
+              <span class="truncate block text-center">{{ prospect.primaryType }}</span>
             </UBadge>
 
             <div class="flex items-center justify-center gap-1 text-gray-500 dark:text-gray-400">
               <UIcon name="i-heroicons-map-pin" class="w-4 h-4 flex-shrink-0" />
-              <span class="text-xs font-medium truncate"
-                >{{
-                  typeof prospect.distance === 'number'
-                    ? prospect.distance.toFixed(1)
-                    : prospect.distance
-                }}
-                km</span
-              >
+              <span class="text-xs font-medium truncate">
+                {{ typeof prospect.distance === 'number' ? prospect.distance.toFixed(1) : prospect.distance }} km
+              </span>
             </div>
+
             <div class="flex items-center justify-center gap-1">
-              <UIcon
-                name="i-heroicons-star-20-solid"
-                class="w-4 h-4 text-yellow-500 flex-shrink-0"
-              />
+              <UIcon name="i-heroicons-star-20-solid" class="w-4 h-4 text-yellow-500 flex-shrink-0" />
               <span class="text-sm font-medium">{{ prospect.rating }}</span>
+            </div>
+
+            <div class="flex items-center justify-center gap-1 text-gray-500 dark:text-gray-400">
+              <UIcon name="i-heroicons-user-circle" class="w-4 h-4 flex-shrink-0" />
+              <span class="text-xs font-medium truncate">
+                {{ prospect.commercialName || $t('mapsPage.commercial.noAssignment') }}
+              </span>
             </div>
           </div>
         </div>

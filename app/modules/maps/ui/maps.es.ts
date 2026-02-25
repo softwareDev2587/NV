@@ -37,6 +37,21 @@ export default {
       title: 'Analista de Reseñas IA',
       placeholder: 'Pregunta sobre las reseñas del restaurante...',
       emptyState: 'Pregunta algo sobre las reseñas para obtener un análisis detallado'
+    },
+    commercial: {
+      title: 'Comercial asignado',
+      noAssignment: 'Sin comercial asignado',
+      assignMe: 'Asignarme',
+      unassign: 'Desasignar',
+      change: 'Cambiar',
+      addCommercial: 'Añadir comercial',
+      assignSuccess: 'Comercial asignado correctamente',
+      unassignSuccess: 'Se ha desasignado el comercial correctamente',
+      error: 'Error al gestionar la asignación del comercial',
+      forbiddenList: 'No tienes permisos para ver la lista de comerciales',
+      modalTitle: 'Seleccionar comercial',
+      searchPlaceholder: 'Buscar por nombre o email...',
+      noCommercials: 'No se encontraron comerciales'
     }
   },
   geolocation: {

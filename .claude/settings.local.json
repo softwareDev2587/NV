@@ -16,7 +16,9 @@
       "Bash(npx nuxt typecheck:*)",
       "Bash(node -e:*)",
       "Bash(npx nuxt build:*)",
-      "Bash(npx nuxi typecheck:*)"
+      "Bash(npx nuxi typecheck:*)",
+      "Skill(gsd:new-project)",
+      "Skill(gsd:map-codebase)"
     ]
   }
 }

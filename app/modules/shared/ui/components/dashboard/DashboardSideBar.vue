@@ -55,11 +55,6 @@ const items = computed<NavigationMenuItem[][]>(() => {
       icon: 'i-lucide-map',
       to: '/maps'
     },
-    {
-      label: t('sideBar.aiChat'),
-      icon: 'i-lucide-bot',
-      to: '/ai-chat'
-    }
   ]
 
   if (isAdmin.value) {

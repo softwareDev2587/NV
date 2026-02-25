@@ -2,6 +2,7 @@
 
 import { mapsRepository } from "../../infra/mapsRepository"
 import type { Place, PlaceDetail } from "../../domain"
+import type { CommercialListItem } from "../../domain/PlaceDetail"
 
 export const useMaps = () => {
   const repository = mapsRepository()
@@ -26,6 +27,9 @@ export const useMaps = () => {
 
   const selectedPlace = ref<PlaceDetail | null>(null)
   const loadingDetail = ref(false)
+  const loadingAssignment = ref(false)
+  const commercials = ref<CommercialListItem[]>([])
+  const loadingCommercials = ref(false)
 
   const hasSearched = ref(!!(route.query.lat && route.query.lng))
 
@@ -170,6 +174,79 @@ export const useMaps = () => {
     }
   }
 
+  const adminAssignCommercial = async (assign: boolean, userId: string | null) => {
+    if (!selectedPlace.value) return
+
+    loadingAssignment.value = true
+    try {
+      await repository.assignCommercialAdmin(selectedPlace.value.id, assign, userId)
+      selectedPlace.value = await repository.getPlaceDetail(selectedPlace.value.id)
+
+      toast.add({
+        title: assign
+          ? t('mapsPage.commercial.assignSuccess')
+          : t('mapsPage.commercial.unassignSuccess'),
+        color: 'success'
+      })
+    } catch (error: any) {
+      const errorMessage = error?.data?.errorCode || error?.data?.message || ''
+
+      console.log(error)
+      toast.add({
+        title: 'Error',
+        description: errorMessage || t('mapsPage.commercial.error'),
+        color: 'error'
+      })
+    } finally {
+      loadingAssignment.value = false
+    }
+  }
+
+  const selfAssignCommercial = async (assign: boolean) => {
+    if (!selectedPlace.value) return
+
+    loadingAssignment.value = true
+    try {
+      await repository.selfAssignCommercial(selectedPlace.value.id, assign)
+      selectedPlace.value = await repository.getPlaceDetail(selectedPlace.value.id)
+
+      toast.add({
+        title: assign
+          ? t('mapsPage.commercial.assignSuccess')
+          : t('mapsPage.commercial.unassignSuccess'),
+        color: 'success'
+      })
+    } catch (error: any) {
+      const errorMessage = error?.data?.errorCode || error?.data?.message || ''
+      toast.add({
+        title: 'Error',
+        description: errorMessage || t('mapsPage.commercial.error'),
+        color: 'error'
+      })
+    } finally {
+      loadingAssignment.value = false
+    }
+  }
+
+  const fetchCommercials = async () => {
+    loadingCommercials.value = true
+    try {
+      commercials.value = await repository.getCommercials()
+    } catch (error: any) {
+      console.error('Error fetching commercials:', error)
+      const errorCode = error?.data?.errorCode || ''
+      toast.add({
+        title: 'Error',
+        description: errorCode === 'error.nyv.common.forbidden'
+          ? t('mapsPage.commercial.forbiddenList')
+          : t('mapsPage.commercial.error'),
+        color: 'error'
+      })
+    } finally {
+      loadingCommercials.value = false
+    }
+  }
+
   onMounted(() => {
     if (route.query.lat && route.query.lng) {
       searchProspects(true)
@@ -188,8 +265,14 @@ export const useMaps = () => {
     hoveredProspectId,
     selectedPlace,
     loadingDetail,
+    loadingAssignment,
+    commercials,
+    loadingCommercials,
     geolocate,
     searchProspects,
-    getPlaceDetail
+    getPlaceDetail,
+    adminAssignCommercial,
+    selfAssignCommercial,
+    fetchCommercials
   }
 }

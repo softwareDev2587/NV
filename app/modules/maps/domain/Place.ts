@@ -14,6 +14,7 @@ export interface Place {
   types: string[]
   distance: number
   priceLevel?: string
+  commercialName: string | null
   photos?: {
     name: string
     widthPx: number
@@ -57,6 +58,9 @@ export function buildPlaces(dto: NearbyPlacesResponseDto): Place[] {
     primaryType: place.primaryType,
     types: place.types,
     distance: parseFloat(place.distance),
-    priceLevel: place.priceLevel
+    priceLevel: place.priceLevel,
+    commercialName: place.commercial
+      ? `${place.commercial.name} ${place.commercial.surname}${place.commercial.surname2 ? ` ${place.commercial.surname2}` : ''}`
+      : null
   }))
 }

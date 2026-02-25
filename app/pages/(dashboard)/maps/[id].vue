@@ -25,6 +25,22 @@
               :google-maps-uri="selectedPlace?.googleMapsUri"
               :price-level="selectedPlace?.priceLevel"
             />
+            <PlaceCommercialAssignment
+              :commercial="selectedPlace?.commercial ?? null"
+              :loading="loadingAssignment"
+              :is-admin="isAdmin"
+              :is-commercial="isCommercial"
+              :current-user-id="user?.id ?? ''"
+              @assign="selfAssignCommercial(true)"
+              @unassign="handleUnassign"
+              @open-modal="openCommercialModal"
+            />
+            <PlaceSelectCommercialModal
+              v-model="showCommercialModal"
+              :commercials="commercials"
+              :loading="loadingCommercials"
+              @select="onCommercialSelected"
+            />
             <PlaceBentoGrid :photos="selectedPlace?.photos || []" />
             <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
               <PlaceReviews
@@ -58,9 +74,12 @@
 
 <script setup lang="ts">
 import { useMaps } from '~/modules/maps/ui/composables/useMaps'
+import { useAuth } from '~/modules/auth/ui/composables/useAuth'
 import PlaceReviews from '~/modules/maps/ui/components/PlaceReviews.vue'
 import PlaceBentoGrid from '~/modules/maps/ui/components/PlaceBentoGrid.vue'
 import PlaceInfoSummary from '~/modules/maps/ui/components/PlaceInfoSummary.vue'
+import PlaceCommercialAssignment from '~/modules/maps/ui/components/PlaceCommercialAssignment.vue'
+import PlaceSelectCommercialModal from '~/modules/maps/ui/components/PlaceSelectCommercialModal.vue'
 import AiChat from '~/modules/ai/ui/components/AiChat.vue'
 
 definePageMeta({
@@ -71,7 +90,32 @@ const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
 
-const { getPlaceDetail, selectedPlace, loadingDetail } = useMaps()
+const {
+  getPlaceDetail, selectedPlace, loadingDetail,
+  loadingAssignment, adminAssignCommercial, selfAssignCommercial,
+  commercials, loadingCommercials, fetchCommercials
+} = useMaps()
+const { user, isAdmin, hasRole } = useAuth()
+
+const isCommercial = computed(() => hasRole('commercial'))
+const showCommercialModal = ref(false)
+
+const openCommercialModal = async () => {
+  showCommercialModal.value = true
+  await fetchCommercials()
+}
+
+const onCommercialSelected = (commercial: { id: string }) => {
+  adminAssignCommercial(true, commercial.id)
+}
+
+const handleUnassign = () => {
+  if (isAdmin.value) {
+    adminAssignCommercial(false, null)
+  } else {
+    selfAssignCommercial(false)
+  }
+}
 
 const reviewAnalyzerBody = () => ({
   context: {

@@ -8,6 +8,18 @@ export type PlaceReview = {
   publishTime: Date
 }
 
+export type PlaceCommercial = {
+  id: string
+  name: string
+  email: string
+}
+
+export type CommercialListItem = {
+  id: string
+  fullName: string
+  email: string
+}
+
 export type PlaceDetail = {
   id: string
   name: string
@@ -25,6 +37,7 @@ export type PlaceDetail = {
   primaryType: string
   reviews: PlaceReview[]
   photos: string[]
+  commercial: PlaceCommercial | null
 }
 
 export const buildPlaceDetail = (dto: PlaceDetailDto): PlaceDetail => {
@@ -47,6 +60,9 @@ export const buildPlaceDetail = (dto: PlaceDetailDto): PlaceDetail => {
       author: review.author,
       publishTime: new Date(review.publishTime)
     })),
-    photos: dto.photos
+    photos: dto.photos,
+    commercial: dto.commercial
+      ? { id: dto.commercial.id, name: dto.commercial.name, email: dto.commercial.email }
+      : null
   }
 }

@@ -1,5 +1,6 @@
 import { buildPlaces, buildPlaceDetail } from "../domain"
-import type { NearbyPlacesResponseDto, PlaceDetailDto } from "./dto"
+import type { CommercialListItem } from "../domain/PlaceDetail"
+import type { NearbyPlacesResponseDto, PlaceDetailDto, CommercialsResponseDto } from "./dto"
 import { MAPS_API_PATHS } from "./mapsApiPaths"
 
 export const mapsRepository = () => {
@@ -21,6 +22,38 @@ export const mapsRepository = () => {
       })
 
       return buildPlaceDetail(response)
+    },
+
+    assignCommercialAdmin: async (placeId: string, assign: boolean, userId: string | null) => {
+      await $api(
+        `${MAPS_API_PATHS.PLACE_COMMERCIAL}/${placeId}/commercial/admin`,
+        {
+          method: 'PUT',
+          body: { assign, userId }
+        }
+      )
+    },
+
+    selfAssignCommercial: async (placeId: string, assign: boolean) => {
+      await $api(
+        `${MAPS_API_PATHS.PLACE_COMMERCIAL}/${placeId}/commercial`,
+        {
+          method: 'PUT',
+          body: { assign }
+        }
+      )
+    },
+
+    getCommercials: async (): Promise<CommercialListItem[]> => {
+      const response = await $api<CommercialsResponseDto>(MAPS_API_PATHS.COMMERCIALS, {
+        method: 'GET'
+      })
+
+      return response.items.map((dto) => ({
+        id: dto.id,
+        fullName: `${dto.name} ${dto.surname}${dto.surname2 ? ` ${dto.surname2}` : ''}`,
+        email: dto.email
+      }))
     }
   }
 }

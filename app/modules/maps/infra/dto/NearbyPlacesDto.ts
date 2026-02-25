@@ -1,3 +1,10 @@
+export interface NearbyPlaceCommercialDto {
+  name: string
+  surname: string
+  surname2: string | null
+  email: string
+}
+
 export interface NearbyPlaceDto {
   id: string
   name: string
@@ -12,6 +19,7 @@ export interface NearbyPlaceDto {
   types: string[]
   distance: string
   priceLevel?: string
+  commercial?: NearbyPlaceCommercialDto | null
 }
 
 export interface NearbyPlacesResponseDto {

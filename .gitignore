@@ -23,3 +23,11 @@ logs
 .env.*
 !.env.example
 
+AGENTS.md
+.agents
+.agent
+.opencode
+.claude
+.entire
+claude.md
+.planning
