@@ -46,5 +46,5 @@
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Data Layer | 2/2 | Complete | 2026-02-25 |
+| 1. Data Layer | 2/2 | Complete    | 2026-02-25 |
 | 2. Blacklist UI | 0/? | Not started | - |
