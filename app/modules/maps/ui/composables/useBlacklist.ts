@@ -63,6 +63,12 @@ export const useBlacklist = () => {
     }, 300)
   })
 
+  // Immediate filter watchers (COMP-04, COMP-05)
+  watch([typeFilter, addressFilter, orderFilter], () => {
+    page.value = 1
+    fetchBlacklist()
+  })
+
   return {
     items,
     total,
