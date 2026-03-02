@@ -30,12 +30,15 @@ Puedes:
   }
 
   const restaurantName = context.restaurantName || 'el restaurante'
-  const reviews = context.reviews.slice(0, 10).map((r, i) => {
-    const text = r.text ? r.text.slice(0, 500) : 'Sin comentario'
-    const author = r.authorName || 'Anónimo'
-    const rating = r.rating ? `${r.rating}/5` : 'Sin valoración'
-    return `Reseña ${i + 1} - ${author} (${rating}): ${text}`
-  }).join('\n')
+  const reviews = context.reviews
+    .slice(0, 10)
+    .map((r, i) => {
+      const text = r.text ? r.text.slice(0, 500) : 'Sin comentario'
+      const author = r.authorName || 'Anónimo'
+      const rating = r.rating ? `${r.rating}/5` : 'Sin valoración'
+      return `Reseña ${i + 1} - ${author} (${rating}): ${text}`
+    })
+    .join('\n')
 
   return `${base}\n\nRestaurante: ${restaurantName}\n\nReseñas disponibles:\n${reviews}`
 }

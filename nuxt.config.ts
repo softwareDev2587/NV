@@ -25,10 +25,7 @@ export default defineNuxtConfig({
     '~/components'
   ],
   imports: {
-    dirs: [
-      '~/app/composables',
-      '~/modules/**/composables/**'
-    ]
+    dirs: ['~/app/composables', '~/modules/**/composables/**']
   },
   i18n,
   runtimeConfig: {

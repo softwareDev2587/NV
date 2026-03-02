@@ -42,18 +42,21 @@ Users can efficiently manage which restaurants they don't want to see, keeping t
 **Existing codebase:** Nuxt 4 + Vue 3 app with modular DDD architecture. Modules: auth, maps, users, ai. Each module has domain (types + builders), infra (repository + DTOs + API paths), and UI (components + composables) layers.
 
 **Reference patterns:**
+
 - UsersTable component: UTable with render-function columns, UInput search, USelect filters, UPagination
 - useUsers composable: pagination state, debounced search, filter watchers, repository calls, error handling with useErrorToast
 - usersRepository: factory function returning methods, uses $api plugin, DTO-to-domain mapping
 - DashboardSubMenu: header component with title and right slot for action buttons
 
 **Backend API endpoints (deployed in dev):**
+
 - `GET /api/v1/prospecting-maps/places/blacklist` — list commercial's personal blacklist (paginated, filterable by name/type/address/rating)
 - `GET /api/v1/prospecting-maps/places/blacklist/global` — list admin's global blacklist (same filters)
 - `PUT /api/v1/prospecting-maps/place/{id}/blacklist` — add/remove place from commercial's blacklist (`{ assign: boolean }`)
 - `PUT /api/v1/prospecting-maps/place/{id}/blacklist/global` — add/remove place from global blacklist (`{ assign: boolean }`, admin only)
 
 **Response shape (both list endpoints):**
+
 ```json
 {
   "pagination": { "total": number, "page": number, "limit": number },
@@ -83,12 +86,13 @@ Users can efficiently manage which restaurants they don't want to see, keeping t
 
 ## Key Decisions
 
-| Decision | Rationale | Outcome |
-|----------|-----------|---------|
-| Blacklist button on detail page only | Keeps prospect cards clean, action requires intentional navigation | — Pending |
-| Sub-menu button in maps header for blacklist list | Keeps feature contextual within maps module, avoids sidebar clutter | — Pending |
-| Admin sees only global blacklist | Simplifies admin UX, matches business rule that admin manages only their own entries | — Pending |
-| Follow UsersTable pattern for blacklist table | Consistency across the app, proven pagination/filter/action patterns | — Pending |
+| Decision                                          | Rationale                                                                            | Outcome   |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------ | --------- |
+| Blacklist button on detail page only              | Keeps prospect cards clean, action requires intentional navigation                   | — Pending |
+| Sub-menu button in maps header for blacklist list | Keeps feature contextual within maps module, avoids sidebar clutter                  | — Pending |
+| Admin sees only global blacklist                  | Simplifies admin UX, matches business rule that admin manages only their own entries | — Pending |
+| Follow UsersTable pattern for blacklist table     | Consistency across the app, proven pagination/filter/action patterns                 | — Pending |
 
 ---
-*Last updated: 2026-02-25 after initialization*
+
+_Last updated: 2026-02-25 after initialization_

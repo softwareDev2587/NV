@@ -48,7 +48,9 @@ const emit = defineEmits<{
 const { t } = useI18n()
 const textareaRef = ref<HTMLTextAreaElement | null>(null)
 
-const canSubmit = computed(() => props.modelValue.trim().length > 0 && !props.loading && !props.disabled)
+const canSubmit = computed(
+  () => props.modelValue.trim().length > 0 && !props.loading && !props.disabled
+)
 
 function onInput(event: Event) {
   const target = event.target as HTMLTextAreaElement

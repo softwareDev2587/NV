@@ -1,6 +1,6 @@
 # Project State: NyV Blacklist Feature
 
-*Last updated: 2026-02-25T15:01:00Z*
+_Last updated: 2026-02-25T15:01:00Z_
 
 ---
 
@@ -23,21 +23,21 @@
 
 ## Performance Metrics
 
-| Metric | Value |
-|--------|-------|
-| Phases total | 2 |
-| Phases complete | 2 |
-| Plans complete | 4 |
+| Metric              | Value |
+| ------------------- | ----- |
+| Phases total        | 2     |
+| Phases complete     | 2     |
+| Plans complete      | 4     |
 | Requirements mapped | 24/24 |
 
 ### Execution History
 
-| Phase | Plan | Duration | Tasks | Files |
-|-------|------|----------|-------|-------|
-| 01-data-layer | 01-A | 3 min | 5/5 | 9 |
-| 01-data-layer | 01-B | 3 min | 4/4 | 1 |
-| 02-blacklist-ui | 02-A | 2 min | 4/4 | 4 |
-| 02-blacklist-ui | 02-B | 2 min | 1/1 | 1 |
+| Phase           | Plan | Duration | Tasks | Files |
+| --------------- | ---- | -------- | ----- | ----- |
+| 01-data-layer   | 01-A | 3 min    | 5/5   | 9     |
+| 01-data-layer   | 01-B | 3 min    | 4/4   | 1     |
+| 02-blacklist-ui | 02-A | 2 min    | 4/4   | 4     |
+| 02-blacklist-ui | 02-B | 2 min    | 1/1   | 1     |
 
 ---
 
@@ -45,18 +45,18 @@
 
 ### Key Decisions
 
-| Decision | Rationale |
-|----------|-----------|
-| 2 phases (Data Layer + Blacklist UI) | Quick depth; INFRA+COMP are invisible until UI lands, natural boundary |
-| Composable handles role routing | Keeps TABLE and DETAIL components role-agnostic |
-| Follow UsersTable pattern | Consistency with existing users module |
-| blacklistRepository as separate factory (not merged into mapsRepository) | Single-responsibility; blacklist concerns isolated from map/place concerns |
-| Function values in Object.freeze for dynamic API paths | Matches usersApiPaths.ts pattern for changePassword; TypeScript handles it fine |
-| No role middleware on blacklist page | Composable handles role-based API routing internally |
-| typeOptions only has "all types" reset | Backend types are freeform strings; more options in v2 if types API exists |
-| Mobile toggle buttons get md:hidden individually | Keeps blacklist nav button always visible on all screen sizes |
-| Renamed loading to blacklistLoading in [id].vue | Avoids collision with existing loadingDetail, loadingAssignment, loadingCommercials refs |
-| Error handling delegated to composable's useErrorToast | Page only shows success toast; avoids duplicate error handling |
+| Decision                                                                 | Rationale                                                                                |
+| ------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------- |
+| 2 phases (Data Layer + Blacklist UI)                                     | Quick depth; INFRA+COMP are invisible until UI lands, natural boundary                   |
+| Composable handles role routing                                          | Keeps TABLE and DETAIL components role-agnostic                                          |
+| Follow UsersTable pattern                                                | Consistency with existing users module                                                   |
+| blacklistRepository as separate factory (not merged into mapsRepository) | Single-responsibility; blacklist concerns isolated from map/place concerns               |
+| Function values in Object.freeze for dynamic API paths                   | Matches usersApiPaths.ts pattern for changePassword; TypeScript handles it fine          |
+| No role middleware on blacklist page                                     | Composable handles role-based API routing internally                                     |
+| typeOptions only has "all types" reset                                   | Backend types are freeform strings; more options in v2 if types API exists               |
+| Mobile toggle buttons get md:hidden individually                         | Keeps blacklist nav button always visible on all screen sizes                            |
+| Renamed loading to blacklistLoading in [id].vue                          | Avoids collision with existing loadingDetail, loadingAssignment, loadingCommercials refs |
+| Error handling delegated to composable's useErrorToast                   | Page only shows success toast; avoids duplicate error handling                           |
 
 ### Architecture Notes
 

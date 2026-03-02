@@ -34,7 +34,7 @@
         </DashboardSubMenu>
       </template>
       <template #body>
-        <MapsProspection :showMapMobile="showMapMobile" />
+        <MapsProspection :show-map-mobile="showMapMobile" />
       </template>
     </UDashboardPanel>
   </div>

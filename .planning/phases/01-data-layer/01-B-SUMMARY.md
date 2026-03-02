@@ -13,20 +13,20 @@ dependency_graph:
 tech_stack:
   added: []
   patterns:
-    - "Debounced search watcher (300ms) matching useUsers.ts pattern"
-    - "Role-based API routing via isAdmin from useAuth()"
-    - "Boolean return from mutation methods for caller signaling"
+    - 'Debounced search watcher (300ms) matching useUsers.ts pattern'
+    - 'Role-based API routing via isAdmin from useAuth()'
+    - 'Boolean return from mutation methods for caller signaling'
 key_files:
   created:
     - app/modules/maps/ui/composables/useBlacklist.ts
   modified: []
 decisions:
-  - "toast/t unused at runtime (reserved for Phase 2 i18n keys) - kept in composable for forward compatibility"
-  - "addToBlacklist does NOT refetch list (called from place detail, not table)"
-  - "removeFromBlacklist refetches list so removed item disappears from table immediately"
+  - 'toast/t unused at runtime (reserved for Phase 2 i18n keys) - kept in composable for forward compatibility'
+  - 'addToBlacklist does NOT refetch list (called from place detail, not table)'
+  - 'removeFromBlacklist refetches list so removed item disappears from table immediately'
 metrics:
-  duration: "3 min"
-  completed: "2026-02-25"
+  duration: '3 min'
+  completed: '2026-02-25'
   tasks_completed: 4
   files_created: 1
   files_modified: 0
@@ -51,31 +51,31 @@ The `useBlacklist` composable at `app/modules/maps/ui/composables/useBlacklist.t
 
 ### Exports
 
-| Export | Type | Requirement |
-|--------|------|-------------|
-| `items` | `ref<BlacklistPlace[]>` | COMP-01 |
-| `total` | `ref<number>` | COMP-01 |
-| `page` | `ref<number>` | COMP-01 |
-| `limit` | `ref<number>` | COMP-01 |
-| `loading` | `ref<boolean>` | COMP-01 |
-| `q` | `ref<string>` | COMP-03 |
-| `typeFilter` | `ref<string>` | COMP-05 |
-| `addressFilter` | `ref<string>` | COMP-05 |
-| `orderFilter` | `ref<'ASC' \| 'DESC'>` | COMP-04 |
-| `fetchBlacklist` | `async () => void` | COMP-02 |
-| `addToBlacklist` | `async (placeId: string) => boolean` | COMP-06 |
-| `removeFromBlacklist` | `async (placeId: string) => boolean` | COMP-06 |
+| Export                | Type                                 | Requirement |
+| --------------------- | ------------------------------------ | ----------- |
+| `items`               | `ref<BlacklistPlace[]>`              | COMP-01     |
+| `total`               | `ref<number>`                        | COMP-01     |
+| `page`                | `ref<number>`                        | COMP-01     |
+| `limit`               | `ref<number>`                        | COMP-01     |
+| `loading`             | `ref<boolean>`                       | COMP-01     |
+| `q`                   | `ref<string>`                        | COMP-03     |
+| `typeFilter`          | `ref<string>`                        | COMP-05     |
+| `addressFilter`       | `ref<string>`                        | COMP-05     |
+| `orderFilter`         | `ref<'ASC' \| 'DESC'>`               | COMP-04     |
+| `fetchBlacklist`      | `async () => void`                   | COMP-02     |
+| `addToBlacklist`      | `async (placeId: string) => boolean` | COMP-06     |
+| `removeFromBlacklist` | `async (placeId: string) => boolean` | COMP-06     |
 
 ---
 
 ## Tasks Completed
 
-| Task | Description | Commit |
-|------|-------------|--------|
-| B1 | Create useBlacklist with state and role-based fetchBlacklist | 62101d7 |
-| B2 | Add debounced name search watcher (300ms) | 1bd6db9 |
-| B3 | Add immediate filter watchers for typeFilter, addressFilter, orderFilter | 49df328 |
-| B4 | Add addToBlacklist and removeFromBlacklist mutation methods | 1cbaba6 |
+| Task | Description                                                              | Commit  |
+| ---- | ------------------------------------------------------------------------ | ------- |
+| B1   | Create useBlacklist with state and role-based fetchBlacklist             | 62101d7 |
+| B2   | Add debounced name search watcher (300ms)                                | 1bd6db9 |
+| B3   | Add immediate filter watchers for typeFilter, addressFilter, orderFilter | 49df328 |
+| B4   | Add addToBlacklist and removeFromBlacklist mutation methods              | 1cbaba6 |
 
 ---
 

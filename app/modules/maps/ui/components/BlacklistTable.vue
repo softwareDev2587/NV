@@ -7,13 +7,6 @@
       class="flex-1"
     />
     <USelect
-      v-model="typeFilter"
-      :items="typeOptions"
-      :placeholder="t('mapsPage.blacklist.table.allTypes')"
-      value-key="value"
-      class="w-48"
-    />
-    <USelect
       v-model="orderFilter"
       :items="orderOptions"
       :placeholder="t('mapsPage.blacklist.table.sortDesc')"
@@ -49,26 +42,20 @@ const props = defineProps<{
 }>()
 
 const inputSearch = defineModel<string>('q')
-const typeFilter = defineModel<string>('typeFilter')
 const orderFilter = defineModel<'ASC' | 'DESC'>('orderFilter')
 
 const emit = defineEmits<{
   (e: 'update:page', value: number): void
-  (e: 'remove', place: BlacklistPlace): void
+  (e: 'remove' | 'view', place: BlacklistPlace): void
 }>()
 
 const { t } = useI18n()
-const UBadge = resolveComponent('UBadge')
 const UButton = resolveComponent('UButton')
 
 const currentPage = computed({
   get: () => props.page,
   set: (value) => emit('update:page', value)
 })
-
-const typeOptions = computed(() => [
-  { label: t('mapsPage.blacklist.table.allTypes'), value: '' }
-])
 
 const orderOptions = computed(() => [
   { label: t('mapsPage.blacklist.table.sortDesc'), value: 'DESC' },
@@ -79,13 +66,15 @@ const columns = computed<TableColumn<BlacklistPlace>[]>(() => [
   {
     accessorKey: 'name',
     header: t('mapsPage.blacklist.table.name'),
-    cell: ({ row }) => h('span', { class: 'font-medium' }, row.original.name)
-  },
-  {
-    accessorKey: 'type',
-    header: t('mapsPage.blacklist.table.type'),
     cell: ({ row }) =>
-      h(UBadge, { color: 'neutral', variant: 'subtle' }, () => row.original.type)
+      h(
+        'span',
+        {
+          class: 'font-medium text-primary cursor-pointer hover:underline',
+          onClick: () => emit('view', row.original)
+        },
+        row.original.name
+      )
   },
   {
     accessorKey: 'address',
@@ -111,13 +100,22 @@ const columns = computed<TableColumn<BlacklistPlace>[]>(() => [
     identifier: 'actions',
     header: t('mapsPage.blacklist.table.actions'),
     cell: ({ row }) => {
-      return h(UButton, {
-        icon: 'i-heroicons-trash',
-        size: 'sm',
-        color: 'error',
-        variant: 'ghost',
-        onClick: () => emit('remove', row.original)
-      })
+      return h('div', { class: 'flex items-center gap-1' }, [
+        h(UButton, {
+          icon: 'i-heroicons-eye',
+          size: 'sm',
+          color: 'neutral',
+          variant: 'ghost',
+          onClick: () => emit('view', row.original)
+        }),
+        h(UButton, {
+          icon: 'i-heroicons-trash',
+          size: 'sm',
+          color: 'error',
+          variant: 'ghost',
+          onClick: () => emit('remove', row.original)
+        })
+      ])
     }
   }
 ])

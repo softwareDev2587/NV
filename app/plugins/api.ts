@@ -36,7 +36,7 @@ export default defineNuxtPlugin(() => {
         await fetchSession()
 
         return refreshedToken?.accessToken || null
-      } catch (e) {
+      } catch {
         return null
       } finally {
         refreshPromise = null
@@ -54,7 +54,7 @@ export default defineNuxtPlugin(() => {
     }
   }
 
-  const api = async <T = any>(
+  const api = async <T = unknown>(
     request: RequestInfo,
     options: Record<string, unknown> = {}
   ): Promise<T> => {

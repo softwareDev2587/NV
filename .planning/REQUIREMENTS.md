@@ -60,48 +60,50 @@
 
 ## Out of Scope
 
-| Feature | Reason |
-|---------|--------|
-| Blacklist from prospect card in search results | Keep action intentional — detail page only |
-| Admin viewing individual commercial blacklists | Admin manages only global; matches business rule |
-| Bulk blacklist operations | One place at a time sufficient for v1 |
-| Blacklist history/audit log | Not needed for v1 |
-| Blacklist indicator on place detail | Blacklisted places don't appear in search results |
+| Feature                                        | Reason                                            |
+| ---------------------------------------------- | ------------------------------------------------- |
+| Blacklist from prospect card in search results | Keep action intentional — detail page only        |
+| Admin viewing individual commercial blacklists | Admin manages only global; matches business rule  |
+| Bulk blacklist operations                      | One place at a time sufficient for v1             |
+| Blacklist history/audit log                    | Not needed for v1                                 |
+| Blacklist indicator on place detail            | Blacklisted places don't appear in search results |
 
 ## Traceability
 
-| Requirement | Phase | Status |
-|-------------|-------|--------|
-| INFRA-01 | Phase 1 | Complete |
-| INFRA-02 | Phase 1 | Complete |
-| INFRA-03 | Phase 1 | Complete |
-| INFRA-04 | Phase 1 | Complete |
-| INFRA-05 | Phase 1 | Complete |
-| COMP-01 | Phase 1 | Complete |
-| COMP-02 | Phase 1 | Complete |
-| COMP-03 | Phase 1 | Complete |
-| COMP-04 | Phase 1 | Complete |
-| COMP-05 | Phase 1 | Complete |
-| COMP-06 | Phase 1 | Complete |
-| TABLE-01 | Phase 2 | Complete |
-| TABLE-02 | Phase 2 | Complete |
-| TABLE-03 | Phase 2 | Complete |
-| TABLE-04 | Phase 2 | Complete |
-| TABLE-05 | Phase 2 | Complete |
-| TABLE-06 | Phase 2 | Complete |
-| DETAIL-01 | Phase 2 | Complete |
-| DETAIL-02 | Phase 2 | Complete |
-| DETAIL-03 | Phase 2 | Complete |
-| NAV-01 | Phase 2 | Complete |
-| NAV-02 | Phase 2 | Complete |
-| NAV-03 | Phase 2 | Complete |
-| I18N-01 | Phase 2 | Complete |
+| Requirement | Phase   | Status   |
+| ----------- | ------- | -------- |
+| INFRA-01    | Phase 1 | Complete |
+| INFRA-02    | Phase 1 | Complete |
+| INFRA-03    | Phase 1 | Complete |
+| INFRA-04    | Phase 1 | Complete |
+| INFRA-05    | Phase 1 | Complete |
+| COMP-01     | Phase 1 | Complete |
+| COMP-02     | Phase 1 | Complete |
+| COMP-03     | Phase 1 | Complete |
+| COMP-04     | Phase 1 | Complete |
+| COMP-05     | Phase 1 | Complete |
+| COMP-06     | Phase 1 | Complete |
+| TABLE-01    | Phase 2 | Complete |
+| TABLE-02    | Phase 2 | Complete |
+| TABLE-03    | Phase 2 | Complete |
+| TABLE-04    | Phase 2 | Complete |
+| TABLE-05    | Phase 2 | Complete |
+| TABLE-06    | Phase 2 | Complete |
+| DETAIL-01   | Phase 2 | Complete |
+| DETAIL-02   | Phase 2 | Complete |
+| DETAIL-03   | Phase 2 | Complete |
+| NAV-01      | Phase 2 | Complete |
+| NAV-02      | Phase 2 | Complete |
+| NAV-03      | Phase 2 | Complete |
+| I18N-01     | Phase 2 | Complete |
 
 **Coverage:**
+
 - v1 requirements: 24 total
 - Mapped to phases: 24
 - Unmapped: 0
 
 ---
-*Requirements defined: 2026-02-25*
-*Last updated: 2026-02-25 after 02-B execution — All v1 requirements complete (24/24)*
+
+_Requirements defined: 2026-02-25_
+_Last updated: 2026-02-25 after 02-B execution — All v1 requirements complete (24/24)_

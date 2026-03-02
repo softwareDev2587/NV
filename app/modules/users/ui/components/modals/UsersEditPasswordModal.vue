@@ -28,7 +28,6 @@
 
 <script setup lang="ts">
 import { z } from 'zod'
-import type { FormSubmitEvent } from '#ui/types'
 
 const props = defineProps<{
   userId: string
@@ -42,7 +41,6 @@ const emit = defineEmits<{
 
 const { t } = useI18n()
 const { changePassword, loading } = useUsers()
-const toast = useToast()
 
 const state = reactive({
   newPassword: ''

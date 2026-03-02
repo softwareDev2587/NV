@@ -22,7 +22,9 @@
           class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
           loading="lazy"
         />
-        <div class="absolute inset-0 bg-gradient-to-t from-black/25 via-transparent to-transparent"></div>
+        <div
+          class="absolute inset-0 bg-gradient-to-t from-black/25 via-transparent to-transparent"
+        ></div>
       </div>
     </div>
   </section>
@@ -44,7 +46,7 @@ const { t } = useI18n()
 
 const bentoPhotos = computed(() => props.photos.slice(1, 1 + props.maxItems))
 
-const getTileClasses = (index: number, total: number) => {
+const getTileClasses = (index: number, _total: number) => {
   const layout = [
     'col-span-1 row-span-1 md:col-span-2 md:row-span-2',
     'col-span-1 row-span-1 md:col-span-2 md:row-span-1',
@@ -52,7 +54,7 @@ const getTileClasses = (index: number, total: number) => {
     'col-span-1 row-span-1 md:col-span-1 md:row-span-1'
   ]
 
-  let classes = layout[index] || 'col-span-1 row-span-1 md:col-span-1 md:row-span-1'
+  const classes = layout[index] || 'col-span-1 row-span-1 md:col-span-1 md:row-span-1'
 
   return classes
 }

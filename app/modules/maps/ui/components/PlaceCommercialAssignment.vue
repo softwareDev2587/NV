@@ -23,7 +23,10 @@
     </template>
 
     <!-- Assigned commercial info -->
-    <div v-if="commercial" class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+    <div
+      v-if="commercial"
+      class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between"
+    >
       <div class="flex items-center gap-3">
         <UAvatar :text="initials" size="sm" />
         <div>
@@ -111,15 +114,13 @@ defineEmits<{
 
 const { t } = useI18n()
 
-const isOwnAssignment = computed(() =>
-  props.commercial?.id === props.currentUserId
-)
+const isOwnAssignment = computed(() => props.commercial?.id === props.currentUserId)
 
 const initials = computed(() => {
   if (!props.commercial?.name) return '?'
   return props.commercial.name
     .split(' ')
-    .map(w => w[0])
+    .map((w) => w[0])
     .slice(0, 2)
     .join('')
     .toUpperCase()

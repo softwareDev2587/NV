@@ -1,4 +1,4 @@
-import type { UserRoleDto, UserStatusDto } from "../dto"
+import type { UserRoleDto, UserStatusDto } from '../dto'
 
 export type UsersQuery = {
   page?: number
@@ -6,6 +6,6 @@ export type UsersQuery = {
   name?: string
   surname?: string
   surname2?: string
-  status?: UserStatusDto,
+  status?: UserStatusDto
   role?: UserRoleDto
 }

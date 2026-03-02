@@ -16,15 +16,15 @@
       <template #body>
         <UserKpiList :kpis="totalUsersByRole" class="mb-4" />
         <UsersTable
+          v-model:q="q"
+          v-model:role-filter="roleFilter"
+          v-model:status-filter="statusFilter"
           :users="users"
           :loading="loading"
           :page="page"
           :limit="limit"
           :total="total"
           :roles="roles"
-          v-model:q="q"
-          v-model:roleFilter="roleFilter"
-          v-model:statusFilter="statusFilter"
           @update:page="
             (p) => {
               page = p
@@ -49,14 +49,10 @@
     <UsersAddModal v-model="addUserModalIsOpen" @success="fetchUsers" />
     <UsersEditPasswordModal
       v-if="selectedUserId"
-      :userId="selectedUserId"
       v-model="editPasswordModalIsOpen"
+      :user-id="selectedUserId"
     />
-    <UsersEditUserModal
-      v-bind:user="selectedUser"
-      v-model="editUserModalIsOpen"
-      @success="fetchUsers"
-    />
+    <UsersEditUserModal v-model="editUserModalIsOpen" :user="selectedUser" @success="fetchUsers" />
   </div>
 </template>
 

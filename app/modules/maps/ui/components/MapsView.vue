@@ -46,11 +46,13 @@ const config = useRuntimeConfig()
 const props = defineProps<{
   center: { lat: number; lng: number }
   zoom: number
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   prospects: any[]
   userLocation?: { lat: number; lng: number } | null
   hoveredProspectId?: string | null
 }>()
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 const mapRef = ref<any>(null)
 
 const selectedProspectId = ref<string | null>(null)
@@ -78,6 +80,7 @@ watch(
   () => props.prospects,
   (newProspects) => {
     if (newProspects.length > 0 && mapRef.value?.map) {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const bounds = new (window as any).google.maps.LatLngBounds()
 
       newProspects.forEach((p) => {

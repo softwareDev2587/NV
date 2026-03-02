@@ -18,7 +18,12 @@
       "Bash(npx nuxt build:*)",
       "Bash(npx nuxi typecheck:*)",
       "Skill(gsd:new-project)",
-      "Skill(gsd:map-codebase)"
+      "Skill(gsd:map-codebase)",
+      "Bash(cd \"/Users/brunomartinezgonzalez/Documents/DM Projects/NyV/fe-nicolasyvalero\" && node /Users/brunomartinezgonzalez/.claude/get-shit-done/bin/gsd-tools.cjs commit \"docs: initialize project\" --files .planning/PROJECT.md 2>&1)",
+      "Bash(cd \"/Users/brunomartinezgonzalez/Documents/DM Projects/NyV/fe-nicolasyvalero\" && node /Users/brunomartinezgonzalez/.claude/get-shit-done/bin/gsd-tools.cjs commit \"chore: add project config\" --files .planning/config.json .gitignore 2>&1)",
+      "Bash(cd \"/Users/brunomartinezgonzalez/Documents/DM Projects/NyV/fe-nicolasyvalero\" && node /Users/brunomartinezgonzalez/.claude/get-shit-done/bin/gsd-tools.cjs commit \"docs: define v1 requirements\" --files .planning/REQUIREMENTS.md 2>&1)",
+      "Skill(gsd:execute-phase)",
+      "Bash(cd \"/Users/brunomartinezgonzalez/Documents/DM Projects/NyV/fe-nicolasyvalero\" && npx vue-tsc --noEmit 2>&1)"
     ]
   }
 }

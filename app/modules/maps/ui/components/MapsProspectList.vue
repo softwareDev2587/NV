@@ -1,15 +1,15 @@
 <template>
   <div class="flex-1 overflow-y-auto p-4">
     <div v-if="loading" class="space-y-4">
-      <USkeleton class="h-24 w-full" v-for="n in 3" :key="n" />
+      <USkeleton v-for="n in 3" :key="n" class="h-24 w-full" />
     </div>
 
     <div v-else-if="hasSearched && prospects.length > 0" class="space-y-4">
       <UCard
-        @click="goToProspectDetail(prospect.id)"
         v-for="prospect in prospects"
         :key="prospect.id"
         class="hover:ring-1 hover:ring-primary-500 transition-all cursor-pointer"
+        @click="goToProspectDetail(prospect.id)"
         @mouseenter="emit('hover:prospect', prospect.id)"
         @mouseleave="emit('hover:prospect', null)"
       >
@@ -27,12 +27,20 @@
             <div class="flex items-center justify-center gap-1 text-gray-500 dark:text-gray-400">
               <UIcon name="i-heroicons-map-pin" class="w-4 h-4 flex-shrink-0" />
               <span class="text-xs font-medium truncate">
-                {{ typeof prospect.distance === 'number' ? prospect.distance.toFixed(1) : prospect.distance }} km
+                {{
+                  typeof prospect.distance === 'number'
+                    ? prospect.distance.toFixed(1)
+                    : prospect.distance
+                }}
+                km
               </span>
             </div>
 
             <div class="flex items-center justify-center gap-1">
-              <UIcon name="i-heroicons-star-20-solid" class="w-4 h-4 text-yellow-500 flex-shrink-0" />
+              <UIcon
+                name="i-heroicons-star-20-solid"
+                class="w-4 h-4 text-yellow-500 flex-shrink-0"
+              />
               <span class="text-sm font-medium">{{ prospect.rating }}</span>
             </div>
 

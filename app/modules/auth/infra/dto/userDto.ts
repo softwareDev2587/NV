@@ -1,4 +1,4 @@
-import type { UserRoleDto } from "~/modules/users/infra"
+import type { UserRoleDto } from '~/modules/users/infra'
 export type UserDto = {
   id: string
   email: string
@@ -12,4 +12,3 @@ export type UserDto = {
     number: string
   } | null
 }
-

@@ -2,7 +2,9 @@
   <div class="flex flex-col h-full" :class="$attrs.class">
     <AiConversation ref="conversationRef">
       <template v-if="chat.messages.length === 0">
-        <div class="flex flex-col items-center justify-center h-full text-center text-(--ui-text-muted) gap-2 py-12">
+        <div
+          class="flex flex-col items-center justify-center h-full text-center text-(--ui-text-muted) gap-2 py-12"
+        >
           <UIcon name="i-lucide-message-square" class="size-10 opacity-40" />
           <p class="text-sm">{{ emptyState ?? t('ai.emptyState') }}</p>
         </div>
@@ -11,7 +13,7 @@
       <AiMessage
         v-for="message in chat.messages"
         :key="message.id"
-        :from="message.role as 'user' | 'assistant'"
+        :from="getMessageFrom(message.role)"
       >
         <template v-for="(part, i) in message.parts" :key="`${message.id}-${part.type}-${i}`">
           <span v-if="part.type === 'text' && message.role === 'user'">{{ part.text }}</span>
@@ -21,9 +23,18 @@
 
       <AiMessage v-if="isStreaming && !lastMessageIsAssistant" from="assistant">
         <span class="inline-flex gap-1">
-          <span class="size-1.5 rounded-full bg-(--ui-text-muted) animate-bounce" style="animation-delay: 0ms" />
-          <span class="size-1.5 rounded-full bg-(--ui-text-muted) animate-bounce" style="animation-delay: 150ms" />
-          <span class="size-1.5 rounded-full bg-(--ui-text-muted) animate-bounce" style="animation-delay: 300ms" />
+          <span
+            class="size-1.5 rounded-full bg-(--ui-text-muted) animate-bounce"
+            style="animation-delay: 0ms"
+          />
+          <span
+            class="size-1.5 rounded-full bg-(--ui-text-muted) animate-bounce"
+            style="animation-delay: 150ms"
+          />
+          <span
+            class="size-1.5 rounded-full bg-(--ui-text-muted) animate-bounce"
+            style="animation-delay: 300ms"
+          />
         </span>
       </AiMessage>
     </AiConversation>
@@ -61,6 +72,8 @@ const props = withDefaults(
 )
 
 const { t } = useI18n()
+
+const getMessageFrom = (role: string): 'user' | 'assistant' => role as 'user' | 'assistant'
 
 marked.setOptions({ breaks: true, gfm: true })
 

@@ -1,8 +1,12 @@
-import { buildUsers, buildUsersRoles } from "../domain"
-import type { CreateUserCommand, UsersChangePasswordCommand, UsersUpdateUserCommand } from "./command"
-import * as UsersDto from "./dto"
-import type { UsersQuery } from "./queries"
-import { USERS_API_PATHS } from "./usersApiPaths"
+import { buildUsers, buildUsersRoles } from '../domain'
+import type {
+  CreateUserCommand,
+  UsersChangePasswordCommand,
+  UsersUpdateUserCommand
+} from './command'
+import type * as UsersDto from './dto'
+import type { UsersQuery } from './queries'
+import { USERS_API_PATHS } from './usersApiPaths'
 
 export const usersRepository = () => {
   const { $api } = useNuxtApp()

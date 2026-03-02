@@ -30,12 +30,13 @@ export default defineEventHandler(async (event) => {
     return {
       accessToken: refreshedToken.accessToken
     }
-  } catch (error: any) {
+  } catch (error: unknown) {
     await clearUserSession(event)
 
     throw createError({
       statusCode: 401,
-      statusMessage: error?.data?.message || 'Unable to refresh session'
+      statusMessage:
+        (error as { data?: { message?: string } })?.data?.message || 'Unable to refresh session'
     })
   }
 })

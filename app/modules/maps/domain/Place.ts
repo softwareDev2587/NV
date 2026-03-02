@@ -1,4 +1,4 @@
-import type { NearbyPlacesResponseDto } from "../infra/dto"
+import type { NearbyPlacesResponseDto } from '../infra/dto'
 
 export interface Place {
   id: string
@@ -48,7 +48,7 @@ export interface Place {
 }
 
 export function buildPlaces(dto: NearbyPlacesResponseDto): Place[] {
-  return dto.places.map(place => ({
+  return dto.places.map((place) => ({
     id: place.id,
     name: place.name,
     address: place.address,

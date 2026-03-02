@@ -7,7 +7,7 @@ export type Users = {
     total: number
     page: number
     limit: number
-  },
+  }
   totalByRole: {
     all: number
     active: number
@@ -16,12 +16,11 @@ export type Users = {
     coordinator: number
     read_only: number
   }
-
 }
 
 export const buildUsers = (dto: UsersDto): Users => {
   return {
-    users: dto.items.map(user => buildUser(user)),
+    users: dto.items.map((user) => buildUser(user)),
     pagination: {
       total: dto.pagination.total,
       page: dto.pagination.page,

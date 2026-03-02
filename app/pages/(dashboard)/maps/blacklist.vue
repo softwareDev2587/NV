@@ -4,29 +4,26 @@
       <template #header>
         <DashboardSubMenu :title="t('mapsPage.blacklist.subtitle')">
           <template #left>
-            <UButton
-              icon="i-heroicons-chevron-left-20-solid"
-              @click="navigateTo('/maps')"
-            />
+            <UButton icon="i-heroicons-chevron-left-20-solid" @click="navigateTo('/maps')" />
           </template>
         </DashboardSubMenu>
       </template>
       <template #body>
         <BlacklistTable
+          v-model:q="q"
+          v-model:order-filter="orderFilter"
           :items="items"
           :loading="loading"
           :page="page"
           :limit="limit"
           :total="total"
-          v-model:q="q"
-          v-model:typeFilter="typeFilter"
-          v-model:orderFilter="orderFilter"
           @update:page="
             (p) => {
               page = p
               fetchBlacklist()
             }
           "
+          @view="(place) => navigateTo(`/maps/${place.id}?from=blacklist`)"
           @remove="handleRemove"
         />
       </template>
@@ -48,18 +45,8 @@ useHead({
   title: t('mapsPage.blacklist.subtitle')
 })
 
-const {
-  items,
-  total,
-  page,
-  limit,
-  loading,
-  q,
-  typeFilter,
-  orderFilter,
-  fetchBlacklist,
-  removeFromBlacklist
-} = useBlacklist()
+const { items, total, page, limit, loading, q, orderFilter, fetchBlacklist, removeFromBlacklist } =
+  useBlacklist()
 
 const handleRemove = async (place: BlacklistPlace) => {
   const success = await removeFromBlacklist(place.id)

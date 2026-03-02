@@ -55,8 +55,7 @@ const statusFilter = defineModel<'active' | 'inactive' | 'all'>('statusFilter')
 
 const emit = defineEmits<{
   (e: 'update:page', value: number): void
-  (e: 'edit:user', user: User): void
-  (e: 'edit:password', user: User): void
+  (e: 'edit:user' | 'edit:password', user: User): void
 }>()
 
 const { t } = useI18n()

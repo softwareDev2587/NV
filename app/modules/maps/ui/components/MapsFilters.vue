@@ -30,10 +30,10 @@
       >
         <USlider
           :model-value="radius"
-          @update:model-value="emit('update:radius', $event ?? 0.1)"
           :min="0.1"
           :max="50"
           :step="0.1"
+          @update:model-value="emit('update:radius', $event ?? 0.1)"
         />
       </UFormField>
 
@@ -59,7 +59,6 @@ defineProps<{
 const emit = defineEmits<{
   (e: 'update:searchQuery', value: string): void
   (e: 'update:radius', value: number): void
-  (e: 'geolocate'): void
-  (e: 'search'): void
+  (e: 'geolocate' | 'search'): void
 }>()
 </script>

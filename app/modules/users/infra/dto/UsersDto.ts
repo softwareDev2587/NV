@@ -1,5 +1,5 @@
-import type { UserRoleDto } from "./UserRoleDto"
-import type { UserStatusDto } from "./UserStatusDto"
+import type { UserRoleDto } from './UserRoleDto'
+import type { UserStatusDto } from './UserStatusDto'
 
 export type UserDto = {
   id: string
@@ -18,7 +18,6 @@ export type UserDto = {
   createdAt: string
   updatedAt: string
 }
-
 
 export type UsersDto = {
   pagination: {

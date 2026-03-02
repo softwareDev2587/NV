@@ -1,4 +1,4 @@
-import type { UserRoleDto, UserRolesDto } from "../infra"
+import type { UserRoleDto, UserRolesDto } from '../infra'
 
 export type UserRole = 'admin' | 'commercial' | 'read_only' | 'coordinator'
 

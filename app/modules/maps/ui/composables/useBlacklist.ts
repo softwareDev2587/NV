@@ -7,8 +7,6 @@ export const useBlacklist = () => {
   const repository = blacklistRepository()
   const { isAdmin } = useAuth()
   const { showError } = useErrorToast()
-  const toast = useToast()
-  const { t } = useI18n()
 
   // State (COMP-01)
   const items = ref<BlacklistPlace[]>([])
@@ -17,10 +15,8 @@ export const useBlacklist = () => {
   const limit = ref(10)
   const loading = ref(false)
 
-  // Filters (COMP-03, COMP-04, COMP-05)
+  // Filters (COMP-03, COMP-04)
   const q = ref('')
-  const typeFilter = ref('')
-  const addressFilter = ref('')
   const orderFilter = ref<'ASC' | 'DESC'>('DESC')
 
   // Role-based fetch (COMP-02)
@@ -31,8 +27,6 @@ export const useBlacklist = () => {
         page: page.value,
         limit: limit.value,
         name: q.value || undefined,
-        type: typeFilter.value || undefined,
-        address: addressFilter.value || undefined,
         order: orderFilter.value,
         orderBy: 'rating'
       }
@@ -63,8 +57,8 @@ export const useBlacklist = () => {
     }, 300)
   })
 
-  // Immediate filter watchers (COMP-04, COMP-05)
-  watch([typeFilter, addressFilter, orderFilter], () => {
+  // Immediate filter watcher (COMP-04)
+  watch(orderFilter, () => {
     page.value = 1
     fetchBlacklist()
   })
@@ -114,8 +108,6 @@ export const useBlacklist = () => {
     limit,
     loading,
     q,
-    typeFilter,
-    addressFilter,
     orderFilter,
     fetchBlacklist,
     addToBlacklist,

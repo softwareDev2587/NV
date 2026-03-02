@@ -1,14 +1,11 @@
-
-
-import { mapsRepository } from "../../infra/mapsRepository"
-import type { Place, PlaceDetail } from "../../domain"
-import type { CommercialListItem } from "../../domain/PlaceDetail"
+import { mapsRepository } from '../../infra/mapsRepository'
+import type { Place, PlaceDetail } from '../../domain'
+import type { CommercialListItem } from '../../domain/PlaceDetail'
 
 export const useMaps = () => {
   const repository = mapsRepository()
   const route = useRoute()
   const router = useRouter()
-
 
   const initialLat = route.query.lat ? parseFloat(route.query.lat as string) : 37.9922
   const initialLng = route.query.lng ? parseFloat(route.query.lng as string) : -1.1307
@@ -52,8 +49,10 @@ export const useMaps = () => {
 
   const geocode = async (address: string): Promise<{ lat: number; lng: number } | null> => {
     try {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       if (!(window as any).google?.maps) return null
 
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const geocoder = new (window as any).google.maps.Geocoder()
       const result = await geocoder.geocode({ address })
 
@@ -73,8 +72,10 @@ export const useMaps = () => {
 
   const reverseGeocode = async (lat: number, lng: number): Promise<string | null> => {
     try {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       if (!(window as any).google?.maps) return null
 
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const geocoder = new (window as any).google.maps.Geocoder()
       const result = await geocoder.geocode({ location: { lat, lng } })
 
@@ -153,7 +154,11 @@ export const useMaps = () => {
       }
 
       const radiusInMeters = radius.value * 1000
-      prospects.value = await repository.getNearbyPlaces(center.value.lat, center.value.lng, radiusInMeters)
+      prospects.value = await repository.getNearbyPlaces(
+        center.value.lat,
+        center.value.lng,
+        radiusInMeters
+      )
 
       updateUrl()
     } catch (error) {
@@ -188,10 +193,11 @@ export const useMaps = () => {
           : t('mapsPage.commercial.unassignSuccess'),
         color: 'success'
       })
-    } catch (error: any) {
-      const errorMessage = error?.data?.errorCode || error?.data?.message || ''
+    } catch (error: unknown) {
+      const err = error as { data?: { errorCode?: string; message?: string } }
+      const errorMessage = err?.data?.errorCode || err?.data?.message || ''
 
-      console.log(error)
+      console.error(error)
       toast.add({
         title: 'Error',
         description: errorMessage || t('mapsPage.commercial.error'),
@@ -216,8 +222,9 @@ export const useMaps = () => {
           : t('mapsPage.commercial.unassignSuccess'),
         color: 'success'
       })
-    } catch (error: any) {
-      const errorMessage = error?.data?.errorCode || error?.data?.message || ''
+    } catch (error: unknown) {
+      const err = error as { data?: { errorCode?: string; message?: string } }
+      const errorMessage = err?.data?.errorCode || err?.data?.message || ''
       toast.add({
         title: 'Error',
         description: errorMessage || t('mapsPage.commercial.error'),
@@ -232,14 +239,15 @@ export const useMaps = () => {
     loadingCommercials.value = true
     try {
       commercials.value = await repository.getCommercials()
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Error fetching commercials:', error)
-      const errorCode = error?.data?.errorCode || ''
+      const errorCode = (error as { data?: { errorCode?: string } })?.data?.errorCode || ''
       toast.add({
         title: 'Error',
-        description: errorCode === 'error.nyv.common.forbidden'
-          ? t('mapsPage.commercial.forbiddenList')
-          : t('mapsPage.commercial.error'),
+        description:
+          errorCode === 'error.nyv.common.forbidden'
+            ? t('mapsPage.commercial.forbiddenList')
+            : t('mapsPage.commercial.error'),
         color: 'error'
       })
     } finally {

@@ -1,4 +1,4 @@
-import type { $Fetch, FetchOptions } from 'ofetch'
+import type { $Fetch } from 'ofetch'
 
 declare module '#app' {
   interface NuxtApp {

@@ -7,11 +7,11 @@
     </template>
     <UForm :schema="schema" :state="state" class="space-y-4" @submit="onSubmit">
       <UFormField :label="$t('auth.login.email')" name="email">
-        <UInput class="w-full" v-model="state.email" :disabled="loading" />
+        <UInput v-model="state.email" class="w-full" :disabled="loading" />
       </UFormField>
 
       <UFormField :label="$t('auth.login.password')" name="password">
-        <UInput class="w-full" v-model="state.password" type="password" :disabled="loading" />
+        <UInput v-model="state.password" class="w-full" type="password" :disabled="loading" />
       </UFormField>
       <div class="flex justify-end">
         <UButton size="lg" type="submit" :loading="loading">

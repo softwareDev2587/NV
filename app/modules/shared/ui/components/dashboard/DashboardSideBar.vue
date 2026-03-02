@@ -54,7 +54,7 @@ const items = computed<NavigationMenuItem[][]>(() => {
       label: t('sideBar.maps'),
       icon: 'i-lucide-map',
       to: '/maps'
-    },
+    }
   ]
 
   if (isAdmin.value) {

@@ -41,7 +41,7 @@
           </UFormField>
 
           <UFormField :label="t('createUser.form.avatar')" name="avatar" class="col-span-2">
-            <UInput type="file" @change="onFileChange" class="w-full" />
+            <UInput type="file" class="w-full" @change="onFileChange" />
           </UFormField>
         </div>
 
@@ -127,7 +127,7 @@ const onFileChange = (e: Event) => {
   }
 }
 
-const onSubmit = async (event: FormSubmitEvent<Schema>) => {
+const onSubmit = async (_event: FormSubmitEvent<Schema>) => {
   const success = await createUser({
     id: crypto.randomUUID(),
     email: state.email,

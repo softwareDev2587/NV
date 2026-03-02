@@ -33,7 +33,7 @@ export default {
     title: 'Editar usuario',
     form: {
       submitCta: 'Actualizar',
-      cancelCta: 'Cancelar',
+      cancelCta: 'Cancelar'
     },
     success: 'Usuario actualizado correctamente'
   },
@@ -41,7 +41,7 @@ export default {
     all: 'Total',
     active: 'Activos',
     admin: 'Administradores',
-    commercial: 'Comerciales',
+    commercial: 'Comerciales'
   },
   userRoles: {
     admin: 'Administrador',

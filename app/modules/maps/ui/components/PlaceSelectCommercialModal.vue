@@ -60,14 +60,14 @@ const filtered = computed(() => {
   if (!search.value) return props.commercials
   const q = search.value.toLowerCase()
   return props.commercials.filter(
-    c => c.fullName.toLowerCase().includes(q) || c.email.toLowerCase().includes(q)
+    (c) => c.fullName.toLowerCase().includes(q) || c.email.toLowerCase().includes(q)
   )
 })
 
 const getInitials = (name: string) => {
   return name
     .split(' ')
-    .map(w => w[0])
+    .map((w) => w[0])
     .slice(0, 2)
     .join('')
     .toUpperCase()

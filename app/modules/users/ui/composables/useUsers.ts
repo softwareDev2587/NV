@@ -1,6 +1,10 @@
-import type { Users, UserRole } from "../../domain"
-import { usersRepository, type UsersQuery } from "../../infra"
-import type { CreateUserCommand, UsersChangePasswordCommand, UsersUpdateUserCommand } from "../../infra/command"
+import type { Users, UserRole } from '../../domain'
+import { usersRepository, type UsersQuery } from '../../infra'
+import type {
+  CreateUserCommand,
+  UsersChangePasswordCommand,
+  UsersUpdateUserCommand
+} from '../../infra/command'
 import type { FetchError } from 'ofetch'
 import type { Error } from '~/modules/shared/infra/Error'
 

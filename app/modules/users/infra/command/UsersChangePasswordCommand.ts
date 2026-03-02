@@ -1,3 +1,3 @@
 export type UsersChangePasswordCommand = {
-    newPassword: string
+  newPassword: string
 }

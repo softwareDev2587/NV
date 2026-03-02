@@ -58,14 +58,12 @@ export default {
       navButton: 'Lista negra',
       table: {
         name: 'Nombre',
-        type: 'Tipo',
         address: 'Dirección',
         rating: 'Valoración',
         reviewCount: 'Reseñas',
         createdAt: 'Fecha de bloqueo',
         actions: 'Acciones',
         searchPlaceholder: 'Buscar por nombre...',
-        allTypes: 'Todos los tipos',
         sortAsc: 'Valoración ascendente',
         sortDesc: 'Valoración descendente',
         empty: 'No hay lugares en la lista negra',
@@ -73,15 +71,25 @@ export default {
       },
       detail: {
         title: 'Lista negra',
-        description: 'Añade este lugar a la lista negra para que no aparezca en los resultados de búsqueda.',
+        description:
+          'Añade este lugar a la lista negra para que no aparezca en los resultados de búsqueda.',
+        descriptionBlacklisted: 'Este lugar ya está en tu lista negra.',
         addButton: 'Añadir a lista negra',
-        addSuccess: 'Lugar añadido a la lista negra'
+        removeButton: 'Quitar de lista negra',
+        addSuccess: 'Lugar añadido a la lista negra',
+        removeSuccess: 'Lugar eliminado de la lista negra',
+        confirmTitle: '¿Estás seguro?',
+        confirmDescription:
+          'Este lugar se añadirá a la lista negra y dejará de aparecer en los resultados de búsqueda.',
+        confirmButton: 'Sí, añadir a lista negra',
+        cancelButton: 'Cancelar'
       }
     }
   },
   geolocation: {
     error: 'Error al obtener la ubicación',
-    permissionDenied: 'Permiso de geolocalización denegado. Por favor, habilítalo en la configuración de tu navegador.',
+    permissionDenied:
+      'Permiso de geolocalización denegado. Por favor, habilítalo en la configuración de tu navegador.',
     positionUnavailable: 'La ubicación no está disponible.',
     timeout: 'Se agotó el tiempo de espera para obtener la ubicación.'
   }

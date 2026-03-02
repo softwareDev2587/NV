@@ -1,4 +1,4 @@
-import type { PlaceDetailDto } from "../infra/dto"
+import type { PlaceDetailDto } from '../infra/dto'
 
 export type PlaceReview = {
   relativePublishTimeDescription: string
@@ -53,7 +53,7 @@ export const buildPlaceDetail = (dto: PlaceDetailDto): PlaceDetail => {
     description: dto.description,
     location: dto.location,
     primaryType: dto.type,
-    reviews: dto.reviews.map(review => ({
+    reviews: dto.reviews.map((review) => ({
       relativePublishTimeDescription: review.relativePublishTimeDescription,
       rating: review.rating,
       text: review.text,

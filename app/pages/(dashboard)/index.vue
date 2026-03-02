@@ -31,5 +31,5 @@ definePageMeta({
   layout: 'dashboard'
 })
 
-const { user, logout } = useAuth()
+const { user } = useAuth()
 </script>

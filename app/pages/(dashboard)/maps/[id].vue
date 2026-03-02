@@ -25,43 +25,85 @@
               :google-maps-uri="selectedPlace?.googleMapsUri"
               :price-level="selectedPlace?.priceLevel"
             />
-            <PlaceCommercialAssignment
-              :commercial="selectedPlace?.commercial ?? null"
-              :loading="loadingAssignment"
-              :is-admin="isAdmin"
-              :is-commercial="isCommercial"
-              :current-user-id="user?.id ?? ''"
-              @assign="selfAssignCommercial(true)"
-              @unassign="handleUnassign"
-              @open-modal="openCommercialModal"
-            />
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <PlaceCommercialAssignment
+                :commercial="selectedPlace?.commercial ?? null"
+                :loading="loadingAssignment"
+                :is-admin="isAdmin"
+                :is-commercial="isCommercial"
+                :current-user-id="user?.id ?? ''"
+                @assign="selfAssignCommercial(true)"
+                @unassign="handleUnassign"
+                @open-modal="openCommercialModal"
+              />
+              <UCard>
+                <template #header>
+                  <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                      <UIcon name="i-heroicons-no-symbol" class="size-5 text-error" />
+                      <h3 class="text-lg font-semibold">
+                        {{ t('mapsPage.blacklist.detail.title') }}
+                      </h3>
+                    </div>
+                    <UButton
+                      v-if="isBlacklisted"
+                      :loading="blacklistLoading"
+                      color="neutral"
+                      variant="soft"
+                      size="sm"
+                      icon="i-heroicons-arrow-uturn-left"
+                      @click="handleRemoveBlacklist"
+                    >
+                      {{ t('mapsPage.blacklist.detail.removeButton') }}
+                    </UButton>
+                    <UButton
+                      v-else
+                      :loading="blacklistLoading"
+                      color="error"
+                      variant="soft"
+                      size="sm"
+                      icon="i-heroicons-no-symbol"
+                      @click="showBlacklistConfirm = true"
+                    >
+                      {{ t('mapsPage.blacklist.detail.addButton') }}
+                    </UButton>
+                  </div>
+                </template>
+                <p class="text-sm text-gray-500">
+                  {{
+                    isBlacklisted
+                      ? t('mapsPage.blacklist.detail.descriptionBlacklisted')
+                      : t('mapsPage.blacklist.detail.description')
+                  }}
+                </p>
+              </UCard>
+            </div>
             <PlaceSelectCommercialModal
               v-model="showCommercialModal"
               :commercials="commercials"
               :loading="loadingCommercials"
               @select="onCommercialSelected"
             />
-            <UCard>
-              <template #header>
-                <div class="flex items-center gap-2">
-                  <UIcon name="i-heroicons-no-symbol" class="size-5 text-error" />
-                  <h3 class="text-lg font-semibold">{{ t('mapsPage.blacklist.detail.title') }}</h3>
+            <UModal
+              v-model:open="showBlacklistConfirm"
+              :title="t('mapsPage.blacklist.detail.confirmTitle')"
+            >
+              <template #body>
+                <p class="text-sm text-gray-500">
+                  {{ t('mapsPage.blacklist.detail.confirmDescription') }}
+                </p>
+              </template>
+              <template #footer>
+                <div class="flex w-full justify-end gap-2">
+                  <UButton color="neutral" variant="ghost" @click="showBlacklistConfirm = false">
+                    {{ t('mapsPage.blacklist.detail.cancelButton') }}
+                  </UButton>
+                  <UButton :loading="blacklistLoading" color="error" @click="handleBlacklist">
+                    {{ t('mapsPage.blacklist.detail.confirmButton') }}
+                  </UButton>
                 </div>
               </template>
-              <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-                <p class="text-sm text-gray-500">{{ t('mapsPage.blacklist.detail.description') }}</p>
-                <UButton
-                  :loading="blacklistLoading"
-                  color="error"
-                  variant="soft"
-                  size="sm"
-                  icon="i-heroicons-no-symbol"
-                  @click="handleBlacklist"
-                >
-                  {{ t('mapsPage.blacklist.detail.addButton') }}
-                </UButton>
-              </div>
-            </UCard>
+            </UModal>
             <PlaceBentoGrid :photos="selectedPlace?.photos || []" />
             <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
               <PlaceReviews
@@ -114,15 +156,24 @@ const router = useRouter()
 const toast = useToast()
 
 const {
-  getPlaceDetail, selectedPlace, loadingDetail,
-  loadingAssignment, adminAssignCommercial, selfAssignCommercial,
-  commercials, loadingCommercials, fetchCommercials
+  getPlaceDetail,
+  selectedPlace,
+  loadingDetail,
+  loadingAssignment,
+  adminAssignCommercial,
+  selfAssignCommercial,
+  commercials,
+  loadingCommercials,
+  fetchCommercials
 } = useMaps()
 const { user, isAdmin, hasRole } = useAuth()
-const { addToBlacklist, loading: blacklistLoading } = useBlacklist()
+const { addToBlacklist, removeFromBlacklist, loading: blacklistLoading } = useBlacklist()
+
+const isBlacklisted = ref(route.query.from === 'blacklist')
 
 const isCommercial = computed(() => hasRole('commercial'))
 const showCommercialModal = ref(false)
+const showBlacklistConfirm = ref(false)
 
 const openCommercialModal = async () => {
   showCommercialModal.value = true
@@ -145,9 +196,24 @@ const handleBlacklist = async () => {
   const placeId = selectedPlace.value?.id
   if (!placeId) return
   const success = await addToBlacklist(placeId)
+  showBlacklistConfirm.value = false
   if (success) {
     toast.add({
       title: t('mapsPage.blacklist.detail.addSuccess'),
+      color: 'success'
+    })
+    navigateTo('/maps')
+  }
+}
+
+const handleRemoveBlacklist = async () => {
+  const placeId = selectedPlace.value?.id
+  if (!placeId) return
+  const success = await removeFromBlacklist(placeId)
+  if (success) {
+    isBlacklisted.value = false
+    toast.add({
+      title: t('mapsPage.blacklist.detail.removeSuccess'),
       color: 'success'
     })
   }

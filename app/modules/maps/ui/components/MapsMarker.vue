@@ -52,6 +52,7 @@
 import { CustomMarker } from 'vue3-google-map'
 
 const props = defineProps<{
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   prospect: any
   isHovered?: boolean
   isSelected?: boolean

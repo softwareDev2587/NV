@@ -1,8 +1,5 @@
 <template>
-  <div
-    class="flex w-full"
-    :class="from === 'user' ? 'justify-end' : 'justify-start'"
-  >
+  <div class="flex w-full" :class="from === 'user' ? 'justify-end' : 'justify-start'">
     <div
       class="max-w-[80%] rounded-xl px-4 py-2.5 text-sm leading-relaxed break-words"
       :class="[bubbleClasses, from === 'user' ? 'whitespace-pre-wrap' : 'ai-prose']"
@@ -58,9 +55,15 @@ const bubbleClasses = computed(() =>
   font-weight: 600;
   margin: 0.5em 0 0.25em;
 }
-.ai-prose :deep(h1) { font-size: 1.15em; }
-.ai-prose :deep(h2) { font-size: 1.1em; }
-.ai-prose :deep(h3) { font-size: 1.05em; }
+.ai-prose :deep(h1) {
+  font-size: 1.15em;
+}
+.ai-prose :deep(h2) {
+  font-size: 1.1em;
+}
+.ai-prose :deep(h3) {
+  font-size: 1.05em;
+}
 .ai-prose :deep(code) {
   background: var(--ui-bg-muted);
   padding: 0.1em 0.3em;

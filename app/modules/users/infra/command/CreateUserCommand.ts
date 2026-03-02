@@ -1,4 +1,4 @@
-import type { UserRoleDto } from "../dto"
+import type { UserRoleDto } from '../dto'
 
 export type CreateUserCommand = {
   id: string

@@ -3,5 +3,5 @@ export default {
     email: 'Correo electrónico',
     password: 'Contraseña',
     submitCta: 'Iniciar sesión'
-  },
+  }
 }

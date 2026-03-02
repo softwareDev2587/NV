@@ -51,7 +51,9 @@
                 <span>{{ formatRating(review.rating) }}</span>
               </UBadge>
             </div>
-            <p class="mt-2 text-sm text-gray-700 dark:text-gray-300 leading-relaxed whitespace-pre-line">
+            <p
+              class="mt-2 text-sm text-gray-700 dark:text-gray-300 leading-relaxed whitespace-pre-line"
+            >
               {{ review.text || t('mapsPage.reviews.noComment') }}
             </p>
           </div>
@@ -97,7 +99,10 @@ const formatRating = (rating: number) => {
 const getInitials = (author?: string) => {
   if (!author) return 'G'
   const parts = author.trim().split(' ').filter(Boolean)
-  const initials = parts.slice(0, 2).map((part) => part[0]).join('')
+  const initials = parts
+    .slice(0, 2)
+    .map((part) => part[0])
+    .join('')
   return initials.toUpperCase() || 'G'
 }
 
