@@ -1,46 +1,18 @@
 import { streamText, type UIMessage, convertToModelMessages } from 'ai'
 import { createGoogleGenerativeAI } from '@ai-sdk/google'
+import { buildReviewAnalyzerPrompt } from '../../ai/prompts/reviewAnalyzer'
 
 interface ReviewAnalyzerBody {
   messages: UIMessage[]
   context?: {
     reviews: Array<{
-      authorName?: string
+      author?: string
       text?: string
       rating?: number
       relativePublishTimeDescription?: string
     }>
     restaurantName: string
   }
-}
-
-function buildSystemPrompt(context?: ReviewAnalyzerBody['context']): string {
-  const base = `Eres un analista experto en reseñas de restaurantes. Tu trabajo es analizar las reseñas de los clientes y proporcionar insights útiles al usuario.
-
-Responde siempre en español. Sé conciso pero informativo. Usa datos concretos de las reseñas cuando sea posible.
-
-Puedes:
-- Resumir el sentimiento general de las reseñas
-- Identificar puntos fuertes y débiles del restaurante
-- Detectar patrones o temas recurrentes
-- Responder preguntas específicas sobre lo que dicen los clientes`
-
-  if (!context?.reviews?.length) {
-    return `${base}\n\nNo hay reseñas disponibles para este restaurante.`
-  }
-
-  const restaurantName = context.restaurantName || 'el restaurante'
-  const reviews = context.reviews
-    .slice(0, 10)
-    .map((r, i) => {
-      const text = r.text ? r.text.slice(0, 500) : 'Sin comentario'
-      const author = r.authorName || 'Anónimo'
-      const rating = r.rating ? `${r.rating}/5` : 'Sin valoración'
-      return `Reseña ${i + 1} - ${author} (${rating}): ${text}`
-    })
-    .join('\n')
-
-  return `${base}\n\nRestaurante: ${restaurantName}\n\nReseñas disponibles:\n${reviews}`
 }
 
 export default defineLazyEventHandler(async () => {
@@ -61,7 +33,7 @@ export default defineLazyEventHandler(async () => {
 
     const result = streamText({
       model: google('gemini-2.0-flash'),
-      system: buildSystemPrompt(body.context),
+      system: buildReviewAnalyzerPrompt(body.context),
       messages: await convertToModelMessages(body.messages)
     })
 

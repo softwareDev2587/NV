@@ -202,7 +202,7 @@ const handleBlacklist = async () => {
       title: t('mapsPage.blacklist.detail.addSuccess'),
       color: 'success'
     })
-    navigateTo('/maps')
+    router.back()
   }
 }
 
