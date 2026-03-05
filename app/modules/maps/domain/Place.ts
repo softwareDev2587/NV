@@ -15,6 +15,7 @@ export interface Place {
   distance: number
   priceLevel?: string
   commercialName: string | null
+  matchScore: number
   photos?: {
     name: string
     widthPx: number
@@ -61,6 +62,7 @@ export function buildPlaces(dto: NearbyPlacesResponseDto): Place[] {
     priceLevel: place.priceLevel,
     commercialName: place.commercial
       ? `${place.commercial.name} ${place.commercial.surname}${place.commercial.surname2 ? ` ${place.commercial.surname2}` : ''}`
-      : null
+      : null,
+    matchScore: place.match?.score ?? 0
   }))
 }

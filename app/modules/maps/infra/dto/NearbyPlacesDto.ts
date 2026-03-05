@@ -1,3 +1,5 @@
+import type { PlaceMatchDto } from './PlaceMatchDto'
+
 export interface NearbyPlaceCommercialDto {
   name: string
   surname: string
@@ -20,6 +22,7 @@ export interface NearbyPlaceDto {
   distance: string
   priceLevel?: string
   commercial?: NearbyPlaceCommercialDto | null
+  match: PlaceMatchDto
 }
 
 export interface NearbyPlacesResponseDto {

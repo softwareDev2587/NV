@@ -25,7 +25,7 @@
               :google-maps-uri="selectedPlace?.googleMapsUri"
               :price-level="selectedPlace?.priceLevel"
             />
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               <PlaceCommercialAssignment
                 :commercial="selectedPlace?.commercial ?? null"
                 :loading="loadingAssignment"
@@ -75,6 +75,31 @@
                       ? t('mapsPage.blacklist.detail.descriptionBlacklisted')
                       : t('mapsPage.blacklist.detail.description')
                   }}
+                </p>
+              </UCard>
+              <UCard>
+                <template #header>
+                  <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                      <UIcon
+                        name="i-heroicons-user-group-20-solid"
+                        class="size-5"
+                        :class="matchScoreColor(selectedPlace?.matchScore ?? 0)"
+                      />
+                      <h3 class="text-lg font-semibold">
+                        {{ t('mapsPage.matchScore.title') }}
+                      </h3>
+                    </div>
+                    <span
+                      class="text-lg font-bold"
+                      :class="matchScoreColor(selectedPlace?.matchScore ?? 0)"
+                    >
+                      {{ selectedPlace?.matchScore ?? 0 }}%
+                    </span>
+                  </div>
+                </template>
+                <p class="text-sm text-gray-500">
+                  {{ t('mapsPage.matchScore.description') }}
                 </p>
               </UCard>
             </div>
@@ -145,6 +170,7 @@ import PlaceInfoSummary from '~/modules/maps/ui/components/PlaceInfoSummary.vue'
 import PlaceCommercialAssignment from '~/modules/maps/ui/components/PlaceCommercialAssignment.vue'
 import PlaceSelectCommercialModal from '~/modules/maps/ui/components/PlaceSelectCommercialModal.vue'
 import AiChat from '~/modules/ai/ui/components/AiChat.vue'
+import { useMatchScore } from '~/modules/maps/ui/composables/useMatchScore'
 
 definePageMeta({
   layout: 'dashboard'
@@ -168,6 +194,7 @@ const {
 } = useMaps()
 const { user, isAdmin, hasRole } = useAuth()
 const { addToBlacklist, removeFromBlacklist, loading: blacklistLoading } = useBlacklist()
+const { matchScoreColor } = useMatchScore()
 
 const isBlacklisted = ref(route.query.from === 'blacklist')
 

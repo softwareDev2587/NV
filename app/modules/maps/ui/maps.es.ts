@@ -41,10 +41,11 @@ export default {
     commercial: {
       title: 'Comercial asignado',
       noAssignment: 'Sin comercial asignado',
+      noCommercial: 'Sin comercial',
       assignMe: 'Asignarme',
       unassign: 'Desasignar',
       change: 'Cambiar',
-      addCommercial: 'Añadir comercial',
+      addCommercial: 'Añadir',
       assignSuccess: 'Comercial asignado correctamente',
       unassignSuccess: 'Se ha desasignado el comercial correctamente',
       error: 'Error al gestionar la asignación del comercial',
@@ -52,6 +53,10 @@ export default {
       modalTitle: 'Seleccionar comercial',
       searchPlaceholder: 'Buscar por nombre o email...',
       noCommercials: 'No se encontraron comerciales'
+    },
+    matchScore: {
+      title: 'Probabilidad de cliente',
+      description: 'Porcentaje de coincidencia con un cliente existente en la base de datos.'
     },
     blacklist: {
       subtitle: 'Lista negra',

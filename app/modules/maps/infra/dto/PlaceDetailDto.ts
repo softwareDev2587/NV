@@ -1,3 +1,5 @@
+import type { PlaceMatchDto } from './PlaceMatchDto'
+
 export type PlaceReviewDto = {
   relativePublishTimeDescription: string
   rating: number
@@ -43,4 +45,5 @@ export type PlaceDetailDto = {
   reviews: PlaceReviewDto[]
   photos: string[]
   commercial: PlaceCommercialDto | null
+  match: PlaceMatchDto
 }

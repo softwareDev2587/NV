@@ -38,6 +38,7 @@ export type PlaceDetail = {
   reviews: PlaceReview[]
   photos: string[]
   commercial: PlaceCommercial | null
+  matchScore: number
 }
 
 export const buildPlaceDetail = (dto: PlaceDetailDto): PlaceDetail => {
@@ -63,6 +64,7 @@ export const buildPlaceDetail = (dto: PlaceDetailDto): PlaceDetail => {
     photos: dto.photos,
     commercial: dto.commercial
       ? { id: dto.commercial.id, name: dto.commercial.name, email: dto.commercial.email }
-      : null
+      : null,
+    matchScore: dto.match?.score ?? 0
   }
 }

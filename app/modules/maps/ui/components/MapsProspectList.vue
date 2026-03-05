@@ -14,7 +14,16 @@
         @mouseleave="emit('hover:prospect', null)"
       >
         <div class="space-y-3">
-          <h4 class="font-bold text-gray-900 dark:text-white line-clamp-1">{{ prospect.name }}</h4>
+          <div class="flex items-center justify-between gap-2">
+            <h4 class="font-bold text-gray-900 dark:text-white min-w-0 truncate">{{ prospect.name }}</h4>
+            <span
+              class="flex items-center gap-0.5 text-xs font-semibold whitespace-nowrap"
+              :class="matchScoreColor(prospect.matchScore)"
+            >
+              <UIcon name="i-heroicons-user-group-20-solid" class="w-3.5 h-3.5" />
+              {{ prospect.matchScore }}%
+            </span>
+          </div>
           <p class="text-gray-500 dark:text-gray-400 flex items-center gap-1">
             <UIcon name="i-heroicons-map-pin" />
             {{ prospect.address }}
@@ -47,7 +56,7 @@
             <div class="flex items-center justify-center gap-1 text-gray-500 dark:text-gray-400">
               <UIcon name="i-heroicons-user-circle" class="w-4 h-4 flex-shrink-0" />
               <span class="text-xs font-medium truncate">
-                {{ prospect.commercialName || $t('mapsPage.commercial.noAssignment') }}
+                {{ prospect.commercialName || $t('mapsPage.commercial.noCommercial') }}
               </span>
             </div>
           </div>
@@ -69,8 +78,10 @@
 
 <script setup lang="ts">
 import type { Place } from '../../domain'
+import { useMatchScore } from '../../ui/composables/useMatchScore'
 
 const { push } = useRouter()
+const { matchScoreColor } = useMatchScore()
 
 defineProps<{
   prospects: Place[]
