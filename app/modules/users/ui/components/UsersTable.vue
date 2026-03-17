@@ -170,21 +170,21 @@ const columns = computed<TableColumn<User>[]>(() => [
     cell: ({ row }) => formatDate(row.getValue('lastInteraction'))
   },
   {
-    identifier: 'actions',
+    id: 'actions',
     header: t('usersTable.actions'),
     cell: ({ row }) => {
       return h('div', { class: 'flex items-center gap-1' }, [
         h(UButton, {
           icon: 'i-heroicons-pencil',
           size: 'sm',
-          color: 'gray',
+          color: 'neutral',
           variant: 'ghost',
           onClick: () => emit('edit:user', row.original)
         }),
         h(UButton, {
           icon: 'i-heroicons-key',
           size: 'sm',
-          color: 'gray',
+          color: 'neutral',
           variant: 'ghost',
           onClick: () => emit('edit:password', row.original)
         })

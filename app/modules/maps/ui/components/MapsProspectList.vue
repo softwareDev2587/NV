@@ -25,8 +25,8 @@
             </span>
           </div>
           <p class="text-gray-500 dark:text-gray-400 flex items-center gap-1">
-            <UIcon name="i-heroicons-map-pin" />
-            {{ prospect.address }}
+            <UIcon name="i-heroicons-map-pin" class="size-4 flex-shrink-0" />
+            <span class="truncate">{{ prospect.address }}</span>
           </p>
           <div class="grid grid-cols-2 gap-2">
             <UBadge variant="outline" class="justify-center">
