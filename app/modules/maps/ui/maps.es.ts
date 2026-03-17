@@ -58,6 +58,22 @@ export default {
       title: 'Probabilidad de cliente',
       description: 'Porcentaje de coincidencia con un cliente existente en la base de datos.'
     },
+    client: {
+      isClient: 'Cliente',
+      title: 'Cliente vinculado',
+      notLinked: 'Sin cliente vinculado',
+      linkedTo: 'Vinculado a: {name}',
+      validateMatch: 'Validar como cliente',
+      rejectMatch: 'Rechazar match',
+      removeClient: 'Desvincular cliente',
+      assignSuccess: 'Restaurante vinculado como cliente correctamente',
+      removeSuccess: 'Cliente desvinculado correctamente',
+      error: 'Error al gestionar la vinculación del cliente',
+      confirmRejectTitle: '¿Rechazar match?',
+      confirmRejectDescription: 'Se desvinculará este restaurante del cliente. Esta acción se puede revertir.',
+      confirmButton: 'Sí, rechazar',
+      cancelButton: 'Cancelar'
+    },
     blacklist: {
       subtitle: 'Lista negra',
       navButton: 'Lista negra',

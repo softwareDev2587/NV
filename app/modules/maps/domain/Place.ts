@@ -16,6 +16,10 @@ export interface Place {
   priceLevel?: string
   commercialName: string | null
   matchScore: number
+  matchStatus: 'AUTO_MATCH' | 'POSSIBLE_MATCH' | 'NO_MATCH'
+  clientId: string | null
+  clientName: string | null
+  isClient: boolean
   photos?: {
     name: string
     widthPx: number
@@ -63,6 +67,10 @@ export function buildPlaces(dto: NearbyPlacesResponseDto): Place[] {
     commercialName: place.commercial
       ? `${place.commercial.name} ${place.commercial.surname}${place.commercial.surname2 ? ` ${place.commercial.surname2}` : ''}`
       : null,
-    matchScore: place.match?.score ?? 0
+    matchScore: place.match?.score ?? 0,
+    matchStatus: place.match?.status ?? 'NO_MATCH',
+    clientId: place.client?.id ?? place.match?.clientId ?? null,
+    clientName: place.client?.name ?? place.match?.clientName ?? null,
+    isClient: !!place.client
   }))
 }

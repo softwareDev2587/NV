@@ -39,6 +39,11 @@ export type PlaceDetail = {
   photos: string[]
   commercial: PlaceCommercial | null
   matchScore: number
+  matchStatus: 'AUTO_MATCH' | 'POSSIBLE_MATCH' | 'NO_MATCH'
+  matchReasons: string[]
+  clientId: string | null
+  clientName: string | null
+  isClient: boolean
 }
 
 export const buildPlaceDetail = (dto: PlaceDetailDto): PlaceDetail => {
@@ -65,6 +70,11 @@ export const buildPlaceDetail = (dto: PlaceDetailDto): PlaceDetail => {
     commercial: dto.commercial
       ? { id: dto.commercial.id, name: dto.commercial.name, email: dto.commercial.email }
       : null,
-    matchScore: dto.match?.score ?? 0
+    matchScore: dto.match?.score ?? 0,
+    matchStatus: dto.match?.status ?? 'NO_MATCH',
+    matchReasons: dto.match?.reasons ?? [],
+    clientId: dto.client?.id ?? dto.match?.clientId ?? null,
+    clientName: dto.client?.name ?? dto.match?.clientName ?? null,
+    isClient: !!dto.client
   }
 }

@@ -235,6 +235,35 @@ export const useMaps = () => {
     }
   }
 
+  const loadingClient = ref(false)
+
+  const toggleClientAssignment = async (clientId: string, placeId: string, isCurrentlyClient: boolean) => {
+    if (!selectedPlace.value) return
+
+    loadingClient.value = true
+    try {
+      await repository.assignPlaceToClient(clientId, isCurrentlyClient ? null : placeId)
+      selectedPlace.value = await repository.getPlaceDetail(selectedPlace.value.id)
+
+      toast.add({
+        title: isCurrentlyClient
+          ? t('mapsPage.client.removeSuccess')
+          : t('mapsPage.client.assignSuccess'),
+        color: 'success'
+      })
+    } catch (error: unknown) {
+      const err = error as { data?: { errorCode?: string; message?: string } }
+      const errorMessage = err?.data?.errorCode || err?.data?.message || ''
+      toast.add({
+        title: 'Error',
+        description: errorMessage || t('mapsPage.client.error'),
+        color: 'error'
+      })
+    } finally {
+      loadingClient.value = false
+    }
+  }
+
   const fetchCommercials = async () => {
     loadingCommercials.value = true
     try {
@@ -281,6 +310,8 @@ export const useMaps = () => {
     getPlaceDetail,
     adminAssignCommercial,
     selfAssignCommercial,
+    loadingClient,
+    toggleClientAssignment,
     fetchCommercials
   }
 }

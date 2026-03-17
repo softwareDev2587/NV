@@ -6,5 +6,6 @@ export const MAPS_API_PATHS = Object.freeze({
   BLACKLIST: '/prospecting-maps/places/blacklist',
   BLACKLIST_GLOBAL: '/prospecting-maps/places/blacklist/global',
   PLACE_BLACKLIST: (id: string) => `/prospecting-maps/place/${id}/blacklist`,
-  PLACE_BLACKLIST_GLOBAL: (id: string) => `/prospecting-maps/place/${id}/blacklist/global`
+  PLACE_BLACKLIST_GLOBAL: (id: string) => `/prospecting-maps/place/${id}/blacklist/global`,
+  CLIENT_PLACE: (clientId: string) => `/prospecting-maps/clients/${clientId}/place`
 })

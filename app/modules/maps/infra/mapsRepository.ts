@@ -38,6 +38,13 @@ export const mapsRepository = () => {
       })
     },
 
+    assignPlaceToClient: async (clientId: string, placeId: string | null) => {
+      await $api(MAPS_API_PATHS.CLIENT_PLACE(clientId), {
+        method: 'PUT',
+        body: { placeId }
+      })
+    },
+
     getCommercials: async (): Promise<CommercialListItem[]> => {
       const response = await $api<CommercialsResponseDto>(MAPS_API_PATHS.COMMERCIALS, {
         method: 'GET'

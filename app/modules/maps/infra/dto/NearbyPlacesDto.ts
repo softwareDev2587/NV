@@ -22,6 +22,11 @@ export interface NearbyPlaceDto {
   distance: string
   priceLevel?: string
   commercial?: NearbyPlaceCommercialDto | null
+  client?: {
+    id: string
+    idClient: number
+    name: string
+  } | null
   match: PlaceMatchDto
 }
 

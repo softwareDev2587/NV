@@ -17,6 +17,14 @@
           <div class="flex items-center justify-between gap-2">
             <h4 class="font-bold text-gray-900 dark:text-white min-w-0 truncate">{{ prospect.name }}</h4>
             <span
+              v-if="prospect.isClient"
+              class="flex items-center gap-0.5 text-xs font-semibold whitespace-nowrap text-green-500"
+            >
+              <UIcon name="i-heroicons-check-badge" class="w-3.5 h-3.5" />
+              {{ $t('mapsPage.client.isClient') }}
+            </span>
+            <span
+              v-else
               class="flex items-center gap-0.5 text-xs font-semibold whitespace-nowrap"
               :class="matchScoreColor(prospect.matchScore)"
             >

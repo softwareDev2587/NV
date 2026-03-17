@@ -1,32 +1,14 @@
 <template>
   <UCard>
     <template #header>
-      <div class="flex items-center justify-between">
-        <div class="flex items-center gap-2">
-          <UIcon name="i-heroicons-user-circle" class="size-5 text-primary" />
-          <h3 class="text-lg font-semibold">{{ t('mapsPage.commercial.title') }}</h3>
-        </div>
-
-        <!-- Admin: add commercial button when none assigned -->
-        <UButton
-          v-if="isAdmin && !commercial"
-          :loading="loading"
-          color="primary"
-          variant="soft"
-          size="sm"
-          icon="i-heroicons-user-plus"
-          @click="$emit('openModal')"
-        >
-          {{ t('mapsPage.commercial.addCommercial') }}
-        </UButton>
+      <div class="flex items-center gap-2">
+        <UIcon name="i-heroicons-user-circle" class="size-5 text-primary" />
+        <h3 class="text-lg font-semibold">{{ t('mapsPage.commercial.title') }}</h3>
       </div>
     </template>
 
     <!-- Assigned commercial info -->
-    <div
-      v-if="commercial"
-      class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between"
-    >
+    <div v-if="commercial" class="flex flex-col items-start gap-3">
       <div class="flex items-center gap-3">
         <UAvatar :text="initials" size="sm" />
         <div>
@@ -75,13 +57,26 @@
       </div>
     </div>
 
-    <!-- No commercial assigned (non-admin view) -->
-    <div v-else class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+    <!-- No commercial assigned -->
+    <div v-else class="flex flex-col items-start gap-3">
       <p class="text-sm text-gray-500">{{ t('mapsPage.commercial.noAssignment') }}</p>
+
+      <!-- Admin: add commercial -->
+      <UButton
+        v-if="isAdmin"
+        :loading="loading"
+        color="primary"
+        variant="soft"
+        size="sm"
+        icon="i-heroicons-user-plus"
+        @click="$emit('openModal')"
+      >
+        {{ t('mapsPage.commercial.addCommercial') }}
+      </UButton>
 
       <!-- Commercial: can assign themselves if free -->
       <UButton
-        v-if="isCommercial"
+        v-else-if="isCommercial"
         :loading="loading"
         color="primary"
         variant="soft"

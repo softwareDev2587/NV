@@ -45,5 +45,10 @@ export type PlaceDetailDto = {
   reviews: PlaceReviewDto[]
   photos: string[]
   commercial: PlaceCommercialDto | null
+  client: {
+    id: string
+    idClient: number
+    name: string
+  } | null
   match: PlaceMatchDto
 }

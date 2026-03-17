@@ -38,70 +38,56 @@
               />
               <UCard>
                 <template #header>
-                  <div class="flex items-center justify-between">
-                    <div class="flex items-center gap-2">
-                      <UIcon name="i-heroicons-no-symbol" class="size-5 text-error" />
-                      <h3 class="text-lg font-semibold">
-                        {{ t('mapsPage.blacklist.detail.title') }}
-                      </h3>
-                    </div>
-                    <UButton
-                      v-if="isBlacklisted"
-                      :loading="blacklistLoading"
-                      color="neutral"
-                      variant="soft"
-                      size="sm"
-                      icon="i-heroicons-arrow-uturn-left"
-                      @click="handleRemoveBlacklist"
-                    >
-                      {{ t('mapsPage.blacklist.detail.removeButton') }}
-                    </UButton>
-                    <UButton
-                      v-else
-                      :loading="blacklistLoading"
-                      color="error"
-                      variant="soft"
-                      size="sm"
-                      icon="i-heroicons-no-symbol"
-                      @click="showBlacklistConfirm = true"
-                    >
-                      {{ t('mapsPage.blacklist.detail.addButton') }}
-                    </UButton>
+                  <div class="flex items-center gap-2">
+                    <UIcon name="i-heroicons-no-symbol" class="size-5 text-error" />
+                    <h3 class="text-lg font-semibold">
+                      {{ t('mapsPage.blacklist.detail.title') }}
+                    </h3>
                   </div>
                 </template>
-                <p class="text-sm text-gray-500">
-                  {{
-                    isBlacklisted
-                      ? t('mapsPage.blacklist.detail.descriptionBlacklisted')
-                      : t('mapsPage.blacklist.detail.description')
-                  }}
-                </p>
+                <div class="flex flex-col items-start gap-3">
+                  <p class="text-sm text-gray-500">
+                    {{
+                      isBlacklisted
+                        ? t('mapsPage.blacklist.detail.descriptionBlacklisted')
+                        : t('mapsPage.blacklist.detail.description')
+                    }}
+                  </p>
+                  <UButton
+                    v-if="isBlacklisted"
+                    :loading="blacklistLoading"
+                    color="neutral"
+                    variant="soft"
+                    size="sm"
+                    icon="i-heroicons-arrow-uturn-left"
+                    @click="handleRemoveBlacklist"
+                  >
+                    {{ t('mapsPage.blacklist.detail.removeButton') }}
+                  </UButton>
+                  <UButton
+                    v-else
+                    :loading="blacklistLoading"
+                    color="error"
+                    variant="soft"
+                    size="sm"
+                    icon="i-heroicons-no-symbol"
+                    @click="showBlacklistConfirm = true"
+                  >
+                    {{ t('mapsPage.blacklist.detail.addButton') }}
+                  </UButton>
+                </div>
               </UCard>
-              <UCard>
-                <template #header>
-                  <div class="flex items-center justify-between">
-                    <div class="flex items-center gap-2">
-                      <UIcon
-                        name="i-heroicons-user-group-20-solid"
-                        class="size-5"
-                        :class="matchScoreColor(selectedPlace?.matchScore ?? 0)"
-                      />
-                      <h3 class="text-lg font-semibold">
-                        {{ t('mapsPage.matchScore.title') }}
-                      </h3>
-                    </div>
-                    <span
-                      class="text-lg font-bold"
-                      :class="matchScoreColor(selectedPlace?.matchScore ?? 0)"
-                    >
-                      {{ selectedPlace?.matchScore ?? 0 }}%
-                    </span>
-                  </div>
-                </template>
-                <p class="text-sm text-gray-500">
-                  {{ t('mapsPage.matchScore.description') }}
-                </p>
-              </UCard>
+              <PlaceClientAssignment
+                :is-client="selectedPlace?.isClient ?? false"
+                :client-name="selectedPlace?.clientName ?? null"
+                :client-id="selectedPlace?.clientId ?? null"
+                :match-score="selectedPlace?.matchScore ?? 0"
+                :match-status="selectedPlace?.matchStatus ?? 'NO_MATCH'"
+                :loading="loadingClient"
+                :can-manage="canManageClient"
+                @validate="handleValidateClient"
+                @reject="handleRejectClient"
+              />
             </div>
             <PlaceSelectCommercialModal
               v-model="showCommercialModal"
@@ -170,7 +156,7 @@ import PlaceInfoSummary from '~/modules/maps/ui/components/PlaceInfoSummary.vue'
 import PlaceCommercialAssignment from '~/modules/maps/ui/components/PlaceCommercialAssignment.vue'
 import PlaceSelectCommercialModal from '~/modules/maps/ui/components/PlaceSelectCommercialModal.vue'
 import AiChat from '~/modules/ai/ui/components/AiChat.vue'
-import { useMatchScore } from '~/modules/maps/ui/composables/useMatchScore'
+import PlaceClientAssignment from '~/modules/maps/ui/components/PlaceClientAssignment.vue'
 
 definePageMeta({
   layout: 'dashboard'
@@ -186,15 +172,16 @@ const {
   selectedPlace,
   loadingDetail,
   loadingAssignment,
+  loadingClient,
   adminAssignCommercial,
   selfAssignCommercial,
+  toggleClientAssignment,
   commercials,
   loadingCommercials,
   fetchCommercials
 } = useMaps()
 const { user, isAdmin, hasRole } = useAuth()
 const { addToBlacklist, removeFromBlacklist, loading: blacklistLoading } = useBlacklist()
-const { matchScoreColor } = useMatchScore()
 
 const isBlacklisted = ref(route.query.from === 'blacklist')
 
@@ -244,6 +231,29 @@ const handleRemoveBlacklist = async () => {
       color: 'success'
     })
   }
+}
+
+const hasMatchCandidate = computed(() => !!selectedPlace.value?.clientId)
+
+const canManageClient = computed(() => {
+  if (!hasMatchCandidate.value) return false
+  const score = selectedPlace.value?.matchScore ?? 0
+  if (score >= 90) return true
+  return hasRole(['coordinator', 'admin'])
+})
+
+const handleValidateClient = () => {
+  const clientId = selectedPlace.value?.clientId
+  const placeId = selectedPlace.value?.id
+  if (!clientId || !placeId) return
+  toggleClientAssignment(clientId, placeId, false)
+}
+
+const handleRejectClient = () => {
+  const clientId = selectedPlace.value?.clientId
+  const placeId = selectedPlace.value?.id
+  if (!clientId || !placeId) return
+  toggleClientAssignment(clientId, placeId, true)
 }
 
 const reviewAnalyzerBody = () => ({
