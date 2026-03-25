@@ -1,0 +1,31 @@
+import type { ClientDto } from '../infra/dto/ClientsDto'
+
+export type Client = {
+  id: string
+  idClient: number
+  name: string
+  businessName: string
+  cif: string
+  phone: string | null
+  postalCode: string
+  countryName: string
+  provinceName: string
+  townName: string
+  address: string
+}
+
+export const buildClient = (dto: ClientDto): Client => {
+  return {
+    id: dto.id,
+    idClient: dto.idClient,
+    name: dto.name,
+    businessName: dto.businessName,
+    cif: dto.cif,
+    phone: dto.phone,
+    postalCode: dto.postalCode,
+    countryName: dto.countryName,
+    provinceName: dto.provinceName,
+    townName: dto.townName,
+    address: dto.address
+  }
+}

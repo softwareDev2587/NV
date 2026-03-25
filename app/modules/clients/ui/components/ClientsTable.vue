@@ -1,0 +1,157 @@
+<template>
+  <div class="flex flex-wrap items-center gap-2">
+    <UInput
+      v-model="filters.name"
+      icon="i-heroicons-magnifying-glass"
+      :placeholder="t('clientsTable.name')"
+      class="w-44"
+    />
+    <UInput
+      v-model="filters.businessName"
+      :placeholder="t('clientsTable.businessName')"
+      class="w-44"
+    />
+    <UInput
+      v-model="filters.cif"
+      :placeholder="t('clientsTable.cif')"
+      class="w-32"
+    />
+    <UInput
+      v-model="filters.phone"
+      :placeholder="t('clientsTable.phone')"
+      class="w-36"
+    />
+    <UInput
+      v-model="filters.email"
+      :placeholder="t('clientsTable.email')"
+      class="w-44"
+    />
+    <UInput
+      v-model="filters.address"
+      :placeholder="t('clientsTable.address')"
+      class="w-44"
+    />
+    <UInput
+      v-model="filters.townName"
+      :placeholder="t('clientsTable.townName')"
+      class="w-36"
+    />
+    <UInput
+      v-model="filters.provinceName"
+      :placeholder="t('clientsTable.provinceName')"
+      class="w-36"
+    />
+    <UInput
+      v-model="filters.postalCode"
+      :placeholder="t('clientsTable.postalCode')"
+      class="w-32"
+    />
+    <UInput
+      v-model="filters.countryName"
+      :placeholder="t('clientsTable.countryName')"
+      class="w-36"
+    />
+  </div>
+
+  <UTable size="sm" :loading="loading" :data="clients" :columns="columns" class="w-full" />
+
+  <div class="flex justify-end">
+    <UPagination
+      v-model="currentPage"
+      :page-count="limit"
+      :total="total"
+      @update:page="(p) => emit('update:page', p)"
+    />
+  </div>
+</template>
+
+<script setup lang="ts">
+import { h, computed } from 'vue'
+import type { TableColumn } from '@nuxt/ui'
+import type { Client } from '~/modules/clients/domain'
+
+const props = defineProps<{
+  clients: Client[]
+  loading: boolean
+  page: number
+  limit: number
+  total: number
+  filters: {
+    name: string
+    businessName: string
+    cif: string
+    phone: string
+    email: string
+    address: string
+    townName: string
+    provinceName: string
+    postalCode: string
+    countryName: string
+  }
+}>()
+
+const emit = defineEmits<{
+  (e: 'update:page', value: number): void
+}>()
+
+const { t } = useI18n()
+
+const filters = computed(() => props.filters)
+
+const currentPage = computed({
+  get: () => props.page,
+  set: (value) => emit('update:page', value)
+})
+
+const columns = computed<TableColumn<Client>[]>(() => [
+  {
+    accessorKey: 'idClient',
+    header: t('clientsTable.idClient')
+  },
+  {
+    accessorKey: 'name',
+    header: t('clientsTable.name')
+  },
+  {
+    accessorKey: 'businessName',
+    header: t('clientsTable.businessName')
+  },
+  {
+    accessorKey: 'cif',
+    header: t('clientsTable.cif')
+  },
+  {
+    accessorKey: 'phone',
+    header: t('clientsTable.phone'),
+    cell: ({ row }) => {
+      const phone = row.getValue('phone') as string | null
+      if (!phone) return h('span', '-')
+      return h(
+        'a',
+        { href: `tel:${phone}`, class: 'hover:underline' },
+        phone
+      )
+    }
+  },
+  {
+    accessorKey: 'address',
+    header: t('clientsTable.address')
+  },
+  {
+    accessorKey: 'townName',
+    header: t('clientsTable.townName')
+  },
+  {
+    accessorKey: 'provinceName',
+    header: t('clientsTable.provinceName')
+  },
+  {
+    accessorKey: 'postalCode',
+    header: t('clientsTable.postalCode')
+  },
+  {
+    accessorKey: 'countryName',
+    header: t('clientsTable.countryName')
+  }
+])
+</script>

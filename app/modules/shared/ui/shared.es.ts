@@ -1,7 +1,9 @@
 export default {
   sideBar: {
     users: 'Usuarios',
+    clients: 'Clientes',
     maps: 'Prospección',
+    commercialManagement: 'Gestión Comercial',
     aiChat: 'Chat IA'
   },
   validation: {

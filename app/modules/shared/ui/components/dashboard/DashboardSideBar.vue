@@ -51,9 +51,19 @@ const { t } = useI18n()
 const items = computed<NavigationMenuItem[][]>(() => {
   const mainItems: NavigationMenuItem[] = [
     {
+      label: t('sideBar.clients'),
+      icon: 'i-lucide-building-2',
+      to: '/clients'
+    },
+    {
       label: t('sideBar.maps'),
       icon: 'i-lucide-map',
       to: '/maps'
+    },
+    {
+      label: t('sideBar.commercialManagement'),
+      icon: 'i-lucide-handshake',
+      to: '/commercial-management'
     }
   ]
 
