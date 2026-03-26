@@ -15,6 +15,7 @@ export default {
     townName: 'Localidad',
     provinceName: 'Provincia',
     postalCode: 'Código Postal',
-    countryName: 'País'
+    countryName: 'País',
+    type: 'Tipo'
   }
 }

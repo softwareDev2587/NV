@@ -152,6 +152,19 @@ const columns = computed<TableColumn<Client>[]>(() => [
   {
     accessorKey: 'countryName',
     header: t('clientsTable.countryName')
+  },
+  {
+    accessorKey: 'type',
+    header: t('clientsTable.type'),
+    cell: ({ row }) => {
+      const type = row.getValue('type') as string | null
+      if (!type) return h('span', '-')
+      return h(
+        'span',
+        { class: 'inline-flex items-center rounded-full bg-primary-50 px-2 py-0.5 text-xs font-medium text-primary-700 ring-1 ring-inset ring-primary-600/20' },
+        type
+      )
+    }
   }
 ])
 </script>

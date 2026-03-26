@@ -10,6 +10,7 @@ export type ClientDto = {
   provinceName: string
   townName: string
   address: string
+  type: string | null
 }
 
 export type ClientsDto = {

@@ -12,6 +12,7 @@ export type Client = {
   provinceName: string
   townName: string
   address: string
+  type: string | null
 }
 
 export const buildClient = (dto: ClientDto): Client => {
@@ -26,6 +27,7 @@ export const buildClient = (dto: ClientDto): Client => {
     countryName: dto.countryName,
     provinceName: dto.provinceName,
     townName: dto.townName,
-    address: dto.address
+    address: dto.address,
+    type: dto.type ?? null
   }
 }

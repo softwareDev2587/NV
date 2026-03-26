@@ -32,7 +32,9 @@
       "Bash(cd \"/Users/brunomartinezgonzalez/Documents/DM Projects/NyV/fe-nicolasyvalero\" && grep -o '.\\\\{0,200\\\\}EditUserModal.\\\\{0,200\\\\}' .output/public/_nuxt/BRWfjcjq.js | head -5)",
       "Bash(grep -r \"isClient\\\\|is_client\\\\|addAsClient\\\\|add as client\" '/Users/brunomartinezgonzalez/Documents/DM Projects/NyV/fe-nicolasyvalero/app' --include=*.ts --include=*.vue)",
       "Bash(npx nuxi:*)",
-      "Bash(grep -E \"\\\\.\\(ts|js\\)$\")"
+      "Bash(grep -E \"\\\\.\\(ts|js\\)$\")",
+      "Bash(find '/Users/brunomartinezgonzalez/Documents/DM Projects/NyV/back-nyv/api-docs' -type f -name *lient* -o -name *prospecting*)",
+      "Bash(find '/Users/brunomartinezgonzalez/Documents/DM Projects/NyV/back-nyv' -type f \\\\\\(-name *.ts -o -name *.js \\\\\\) -path *client*)"
     ]
   }
 }
