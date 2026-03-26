@@ -11,19 +11,21 @@
       <div
         class="bg-white rounded-full p-1 shadow-md border-2 transform transition-transform duration-200"
         :class="{
-          'border-primary-600 bg-primary-50 scale-125 -translate-y-2 z-50': isSelected || isHovered,
-          'border-primary-500': !isSelected && !isHovered,
+          [colors.activeBorder]: isSelected || isHovered,
+          [colors.activeBg]: isSelected || isHovered,
+          'scale-125 -translate-y-2 z-50': isSelected || isHovered,
+          [colors.border]: !isSelected && !isHovered,
           'group-hover:scale-110 group-hover:-translate-y-1': !isSelected && !isHovered
         }"
       >
         <div
-          class="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center transition-colors"
-          :class="{ 'bg-primary-100': isSelected || isHovered }"
+          class="w-8 h-8 rounded-full flex items-center justify-center transition-colors"
+          :class="(isSelected || isHovered) ? colors.activeBg : colors.bg"
         >
           <UIcon
             name="i-mdi-silverware"
             class="w-5 h-5 transition-colors"
-            :class="isSelected || isHovered ? 'text-primary-600' : 'text-primary-500'"
+            :class="(isSelected || isHovered) ? colors.activeIcon : colors.icon"
           />
         </div>
       </div>
@@ -50,10 +52,11 @@
 
 <script setup lang="ts">
 import { CustomMarker } from 'vue3-google-map'
+import type { Place } from '../../domain'
+import { usePinColor } from '../composables/usePinColor'
 
 const props = defineProps<{
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  prospect: any
+  prospect: Place
   isHovered?: boolean
   isSelected?: boolean
 }>()
@@ -63,6 +66,9 @@ const emit = defineEmits<{
 }>()
 
 const router = useRouter()
+const { getPinColors } = usePinColor()
+
+const colors = computed(() => getPinColors(props.prospect))
 
 const navigateToDetail = () => {
   router.push(`/maps/${props.prospect.id}`)

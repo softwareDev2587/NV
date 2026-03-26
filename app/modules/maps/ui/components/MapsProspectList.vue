@@ -24,6 +24,13 @@
               {{ $t('mapsPage.client.isClient') }}
             </span>
             <span
+              v-else-if="getPinStatus(prospect) === 'assigned-to-me'"
+              class="flex items-center gap-0.5 text-xs font-semibold whitespace-nowrap text-blue-500"
+            >
+              <UIcon name="i-heroicons-user-circle" class="w-3.5 h-3.5" />
+              {{ $t('mapsPage.commercial.assignedToMe') }}
+            </span>
+            <span
               v-else
               class="flex items-center gap-0.5 text-xs font-semibold whitespace-nowrap"
               :class="matchScoreColor(prospect.matchScore)"
@@ -87,9 +94,11 @@
 <script setup lang="ts">
 import type { Place } from '../../domain'
 import { useMatchScore } from '../../ui/composables/useMatchScore'
+import { usePinColor } from '../../ui/composables/usePinColor'
 
 const { push } = useRouter()
 const { matchScoreColor } = useMatchScore()
+const { getPinStatus } = usePinColor()
 
 defineProps<{
   prospects: Place[]

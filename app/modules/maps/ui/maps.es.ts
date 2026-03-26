@@ -49,6 +49,7 @@ export default {
       assignSuccess: 'Comercial asignado correctamente',
       unassignSuccess: 'Se ha desasignado el comercial correctamente',
       error: 'Error al gestionar la asignación del comercial',
+      assignedToMe: 'Mi prospecto',
       forbiddenList: 'No tienes permisos para ver la lista de comerciales',
       modalTitle: 'Seleccionar comercial',
       searchPlaceholder: 'Buscar por nombre o email...',

@@ -15,6 +15,7 @@ export interface Place {
   distance: number
   priceLevel?: string
   commercialName: string | null
+  commercialEmail: string | null
   matchScore: number
   matchStatus: 'AUTO_MATCH' | 'POSSIBLE_MATCH' | 'NO_MATCH'
   clientId: string | null
@@ -67,6 +68,7 @@ export function buildPlaces(dto: NearbyPlacesResponseDto): Place[] {
     commercialName: place.commercial
       ? `${place.commercial.name} ${place.commercial.surname}${place.commercial.surname2 ? ` ${place.commercial.surname2}` : ''}`
       : null,
+    commercialEmail: place.commercial?.email ?? null,
     matchScore: place.match?.score ?? 0,
     matchStatus: place.match?.status ?? 'NO_MATCH',
     clientId: place.client?.id ?? place.match?.clientId ?? null,
