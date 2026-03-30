@@ -1,0 +1,26 @@
+<template>
+  <UCard class="hover:shadow-md transition-shadow duration-300">
+    <div class="flex items-center justify-between">
+      <div>
+        <p class="text-3xl font-bold">
+          {{ kpi.total }}
+        </p>
+        <p class="text-sm font-medium">
+          {{ $t(kpi.labelKey) }}
+        </p>
+      </div>
+      <UIcon :name="kpi.iconName" class="text-4xl" :class="kpi.iconColor" />
+    </div>
+  </UCard>
+</template>
+
+<script setup lang="ts">
+defineProps<{
+  kpi: {
+    total: number
+    iconName: string
+    labelKey: string
+    iconColor: string
+  }
+}>()
+</script>

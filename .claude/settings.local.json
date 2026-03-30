@@ -34,7 +34,8 @@
       "Bash(npx nuxi:*)",
       "Bash(grep -E \"\\\\.\\(ts|js\\)$\")",
       "Bash(find '/Users/brunomartinezgonzalez/Documents/DM Projects/NyV/back-nyv/api-docs' -type f -name *lient* -o -name *prospecting*)",
-      "Bash(find '/Users/brunomartinezgonzalez/Documents/DM Projects/NyV/back-nyv' -type f \\\\\\(-name *.ts -o -name *.js \\\\\\) -path *client*)"
+      "Bash(find '/Users/brunomartinezgonzalez/Documents/DM Projects/NyV/back-nyv' -type f \\\\\\(-name *.ts -o -name *.js \\\\\\) -path *client*)",
+      "Bash(grep -E \"\\\\.\\(vue|ts|tsx\\)$\")"
     ]
   }
 }

@@ -45,7 +45,7 @@
 
 <script setup lang="ts">
 import type { NavigationMenuItem } from '@nuxt/ui'
-const { user, logout, isAdmin } = useAuth()
+const { user, logout, isAdmin, isCommercial } = useAuth()
 const { t } = useI18n()
 
 const items = computed<NavigationMenuItem[][]>(() => {
@@ -60,12 +60,15 @@ const items = computed<NavigationMenuItem[][]>(() => {
       icon: 'i-lucide-map',
       to: '/maps'
     },
-    {
+  ]
+
+  if (isCommercial.value) {
+    mainItems.push({
       label: t('sideBar.commercialManagement'),
       icon: 'i-lucide-handshake',
       to: '/commercial-management'
-    }
-  ]
+    })
+  }
 
   if (isAdmin.value) {
     mainItems.push({

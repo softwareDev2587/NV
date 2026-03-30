@@ -4,6 +4,7 @@ import users from '../../app/modules/users/ui/users.es'
 import maps from '../../app/modules/maps/ui/maps.es'
 import clients from '../../app/modules/clients/ui/clients.es'
 import ai from '../../app/modules/ai/ui/ai.es'
+import commercialManagement from '../../app/modules/commercial-management/ui/commercialManagement.es'
 
 export default {
   auth,
@@ -11,5 +12,6 @@ export default {
   ...users,
   ...maps,
   ...clients,
-  ...ai
+  ...ai,
+  ...commercialManagement
 }

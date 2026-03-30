@@ -44,6 +44,7 @@ export const useAuth = () => {
   }
 
   const isAdmin = computed(() => user.value?.role === 'admin')
+  const isCommercial = computed(() => user.value?.role === 'commercial')
 
   return {
     loggedIn,
@@ -52,6 +53,7 @@ export const useAuth = () => {
     login,
     logout,
     hasRole,
-    isAdmin
+    isAdmin,
+    isCommercial
   }
 }

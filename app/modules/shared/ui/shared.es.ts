@@ -17,7 +17,7 @@ export default {
       common: {
         unauthorized: 'No autorizado',
         bad_request: 'Validación fallida (faltan campos o tipo inválido).',
-        forbidden: 'No tienes permisos para crear usuarios.'
+        forbidden: 'No tienes permisos para realizar esta acción.'
       },
       user: {
         not_found: 'Usuario no encontrado',
