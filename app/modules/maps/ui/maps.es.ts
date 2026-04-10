@@ -50,6 +50,7 @@ export default {
       unassignSuccess: 'Se ha desasignado el comercial correctamente',
       error: 'Error al gestionar la asignación del comercial',
       assignedToMe: 'Mi prospecto',
+      assignedToOther: 'Asignado',
       forbiddenList: 'No tienes permisos para ver la lista de comerciales',
       modalTitle: 'Seleccionar comercial',
       searchPlaceholder: 'Buscar por nombre o email...',
@@ -61,6 +62,7 @@ export default {
     },
     client: {
       isClient: 'Cliente',
+      myClient: 'Mi cliente',
       title: 'Cliente vinculado',
       notLinked: 'Sin cliente vinculado',
       linkedTo: 'Vinculado a: {name}',

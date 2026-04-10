@@ -59,7 +59,7 @@ const {
 } = useCommercialManagement()
 
 const goToDetail = (place: CommercialPlace) => {
-  router.push(`/maps/${place.id}`)
+  router.push(`/commercial-management/${place.id}`)
 }
 
 onMounted(async () => {

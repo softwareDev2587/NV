@@ -36,3 +36,34 @@ export type CommercialPlacesDto = {
 export type PlaceStatusesDto = {
   items: string[]
 }
+
+export type CreateInteractionDto = {
+  id: string
+  type: string
+  comment: string
+}
+
+export type PlaceInteractionDto = {
+  type: string
+  comment: string
+  createdAt: string
+  commercial: {
+    id: string
+    name: string
+    surname: string
+    email: string
+  }
+}
+
+export type PlaceInteractionsDto = {
+  place: {
+    id: string
+    name: string
+    address: string
+  }
+  items: PlaceInteractionDto[]
+}
+
+export type UpdatePlaceStatusDto = {
+  commercialStatus: string
+}

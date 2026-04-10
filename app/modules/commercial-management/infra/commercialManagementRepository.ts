@@ -27,6 +27,26 @@ export const commercialManagementRepository = () => {
       )
 
       return response.items
+    },
+    createInteraction: async (placeId: string, body: Dto.CreateInteractionDto) => {
+      await $api(COMMERCIAL_MANAGEMENT_API_PATHS.placeInteractions(placeId), {
+        method: 'POST',
+        body
+      })
+    },
+    getPlaceInteractions: async (placeId: string) => {
+      return await $api<Dto.PlaceInteractionsDto>(
+        COMMERCIAL_MANAGEMENT_API_PATHS.placeInteractions(placeId),
+        {
+          method: 'GET'
+        }
+      )
+    },
+    updatePlaceStatus: async (placeId: string, body: Dto.UpdatePlaceStatusDto) => {
+      await $api(COMMERCIAL_MANAGEMENT_API_PATHS.placeStatus(placeId), {
+        method: 'PUT',
+        body
+      })
     }
   }
 }

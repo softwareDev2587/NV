@@ -25,5 +25,23 @@ export default {
       searchPlaceholder: 'Buscar establecimientos...',
       allStatuses: 'Estados'
     }
+  },
+  commercialPlaceDetail: {
+    title: 'Detalle del establecimiento',
+    currentStatus: 'Estado actual',
+    assignedCommercial: 'Comercial asignado',
+    registerInteraction: 'Registrar interacción',
+    commentPlaceholder: 'Escribe tu comentario...',
+    saveInteraction: 'Guardar interacción',
+    interactionHistory: 'Historial de interacciones',
+    noInteractions: 'No hay interacciones registradas.',
+    statusUpdated: 'Estado del establecimiento actualizado correctamente',
+    viewOnMap: 'Ver detalle',
+    commercialLabel: 'Comercial',
+    interactionTypes: {
+      visit: 'Visita',
+      call: 'Llamada',
+      message: 'Mensaje'
+    }
   }
 }

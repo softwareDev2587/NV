@@ -1,13 +1,17 @@
 import type { Place } from '../../domain'
 
-export type PinStatus = 'client' | 'assigned-to-me' | 'default'
+export type PinStatus = 'my-client' | 'client' | 'assigned-to-me' | 'assigned-to-other' | 'default'
 
 export function usePinColor() {
   const { user } = useUserSession()
 
   const getPinStatus = (prospect: Place): PinStatus => {
+    const isMyProspect = prospect.commercialEmail === user.value?.email
+
+    if (prospect.isClient && isMyProspect) return 'my-client'
     if (prospect.isClient) return 'client'
-    if (prospect.commercialEmail && prospect.commercialEmail === user.value?.email) return 'assigned-to-me'
+    if (isMyProspect) return 'assigned-to-me'
+    if (prospect.commercialEmail) return 'assigned-to-other'
     return 'default'
   }
 
@@ -22,6 +26,14 @@ export function usePinColor() {
       activeIcon: string
     }
   > = {
+    'my-client': {
+      border: 'border-blue-500',
+      bg: 'bg-blue-50',
+      icon: 'text-blue-500',
+      activeBorder: 'border-blue-600',
+      activeBg: 'bg-blue-100',
+      activeIcon: 'text-blue-600'
+    },
     client: {
       border: 'border-green-500',
       bg: 'bg-green-50',
@@ -31,12 +43,20 @@ export function usePinColor() {
       activeIcon: 'text-green-600'
     },
     'assigned-to-me': {
-      border: 'border-blue-500',
-      bg: 'bg-blue-50',
-      icon: 'text-blue-500',
-      activeBorder: 'border-blue-600',
-      activeBg: 'bg-blue-100',
-      activeIcon: 'text-blue-600'
+      border: 'border-red-500',
+      bg: 'bg-red-50',
+      icon: 'text-red-500',
+      activeBorder: 'border-red-600',
+      activeBg: 'bg-red-100',
+      activeIcon: 'text-red-600'
+    },
+    'assigned-to-other': {
+      border: 'border-orange-500',
+      bg: 'bg-orange-50',
+      icon: 'text-orange-500',
+      activeBorder: 'border-orange-600',
+      activeBg: 'bg-orange-100',
+      activeIcon: 'text-orange-600'
     },
     default: {
       border: 'border-gray-400',

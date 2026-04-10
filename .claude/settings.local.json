@@ -35,7 +35,11 @@
       "Bash(grep -E \"\\\\.\\(ts|js\\)$\")",
       "Bash(find '/Users/brunomartinezgonzalez/Documents/DM Projects/NyV/back-nyv/api-docs' -type f -name *lient* -o -name *prospecting*)",
       "Bash(find '/Users/brunomartinezgonzalez/Documents/DM Projects/NyV/back-nyv' -type f \\\\\\(-name *.ts -o -name *.js \\\\\\) -path *client*)",
-      "Bash(grep -E \"\\\\.\\(vue|ts|tsx\\)$\")"
+      "Bash(grep -E \"\\\\.\\(vue|ts|tsx\\)$\")",
+      "Bash(grep -r \"components:\" nuxt.config.*)",
+      "Bash(grep -r \"imports:\" nuxt.config.*)",
+      "Bash(cat node_modules/.cache/nuxt/.nuxt/ui/card.ts)",
+      "Bash(find node_modules/.cache -name \"card.ts\" -path \"*/ui/*\")"
     ]
   }
 }

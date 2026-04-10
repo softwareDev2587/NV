@@ -1,5 +1,5 @@
 import type { CommercialPlaces } from '../../domain'
-import { commercialManagementRepository, type CommercialPlacesQuery } from '../../infra'
+import { commercialManagementRepository, type CommercialPlacesQuery, type CreateInteractionDto } from '../../infra'
 import type { FetchError } from 'ofetch'
 import type { Error } from '~/modules/shared/infra/Error'
 
@@ -69,6 +69,17 @@ export const useCommercialManagement = () => {
     fetchPlaces()
   })
 
+  const createInteraction = async (placeId: string, body: CreateInteractionDto) => {
+    try {
+      await repository.createInteraction(placeId, body)
+      await fetchPlaces()
+    } catch (err) {
+      const error = err as FetchError<Error>
+      showError(error.data?.errorCode || '')
+      throw err
+    }
+  }
+
   return {
     places,
     counters,
@@ -80,6 +91,7 @@ export const useCommercialManagement = () => {
     q,
     statusFilter,
     fetchPlaces,
-    fetchStatuses
+    fetchStatuses,
+    createInteraction
   }
 }
