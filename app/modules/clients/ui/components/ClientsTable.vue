@@ -22,11 +22,6 @@
       class="w-36"
     />
     <UInput
-      v-model="filters.email"
-      :placeholder="t('clientsTable.email')"
-      class="w-44"
-    />
-    <UInput
       v-model="filters.address"
       :placeholder="t('clientsTable.address')"
       class="w-44"
@@ -81,7 +76,6 @@ const props = defineProps<{
     businessName: string
     cif: string
     phone: string
-    email: string
     address: string
     townName: string
     provinceName: string
@@ -117,8 +111,13 @@ const columns = computed<TableColumn<Client>[]>(() => [
     header: t('clientsTable.businessName')
   },
   {
-    accessorKey: 'cif',
-    header: t('clientsTable.cif')
+    accessorKey: 'billing',
+    header: t('clientsTable.billing'),
+    cell: ({ row }) => {
+      const billing = row.getValue('billing') as number | null
+      if (billing == null) return h('span', '-')
+      return h('span', billing.toLocaleString('es-ES', { style: 'currency', currency: 'EUR' }))
+    }
   },
   {
     accessorKey: 'phone',
@@ -144,6 +143,10 @@ const columns = computed<TableColumn<Client>[]>(() => [
   {
     accessorKey: 'provinceName',
     header: t('clientsTable.provinceName')
+  },
+  {
+    accessorKey: 'cif',
+    header: t('clientsTable.cif')
   },
   {
     accessorKey: 'postalCode',

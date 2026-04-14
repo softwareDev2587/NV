@@ -6,16 +6,16 @@ export default {
   clientsTable: {
     searchPlaceholder: 'Buscar por nombre...',
     idClient: 'ID Cliente',
-    name: 'Nombre',
+    name: 'Nombre Comercial',
     businessName: 'Razón Social',
+    billing: 'Facturación',
     cif: 'CIF',
     phone: 'Teléfono',
-    email: 'Email',
     address: 'Dirección',
     townName: 'Localidad',
     provinceName: 'Provincia',
     postalCode: 'Código Postal',
     countryName: 'País',
-    type: 'Tipo'
+    type: 'Tipo de Negocio'
   }
 }

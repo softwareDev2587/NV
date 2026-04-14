@@ -17,7 +17,6 @@ export const useClients = () => {
     businessName: '',
     cif: '',
     phone: '',
-    email: '',
     address: '',
     townName: '',
     provinceName: '',

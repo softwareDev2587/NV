@@ -5,6 +5,7 @@ export type Client = {
   idClient: number
   name: string
   businessName: string
+  billing: number | null
   cif: string
   phone: string | null
   postalCode: string
@@ -21,6 +22,7 @@ export const buildClient = (dto: ClientDto): Client => {
     idClient: dto.idClient,
     name: dto.name,
     businessName: dto.businessName,
+    billing: dto.billing ?? null,
     cif: dto.cif,
     phone: dto.phone,
     postalCode: dto.postalCode,
