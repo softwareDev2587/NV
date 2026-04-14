@@ -22,7 +22,7 @@ export const buildClient = (dto: ClientDto): Client => {
     idClient: dto.idClient,
     name: dto.name,
     businessName: dto.businessName,
-    billing: dto.billing ?? null,
+    billing: dto.billingVolume12m ?? null,
     cif: dto.cif,
     phone: dto.phone,
     postalCode: dto.postalCode,

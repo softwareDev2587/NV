@@ -3,7 +3,7 @@ export type ClientDto = {
   idClient: number
   name: string
   businessName: string
-  billing: number | null
+  billingVolume12m: number | null
   cif: string
   phone: string | null
   postalCode: string
