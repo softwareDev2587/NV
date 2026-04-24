@@ -13,6 +13,7 @@ export const useClients = () => {
   const repository = clientsRepository()
 
   const filters = reactive({
+    idClient: '',
     name: '',
     businessName: '',
     cif: '',
@@ -30,9 +31,13 @@ export const useClients = () => {
       limit: limit.value
     }
     for (const [key, value] of Object.entries(filters)) {
-      if (value) {
-        ;(query as Record<string, unknown>)[key] = value
+      if (!value) continue
+      if (key === 'idClient') {
+        const parsed = Number(value)
+        if (Number.isInteger(parsed) && parsed > 0) query.idClient = parsed
+        continue
       }
+      ;(query as Record<string, unknown>)[key] = value
     }
     return query
   }

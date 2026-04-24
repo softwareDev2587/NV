@@ -1,6 +1,7 @@
 export type ClientsQuery = {
   page?: number
   limit?: number
+  idClient?: number
   name?: string
   businessName?: string
   cif?: string

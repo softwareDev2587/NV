@@ -1,6 +1,14 @@
 <template>
   <div class="flex flex-wrap items-center gap-2">
     <UInput
+      v-model="filters.idClient"
+      type="number"
+      min="1"
+      step="1"
+      :placeholder="t('clientsTable.idClient')"
+      class="w-28"
+    />
+    <UInput
       v-model="filters.name"
       icon="i-heroicons-magnifying-glass"
       :placeholder="t('clientsTable.name')"
@@ -72,6 +80,7 @@ const props = defineProps<{
   limit: number
   total: number
   filters: {
+    idClient: string
     name: string
     businessName: string
     cif: string

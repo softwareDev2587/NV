@@ -39,7 +39,8 @@
       "Bash(grep -r \"components:\" nuxt.config.*)",
       "Bash(grep -r \"imports:\" nuxt.config.*)",
       "Bash(cat node_modules/.cache/nuxt/.nuxt/ui/card.ts)",
-      "Bash(find node_modules/.cache -name \"card.ts\" -path \"*/ui/*\")"
+      "Bash(find node_modules/.cache -name \"card.ts\" -path \"*/ui/*\")",
+      "Bash(curl *)"
     ]
   }
 }

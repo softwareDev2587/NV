@@ -1,0 +1,7 @@
+# ADMIN
+admin@1.es
+Admin1234!
+
+# Comercial
+comercial@1.es
+Comercial1234!
