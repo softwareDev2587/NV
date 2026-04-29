@@ -43,28 +43,28 @@ export function usePinColor() {
       activeIcon: 'text-green-600'
     },
     'assigned-to-me': {
-      border: 'border-red-500',
-      bg: 'bg-red-50',
-      icon: 'text-red-500',
-      activeBorder: 'border-red-600',
-      activeBg: 'bg-red-100',
-      activeIcon: 'text-red-600'
+      border: 'border-coter-500',
+      bg: 'bg-coter-50',
+      icon: 'text-coter-500',
+      activeBorder: 'border-coter-600',
+      activeBg: 'bg-coter-100',
+      activeIcon: 'text-coter-600'
     },
     'assigned-to-other': {
-      border: 'border-orange-500',
-      bg: 'bg-orange-50',
-      icon: 'text-orange-500',
-      activeBorder: 'border-orange-600',
-      activeBg: 'bg-orange-100',
-      activeIcon: 'text-orange-600'
+      border: 'border-primary-500',
+      bg: 'bg-primary-50',
+      icon: 'text-primary-500',
+      activeBorder: 'border-primary-600',
+      activeBg: 'bg-primary-100',
+      activeIcon: 'text-primary-600'
     },
     default: {
-      border: 'border-gray-400',
-      bg: 'bg-gray-50',
-      icon: 'text-gray-400',
-      activeBorder: 'border-gray-600',
-      activeBg: 'bg-gray-100',
-      activeIcon: 'text-gray-600'
+      border: 'border-cosec-300',
+      bg: 'bg-cosec-50',
+      icon: 'text-cosec-300',
+      activeBorder: 'border-cosec-500',
+      activeBg: 'bg-cosec-100',
+      activeIcon: 'text-cosec-500'
     }
   }
 

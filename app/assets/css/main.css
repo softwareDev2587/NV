@@ -19,7 +19,7 @@
   --color-cosec-50: #f1f1f1;
   --color-cosec-100: #e5e5e5;
   --color-cosec-200: #cccccc;
-  --color-cosec-300: #b0b0b0;
+  --color-cosec-300: #b1b3b3;
   --color-cosec-400: #989898;
   --color-cosec-500: #818181;
   --color-cosec-600: #6a6a6a;
@@ -27,4 +27,16 @@
   --color-cosec-800: #3e3e3e;
   --color-cosec-900: #2a2a2a;
   --color-cosec-950: #1f1f1f;
+
+  --color-coter-50: #eef7ec;
+  --color-coter-100: #d4ecd0;
+  --color-coter-200: #aad9a3;
+  --color-coter-300: #80c576;
+  --color-coter-400: #66ad5b;
+  --color-coter-500: #4e9447;
+  --color-coter-600: #3f7639;
+  --color-coter-700: #2f5a2b;
+  --color-coter-800: #224220;
+  --color-coter-900: #142b13;
+  --color-coter-950: #0c1a0b;
 }

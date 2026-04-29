@@ -32,21 +32,21 @@
             </span>
             <span
               v-else-if="getPinStatus(prospect) === 'assigned-to-me'"
-              class="flex items-center gap-0.5 text-xs font-semibold whitespace-nowrap text-red-500"
+              class="flex items-center gap-0.5 text-xs font-semibold whitespace-nowrap text-coter-500"
             >
               <UIcon name="i-heroicons-user-circle" class="w-3.5 h-3.5" />
               {{ $t('mapsPage.commercial.assignedToMe') }}
             </span>
             <span
               v-else-if="getPinStatus(prospect) === 'assigned-to-other'"
-              class="flex items-center gap-0.5 text-xs font-semibold whitespace-nowrap text-orange-500"
+              class="flex items-center gap-0.5 text-xs font-semibold whitespace-nowrap text-primary-500"
             >
               <UIcon name="i-heroicons-user-circle" class="w-3.5 h-3.5" />
               {{ $t('mapsPage.commercial.assignedToOther') }}
             </span>
             <span
               v-else
-              class="flex items-center gap-0.5 text-xs font-semibold whitespace-nowrap text-gray-400"
+              class="flex items-center gap-0.5 text-xs font-semibold whitespace-nowrap text-cosec-300"
             >
               <UIcon name="i-heroicons-user-group-20-solid" class="w-3.5 h-3.5" />
               {{ $t('mapsPage.commercial.noCommercial') }}
