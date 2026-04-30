@@ -16,41 +16,49 @@
         <div class="space-y-3">
           <div class="flex items-center justify-between gap-2">
             <h4 class="font-bold text-gray-900 dark:text-white min-w-0 truncate">{{ prospect.name }}</h4>
-            <span
-              v-if="getPinStatus(prospect) === 'my-client'"
-              class="flex items-center gap-0.5 text-xs font-semibold whitespace-nowrap text-blue-500"
-            >
-              <UIcon name="i-heroicons-check-badge" class="w-3.5 h-3.5" />
-              {{ $t('mapsPage.client.myClient') }}
-            </span>
-            <span
-              v-else-if="getPinStatus(prospect) === 'client'"
-              class="flex items-center gap-0.5 text-xs font-semibold whitespace-nowrap text-green-500"
-            >
-              <UIcon name="i-heroicons-check-badge" class="w-3.5 h-3.5" />
-              {{ $t('mapsPage.client.isClient') }}
-            </span>
-            <span
-              v-else-if="getPinStatus(prospect) === 'assigned-to-me'"
-              class="flex items-center gap-0.5 text-xs font-semibold whitespace-nowrap text-coter-500"
-            >
-              <UIcon name="i-heroicons-user-circle" class="w-3.5 h-3.5" />
-              {{ $t('mapsPage.commercial.assignedToMe') }}
-            </span>
-            <span
-              v-else-if="getPinStatus(prospect) === 'assigned-to-other'"
-              class="flex items-center gap-0.5 text-xs font-semibold whitespace-nowrap text-primary-500"
-            >
-              <UIcon name="i-heroicons-user-circle" class="w-3.5 h-3.5" />
-              {{ $t('mapsPage.commercial.assignedToOther') }}
-            </span>
-            <span
-              v-else
-              class="flex items-center gap-0.5 text-xs font-semibold whitespace-nowrap text-cosec-300"
-            >
-              <UIcon name="i-heroicons-user-group-20-solid" class="w-3.5 h-3.5" />
-              {{ $t('mapsPage.commercial.noCommercial') }}
-            </span>
+            <div class="flex items-center gap-2 shrink-0">
+              <span
+                class="text-xs font-semibold whitespace-nowrap"
+                :class="matchScoreColor(prospect.matchScore)"
+              >
+                {{ prospect.matchScore }}%
+              </span>
+              <span
+                v-if="getPinStatus(prospect) === 'my-client'"
+                class="flex items-center gap-0.5 text-xs font-semibold whitespace-nowrap text-blue-500"
+              >
+                <UIcon name="i-heroicons-check-badge" class="w-3.5 h-3.5" />
+                {{ $t('mapsPage.client.myClient') }}
+              </span>
+              <span
+                v-else-if="getPinStatus(prospect) === 'client'"
+                class="flex items-center gap-0.5 text-xs font-semibold whitespace-nowrap text-green-500"
+              >
+                <UIcon name="i-heroicons-check-badge" class="w-3.5 h-3.5" />
+                {{ $t('mapsPage.client.isClient') }}
+              </span>
+              <span
+                v-else-if="getPinStatus(prospect) === 'assigned-to-me'"
+                class="flex items-center gap-0.5 text-xs font-semibold whitespace-nowrap text-coter-500"
+              >
+                <UIcon name="i-heroicons-user-circle" class="w-3.5 h-3.5" />
+                {{ $t('mapsPage.commercial.assignedToMe') }}
+              </span>
+              <span
+                v-else-if="getPinStatus(prospect) === 'assigned-to-other'"
+                class="flex items-center gap-0.5 text-xs font-semibold whitespace-nowrap text-primary-500"
+              >
+                <UIcon name="i-heroicons-user-circle" class="w-3.5 h-3.5" />
+                {{ $t('mapsPage.commercial.assignedToOther') }}
+              </span>
+              <span
+                v-else
+                class="flex items-center gap-0.5 text-xs font-semibold whitespace-nowrap text-cosec-300"
+              >
+                <UIcon name="i-heroicons-user-group-20-solid" class="w-3.5 h-3.5" />
+                {{ $t('mapsPage.commercial.noCommercial') }}
+              </span>
+            </div>
           </div>
           <p class="text-gray-500 dark:text-gray-400 flex items-center gap-1">
             <UIcon name="i-heroicons-map-pin" class="size-4 flex-shrink-0" />
