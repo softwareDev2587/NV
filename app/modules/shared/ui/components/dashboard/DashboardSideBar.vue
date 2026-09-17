@@ -59,8 +59,16 @@ const items = computed<NavigationMenuItem[][]>(() => {
       label: t('sideBar.maps'),
       icon: 'i-lucide-map',
       to: '/maps'
-    },
+    }
   ]
+
+  if (isAdmin.value || isCommercial.value) {
+    mainItems.splice(1, 0, {
+      label: t('sideBar.products'),
+      icon: 'i-lucide-package',
+      to: '/products'
+    })
+  }
 
   if (isCommercial.value) {
     mainItems.push({

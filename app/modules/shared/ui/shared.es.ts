@@ -2,6 +2,7 @@ export default {
   sideBar: {
     users: 'Usuarios',
     clients: 'Clientes',
+    products: 'Productos',
     maps: 'Prospección',
     commercialManagement: 'Gestión Comercial',
     aiChat: 'Chat IA'
