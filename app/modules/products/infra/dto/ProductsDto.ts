@@ -5,7 +5,7 @@ export type ProductDto = {
   shortDescription: string | null
   format: string | null
   formatTPV: string | null
-  idProvince: number | null
+  idProv: number | null
   idIva: number | null
   createdAt: string
   updatedAt: string

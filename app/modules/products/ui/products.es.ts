@@ -9,7 +9,7 @@ export default {
     shortDescription: 'Descripción corta',
     format: 'Formato',
     formatTPV: 'Formato TPV',
-    idProvince: 'ID Provincia',
+    idSupplier: 'ID Proveedor',
     idIva: 'ID IVA',
     createdAt: 'Fecha de creación',
     updatedAt: 'Fecha de actualización'

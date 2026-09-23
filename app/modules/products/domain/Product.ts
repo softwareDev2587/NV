@@ -7,7 +7,7 @@ export type Product = {
   shortDescription: string | null
   format: string | null
   formatTPV: string | null
-  idProvince: number | null
+  idSupplier: number | null
   idIva: number | null
   createdAt: string
   updatedAt: string
@@ -21,7 +21,7 @@ export const buildProduct = (dto: ProductDto): Product => {
     shortDescription: dto.shortDescription,
     format: dto.format,
     formatTPV: dto.formatTPV,
-    idProvince: dto.idProvince,
+    idSupplier: dto.idProv,
     idIva: dto.idIva,
     createdAt: dto.createdAt,
     updatedAt: dto.updatedAt
