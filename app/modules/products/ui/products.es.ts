@@ -11,6 +11,8 @@ export default {
     formatTPV: 'Formato TPV',
     idSupplier: 'ID Proveedor',
     idIva: 'ID IVA',
+    stCant: 'Stock Cant.',
+    stCantKg: 'Stock KG',
     createdAt: 'Fecha de creación',
     updatedAt: 'Fecha de actualización'
   }

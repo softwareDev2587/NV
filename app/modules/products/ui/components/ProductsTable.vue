@@ -99,6 +99,16 @@ const columns = computed<TableColumn<Product>[]>(() => [
     cell: ({ row }) => h('span', displayNumber(row.original.idIva))
   },
   {
+    accessorKey: 'stCant',
+    header: t('productsTable.stCant'),
+    cell: ({ row }) => h('span', displayNumber(row.original.stCant))
+  },
+  {
+    accessorKey: 'stCantKg',
+    header: t('productsTable.stCantKg'),
+    cell: ({ row }) => h('span', displayNumber(row.original.stCantKg))
+  },
+  {
     accessorKey: 'createdAt',
     header: t('productsTable.createdAt'),
     cell: ({ row }) => h('span', formatProductDate(row.original.createdAt))

@@ -7,6 +7,8 @@ export type ProductDto = {
   formatTPV: string | null
   idProv: number | null
   idIva: number | null
+  stCant: number | null
+  stCantKg: number | null
   createdAt: string
   updatedAt: string
 }
