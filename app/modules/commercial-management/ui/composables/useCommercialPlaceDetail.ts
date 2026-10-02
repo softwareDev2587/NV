@@ -1,4 +1,8 @@
-import { commercialManagementRepository, type CreateInteractionDto, type PlaceInteractionsDto } from '../../infra'
+import {
+  commercialManagementRepository,
+  type CreateInteractionDto,
+  type PlaceInteractionsDto
+} from '../../infra'
 import type { FetchError } from 'ofetch'
 import type { Error } from '~/modules/shared/infra/Error'
 

@@ -237,7 +237,11 @@ export const useMaps = () => {
 
   const loadingClient = ref(false)
 
-  const toggleClientAssignment = async (clientId: string, placeId: string, isCurrentlyClient: boolean) => {
+  const toggleClientAssignment = async (
+    clientId: string,
+    placeId: string,
+    isCurrentlyClient: boolean
+  ) => {
     if (!selectedPlace.value) return
 
     loadingClient.value = true

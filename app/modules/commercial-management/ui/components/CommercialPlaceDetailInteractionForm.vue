@@ -20,11 +20,7 @@
           ]"
           @click="selectedType = interactionType.value"
         >
-          <UIcon
-            :name="interactionType.icon"
-            class="text-xl"
-            :class="interactionType.iconColor"
-          />
+          <UIcon :name="interactionType.icon" class="text-xl" :class="interactionType.iconColor" />
           <span class="text-xs sm:text-sm font-medium">{{ interactionType.label }}</span>
         </button>
       </div>
@@ -36,13 +32,7 @@
         class="w-full"
       />
 
-      <UButton
-        block
-        :loading="saving"
-        :disabled="!canSubmit"
-        color="primary"
-        @click="handleSubmit"
-      >
+      <UButton block :loading="saving" :disabled="!canSubmit" color="primary" @click="handleSubmit">
         {{ t('commercialPlaceDetail.saveInteraction') }}
       </UButton>
     </div>

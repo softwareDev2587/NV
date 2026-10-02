@@ -22,7 +22,10 @@
 
       <template #body>
         <div v-if="loading" class="flex justify-center py-12">
-          <UIcon name="i-heroicons-arrow-path" class="size-8 animate-spin text-(--ui-text-dimmed)" />
+          <UIcon
+            name="i-heroicons-arrow-path"
+            class="size-8 animate-spin text-(--ui-text-dimmed)"
+          />
         </div>
 
         <div v-else-if="place" class="space-y-6">
@@ -88,9 +91,7 @@ const {
 
 const { statuses, fetchStatuses, places, fetchPlaces } = useCommercialManagement()
 
-const currentPlace = computed(() =>
-  places.value.find((p) => p.id === placeId.value)
-)
+const currentPlace = computed(() => places.value.find((p) => p.id === placeId.value))
 
 const currentStatus = computed(() => currentPlace.value?.commercialStatus || '')
 const currentCommercial = computed(() => currentPlace.value?.commercial || null)
@@ -108,7 +109,9 @@ const handleStatusChange = async (status: string) => {
       title: t('commercialPlaceDetail.statusUpdated'),
       color: 'success'
     })
-  } catch { /* */ }
+  } catch {
+    /* */
+  }
 }
 
 const handleCreateInteraction = async (payload: { type: string; comment: string }) => {
@@ -117,14 +120,12 @@ const handleCreateInteraction = async (payload: { type: string; comment: string 
       id: crypto.randomUUID(),
       ...payload
     })
-  } catch { /* */ }
+  } catch {
+    /* */
+  }
 }
 
 onMounted(async () => {
-  await Promise.all([
-    fetchPlaceInteractions(placeId.value),
-    fetchStatuses(),
-    fetchPlaces()
-  ])
+  await Promise.all([fetchPlaceInteractions(placeId.value), fetchStatuses(), fetchPlaces()])
 })
 </script>

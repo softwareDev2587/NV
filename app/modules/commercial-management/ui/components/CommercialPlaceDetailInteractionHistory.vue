@@ -8,7 +8,11 @@
       {{ t('commercialPlaceDetail.noInteractions') }}
     </p>
 
-    <UCard v-for="(interaction, index) in interactions" :key="index" :ui="{ root: 'bg-default ring ring-default rounded-lg overflow-hidden' }">
+    <UCard
+      v-for="(interaction, index) in interactions"
+      :key="index"
+      :ui="{ root: 'bg-default ring ring-default rounded-lg overflow-hidden' }"
+    >
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
         <div class="flex items-center gap-2">
           <div
@@ -30,7 +34,8 @@
         </span>
       </div>
       <p class="text-xs text-(--ui-text-dimmed) mt-2">
-        {{ t('commercialPlaceDetail.commercialLabel') }}: {{ interaction.commercial.name }} {{ interaction.commercial.surname }}
+        {{ t('commercialPlaceDetail.commercialLabel') }}: {{ interaction.commercial.name }}
+        {{ interaction.commercial.surname }}
       </p>
       <p class="text-sm mt-1 text-(--ui-text-muted)">
         {{ interaction.comment }}

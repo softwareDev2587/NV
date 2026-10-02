@@ -19,36 +19,16 @@
       :placeholder="t('clientsTable.businessName')"
       class="w-44"
     />
-    <UInput
-      v-model="filters.cif"
-      :placeholder="t('clientsTable.cif')"
-      class="w-32"
-    />
-    <UInput
-      v-model="filters.phone"
-      :placeholder="t('clientsTable.phone')"
-      class="w-36"
-    />
-    <UInput
-      v-model="filters.address"
-      :placeholder="t('clientsTable.address')"
-      class="w-44"
-    />
-    <UInput
-      v-model="filters.townName"
-      :placeholder="t('clientsTable.townName')"
-      class="w-36"
-    />
+    <UInput v-model="filters.cif" :placeholder="t('clientsTable.cif')" class="w-32" />
+    <UInput v-model="filters.phone" :placeholder="t('clientsTable.phone')" class="w-36" />
+    <UInput v-model="filters.address" :placeholder="t('clientsTable.address')" class="w-44" />
+    <UInput v-model="filters.townName" :placeholder="t('clientsTable.townName')" class="w-36" />
     <UInput
       v-model="filters.provinceName"
       :placeholder="t('clientsTable.provinceName')"
       class="w-36"
     />
-    <UInput
-      v-model="filters.postalCode"
-      :placeholder="t('clientsTable.postalCode')"
-      class="w-32"
-    />
+    <UInput v-model="filters.postalCode" :placeholder="t('clientsTable.postalCode')" class="w-32" />
     <UInput
       v-model="filters.countryName"
       :placeholder="t('clientsTable.countryName')"
@@ -134,11 +114,7 @@ const columns = computed<TableColumn<Client>[]>(() => [
     cell: ({ row }) => {
       const phone = row.getValue('phone') as string | null
       if (!phone) return h('span', '-')
-      return h(
-        'a',
-        { href: `tel:${phone}`, class: 'hover:underline' },
-        phone
-      )
+      return h('a', { href: `tel:${phone}`, class: 'hover:underline' }, phone)
     }
   },
   {
@@ -173,7 +149,10 @@ const columns = computed<TableColumn<Client>[]>(() => [
       if (!type) return h('span', '-')
       return h(
         'span',
-        { class: 'inline-flex items-center rounded-full bg-primary-50 px-2 py-0.5 text-xs font-medium text-primary-700 ring-1 ring-inset ring-primary-600/20' },
+        {
+          class:
+            'inline-flex items-center rounded-full bg-primary-50 px-2 py-0.5 text-xs font-medium text-primary-700 ring-1 ring-inset ring-primary-600/20'
+        },
         type
       )
     }

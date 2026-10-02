@@ -6,12 +6,7 @@
           {{ t('commercialPlaceDetail.currentStatus') }}
         </span>
       </template>
-      <USelect
-        v-model="selectedStatus"
-        :items="statusOptions"
-        value-key="value"
-        class="w-full"
-      />
+      <USelect v-model="selectedStatus" :items="statusOptions" value-key="value" class="w-full" />
     </UCard>
     <UCard>
       <template #header>

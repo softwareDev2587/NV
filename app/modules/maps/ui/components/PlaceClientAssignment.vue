@@ -12,11 +12,7 @@
             {{ isClient ? t('mapsPage.client.title') : t('mapsPage.matchScore.title') }}
           </h3>
         </div>
-        <span
-          v-if="!isClient"
-          class="text-lg font-bold"
-          :class="matchScoreColor(matchScore)"
-        >
+        <span v-if="!isClient" class="text-lg font-bold" :class="matchScoreColor(matchScore)">
           {{ matchScore }}%
         </span>
       </div>
@@ -56,10 +52,7 @@
     </div>
 
     <!-- Reject confirmation modal -->
-    <UModal
-      v-model:open="showRejectConfirm"
-      :title="t('mapsPage.client.confirmRejectTitle')"
-    >
+    <UModal v-model:open="showRejectConfirm" :title="t('mapsPage.client.confirmRejectTitle')">
       <template #body>
         <p class="text-sm text-gray-500">
           {{ t('mapsPage.client.confirmRejectDescription') }}
@@ -82,7 +75,7 @@
 <script setup lang="ts">
 import { useMatchScore } from '~/modules/maps/ui/composables/useMatchScore'
 
-const props = defineProps<{
+defineProps<{
   isClient: boolean
   clientName: string | null
   clientId: string | null

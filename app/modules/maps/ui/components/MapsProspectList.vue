@@ -15,7 +15,9 @@
       >
         <div class="space-y-3">
           <div class="flex items-center justify-between gap-2">
-            <h4 class="font-bold text-gray-900 dark:text-white min-w-0 truncate">{{ prospect.name }}</h4>
+            <h4 class="font-bold text-gray-900 dark:text-white min-w-0 truncate">
+              {{ prospect.name }}
+            </h4>
             <div class="flex items-center gap-2 shrink-0">
               <span
                 class="text-xs font-semibold whitespace-nowrap"

@@ -1,5 +1,9 @@
 import type { CommercialPlaces } from '../../domain'
-import { commercialManagementRepository, type CommercialPlacesQuery, type CreateInteractionDto } from '../../infra'
+import {
+  commercialManagementRepository,
+  type CommercialPlacesQuery,
+  type CreateInteractionDto
+} from '../../infra'
 import type { FetchError } from 'ofetch'
 import type { Error } from '~/modules/shared/infra/Error'
 

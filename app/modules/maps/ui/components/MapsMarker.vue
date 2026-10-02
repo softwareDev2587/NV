@@ -20,12 +20,12 @@
       >
         <div
           class="w-8 h-8 rounded-full flex items-center justify-center transition-colors"
-          :class="(isSelected || isHovered) ? colors.activeBg : colors.bg"
+          :class="isSelected || isHovered ? colors.activeBg : colors.bg"
         >
           <UIcon
             name="i-mdi-silverware"
             class="w-5 h-5 transition-colors"
-            :class="(isSelected || isHovered) ? colors.activeIcon : colors.icon"
+            :class="isSelected || isHovered ? colors.activeIcon : colors.icon"
           />
         </div>
       </div>

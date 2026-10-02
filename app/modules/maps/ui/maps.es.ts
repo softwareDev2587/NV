@@ -73,7 +73,8 @@ export default {
       removeSuccess: 'Cliente desvinculado correctamente',
       error: 'Error al gestionar la vinculación del cliente',
       confirmRejectTitle: '¿Rechazar match?',
-      confirmRejectDescription: 'Se desvinculará este restaurante del cliente. Esta acción se puede revertir.',
+      confirmRejectDescription:
+        'Se desvinculará este restaurante del cliente. Esta acción se puede revertir.',
       confirmButton: 'Sí, rechazar',
       cancelButton: 'Cancelar'
     },
