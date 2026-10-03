@@ -6,6 +6,7 @@ import clients from '../../app/modules/clients/ui/clients.es'
 import ai from '../../app/modules/ai/ui/ai.es'
 import commercialManagement from '../../app/modules/commercial-management/ui/commercialManagement.es'
 import products from '../../app/modules/products/ui/products.es'
+import claims from '../../app/modules/claims/ui/claims.es'
 
 export default {
   auth,
@@ -15,5 +16,6 @@ export default {
   ...clients,
   ...ai,
   ...commercialManagement,
-  ...products
+  ...products,
+  ...claims
 }

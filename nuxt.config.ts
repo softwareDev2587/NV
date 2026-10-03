@@ -32,7 +32,8 @@ export default defineNuxtConfig({
     googleGenerativeAiApiKey: '',
     public: {
       apiBase: '',
-      googleMapsApiKey: ''
+      googleMapsApiKey: '',
+      useClaimMocks: true
     }
   }
 })
