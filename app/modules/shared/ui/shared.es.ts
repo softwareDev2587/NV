@@ -4,6 +4,7 @@ export default {
     clients: 'Clientes',
     products: 'Productos',
     maps: 'Prospección',
+    incidents: 'Incidencias',
     commercialManagement: 'Gestión Comercial',
     aiChat: 'Chat IA'
   },

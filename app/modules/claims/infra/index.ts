@@ -1,4 +1,5 @@
 export * from './claimRepository'
+export * from './incidentRepository'
 export * from './dto'
 export * from './queries'
 export * from './command'
