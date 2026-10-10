@@ -1,3 +1,7 @@
 export * from './ClaimProduct'
 export * from './ClaimReason'
 export * from './ClaimReceipt'
+export * from './Incident'
+export * from './IncidentDetail'
+export * from './IncidentPhoto'
+export * from './IncidentStatus'

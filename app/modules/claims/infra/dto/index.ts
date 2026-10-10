@@ -1,3 +1,5 @@
 export * from './DeliveryNoteDto'
 export * from './ClaimReasonDto'
 export * from './ClaimReceiptDto'
+export * from './IncidentDto'
+export * from './IncidentDetailDto'

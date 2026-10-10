@@ -1,0 +1,512 @@
+import type { IncidentDetailDto, IncidentPhotoDto } from '../dto/IncidentDetailDto'
+import type { IncidentsDto, IncidentStatusDto } from '../dto/IncidentDto'
+import type { IncidentsQuery } from '../queries/IncidentsQuery'
+import type { UpdateIncidentStatusCommand } from '../command/UpdateIncidentStatusCommand'
+
+const MOCK_DELAY_MS = 600
+const INCIDENTS_PATH = '/claims/incidents'
+
+const VALID_STATUSES: IncidentStatusDto[] = ['pending', 'in_progress', 'rejected', 'closed']
+
+type MockClient = {
+  name: string
+  companyName: string
+  reference: string
+  email: string
+  phoneNumber: string
+}
+
+type MockIncident = {
+  id: string
+  incidentNumber: string
+  client: MockClient
+  createdAt: Date
+  status: IncidentStatusDto
+  deliveryNoteNumber: string
+  product: {
+    name: string
+    reference: string
+    affectedUnits: number
+  }
+  incidentReason: string
+  description: string
+  photos: IncidentPhotoDto[]
+}
+
+type SeedRow = {
+  id: string
+  incidentNumber: string
+  clientName: string
+  daysAgo: number
+  hour: number
+  minute: number
+  status: IncidentStatusDto
+  productReference: string
+  affectedUnits: number
+  incidentReason: string
+  description: string
+  photoCount: number
+  deliveryNoteNumber: string
+}
+
+const CLIENTS: Record<string, MockClient> = {
+  'Sabor Andaluz': {
+    name: 'Sabor Andaluz',
+    companyName: 'SABOR ANDALUZ, C.B.',
+    reference: 'CLI-00552',
+    email: 'pedidos@example.com',
+    phoneNumber: '968 080 770'
+  },
+  'Hostelería El Roble': {
+    name: 'Hostelería El Roble',
+    companyName: 'HOSTELERÍA EL ROBLE, S.L.',
+    reference: 'CLI-00417',
+    email: 'compras@elroble.example',
+    phoneNumber: '952 210 334'
+  },
+  'Distribuciones Marbella': {
+    name: 'Distribuciones Marbella',
+    companyName: 'DISTRIBUCIONES MARBELLA, S.L.U.',
+    reference: 'CLI-00398',
+    email: 'pedidos@dmarbella.example',
+    phoneNumber: '951 448 902'
+  },
+  'Supermercados La Vega': {
+    name: 'Supermercados La Vega',
+    companyName: 'SUPERMERCADOS LA VEGA, S.A.',
+    reference: 'CLI-00312',
+    email: 'central@lavega.example',
+    phoneNumber: '958 667 201'
+  },
+  'Restaurante Puerto Azul': {
+    name: 'Restaurante Puerto Azul',
+    companyName: 'PUERTO AZUL HOSTELERÍA, S.L.',
+    reference: 'CLI-00471',
+    email: 'cocina@puertoazul.example',
+    phoneNumber: '950 334 118'
+  }
+}
+
+const PRODUCTS: Record<string, { name: string; reference: string }> = {
+  'AOVE-001': { name: 'Aceite de oliva virgen extra 1 L', reference: 'AOVE-001' },
+  'JB-100': { name: 'Jamón ibérico de cebo loncheado', reference: 'JB-100' },
+  'QMC-300': { name: 'Queso manchego curado 3 kg', reference: 'QMC-300' },
+  'ANC-050': { name: 'Anchoas del Cantábrico 00', reference: 'ANC-050' },
+  'AOV-500': { name: 'Aceite de oliva virgen extra 5 L', reference: 'AOV-500' }
+}
+
+const SEED: SeedRow[] = [
+  {
+    id: '1',
+    incidentNumber: 'INC-2026-0048',
+    clientName: 'Sabor Andaluz',
+    daysAgo: 0,
+    hour: 10,
+    minute: 34,
+    status: 'pending',
+    productReference: 'AOVE-001',
+    affectedUnits: 1,
+    incidentReason: 'damaged_or_defective',
+    description:
+      'Al recibir el pedido, hemos detectado que una de las botellas de aceite de oliva estaba rota. El embalaje exterior presenta un golpe en una esquina y manchas de aceite en la parte inferior.\n\nAdjuntamos fotografías del producto y de la caja tal y como se recibió. Solicitamos la reposición de la unidad dañada.',
+    photoCount: 2,
+    deliveryNoteNumber: '2026-58321'
+  },
+  {
+    id: '2',
+    incidentNumber: 'INC-2026-0047',
+    clientName: 'Hostelería El Roble',
+    daysAgo: 1,
+    hour: 9,
+    minute: 15,
+    status: 'pending',
+    productReference: 'JB-100',
+    affectedUnits: 2,
+    incidentReason: 'incorrect_quantity',
+    description:
+      'En el albarán figuran 2 unidades de jamón, pero solo ha llegado una. Faltan unidades respecto a lo servido.',
+    photoCount: 0,
+    deliveryNoteNumber: '2026-58204'
+  },
+  {
+    id: '3',
+    incidentNumber: 'INC-2026-0046',
+    clientName: 'Distribuciones Marbella',
+    daysAgo: 2,
+    hour: 12,
+    minute: 40,
+    status: 'in_progress',
+    productReference: 'QMC-300',
+    affectedUnits: 1,
+    incidentReason: 'not_what_i_ordered',
+    description:
+      'Hemos recibido una cuña de queso de otro formato en lugar del queso curado de 3 kg solicitado.',
+    photoCount: 0,
+    deliveryNoteNumber: '2026-58116'
+  },
+  {
+    id: '4',
+    incidentNumber: 'INC-2026-0045',
+    clientName: 'Sabor Andaluz',
+    daysAgo: 3,
+    hour: 16,
+    minute: 5,
+    status: 'pending',
+    productReference: 'ANC-050',
+    affectedUnits: 3,
+    incidentReason: 'product_has_not_arrived',
+    description:
+      'Las anchoas aparecen en el albarán, pero no llegaron en ninguna de las cajas de la entrega.',
+    photoCount: 0,
+    deliveryNoteNumber: '2026-58047'
+  },
+  {
+    id: '5',
+    incidentNumber: 'INC-2026-0044',
+    clientName: 'Supermercados La Vega',
+    daysAgo: 5,
+    hour: 11,
+    minute: 20,
+    status: 'closed',
+    productReference: 'AOV-500',
+    affectedUnits: 1,
+    incidentReason: 'damaged_or_defective',
+    description:
+      'La garrafa de 5 L llegó golpeada en la base y con pérdida de aceite dentro de la caja.',
+    photoCount: 2,
+    deliveryNoteNumber: '2026-57890'
+  },
+  {
+    id: '6',
+    incidentNumber: 'INC-2026-0043',
+    clientName: 'Restaurante Puerto Azul',
+    daysAgo: 7,
+    hour: 18,
+    minute: 45,
+    status: 'rejected',
+    productReference: 'QMC-300',
+    affectedUnits: 2,
+    incidentReason: 'incorrect_price',
+    description:
+      'El precio facturado no coincide con el precio acordado en el pedido. Revisar la tarifa aplicada.',
+    photoCount: 0,
+    deliveryNoteNumber: '2026-57723'
+  },
+  {
+    id: '7',
+    incidentNumber: 'INC-2026-0042',
+    clientName: 'Distribuciones Marbella',
+    daysAgo: 9,
+    hour: 8,
+    minute: 55,
+    status: 'closed',
+    productReference: 'JB-100',
+    affectedUnits: 1,
+    incidentReason: 'incorrect_quantity',
+    description:
+      'El peso del loncheado está por debajo del indicado en el albarán. Faltan gramos en el lote.',
+    photoCount: 0,
+    deliveryNoteNumber: '2026-57551'
+  },
+  {
+    id: '8',
+    incidentNumber: 'INC-2026-0041',
+    clientName: 'Hostelería El Roble',
+    daysAgo: 12,
+    hour: 13,
+    minute: 30,
+    status: 'in_progress',
+    productReference: 'AOVE-001',
+    affectedUnits: 4,
+    incidentReason: 'other_issue',
+    description:
+      'Dos botellas presentan el precinto del tapón deteriorado y no cierra correctamente. Adjunto foto del estado.',
+    photoCount: 1,
+    deliveryNoteNumber: '2026-57389'
+  },
+  {
+    id: '9',
+    incidentNumber: 'INC-2026-0040',
+    clientName: 'Supermercados La Vega',
+    daysAgo: 15,
+    hour: 10,
+    minute: 10,
+    status: 'pending',
+    productReference: 'ANC-050',
+    affectedUnits: 6,
+    incidentReason: 'incorrect_quantity',
+    description: 'Faltan 2 de las 6 unidades de anchoas servidas según albarán.',
+    photoCount: 0,
+    deliveryNoteNumber: '2026-57132'
+  },
+  {
+    id: '10',
+    incidentNumber: 'INC-2026-0039',
+    clientName: 'Sabor Andaluz',
+    daysAgo: 18,
+    hour: 17,
+    minute: 25,
+    status: 'rejected',
+    productReference: 'AOV-500',
+    affectedUnits: 1,
+    incidentReason: 'product_has_not_arrived',
+    description: 'El producto sigue sin aparecer en ninguna entrega posterior.',
+    photoCount: 0,
+    deliveryNoteNumber: '2026-56908'
+  },
+  {
+    id: '11',
+    incidentNumber: 'INC-2026-0038',
+    clientName: 'Restaurante Puerto Azul',
+    daysAgo: 21,
+    hour: 9,
+    minute: 40,
+    status: 'closed',
+    productReference: 'AOVE-001',
+    affectedUnits: 2,
+    incidentReason: 'damaged_or_defective',
+    description:
+      'Dos botellas llegaron rotas dentro de la caja y el aceite se derramó sobre el resto del pedido.',
+    photoCount: 2,
+    deliveryNoteNumber: '2026-56672'
+  },
+  {
+    id: '12',
+    incidentNumber: 'INC-2026-0037',
+    clientName: 'Distribuciones Marbella',
+    daysAgo: 26,
+    hour: 14,
+    minute: 15,
+    status: 'in_progress',
+    productReference: 'QMC-300',
+    affectedUnits: 1,
+    incidentReason: 'other_issue',
+    description:
+      'El etiquetado del queso llega deteriorado y no se lee bien la fecha de consumo preferente.',
+    photoCount: 1,
+    deliveryNoteNumber: '2026-56415'
+  },
+  {
+    id: '13',
+    incidentNumber: 'INC-2026-0036',
+    clientName: 'Hostelería El Roble',
+    daysAgo: 32,
+    hour: 11,
+    minute: 50,
+    status: 'rejected',
+    productReference: 'JB-100',
+    affectedUnits: 3,
+    incidentReason: 'not_what_i_ordered',
+    description:
+      'Esperábamos jamón loncheado y recibimos piezas enteras. No es el formato del pedido.',
+    photoCount: 0,
+    deliveryNoteNumber: '2026-56138'
+  },
+  {
+    id: '14',
+    incidentNumber: 'INC-2026-0035',
+    clientName: 'Supermercados La Vega',
+    daysAgo: 40,
+    hour: 16,
+    minute: 35,
+    status: 'closed',
+    productReference: 'ANC-050',
+    affectedUnits: 2,
+    incidentReason: 'incorrect_price',
+    description: 'Se aplicó un precio superior al pactado en el pedido de anchoas.',
+    photoCount: 0,
+    deliveryNoteNumber: '2026-55847'
+  }
+]
+
+const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
+
+// Fotos reutilizadas de public/: producto-dañado.jpg y estado-embalaje.jpg
+const buildPhotos = (count: number): IncidentPhotoDto[] => {
+  const photos: IncidentPhotoDto[] = [
+    {
+      id: '1',
+      url: '/incidencia_1.jpg',
+      filename: 'producto-dañado.jpg',
+      sizeBytes: 1843200
+    },
+    {
+      id: '2',
+      url: '/incidencia_2.jpg',
+      filename: 'estado-embalaje.jpg',
+      sizeBytes: 1228800
+    }
+  ]
+
+  return photos.slice(0, count).map((photo, index) => ({ ...photo, id: String(index + 1) }))
+}
+
+// Fechas relativas a hoy para que la semilla siempre tenga datos recientes.
+// Hora local fija por fila; el orden del listado es por fecha descendente.
+const buildCreatedAt = ({ daysAgo, hour, minute }: SeedRow): Date => {
+  const date = new Date()
+  date.setDate(date.getDate() - daysAgo)
+  date.setHours(hour, minute, 0, 0)
+  return date
+}
+
+const incidents: MockIncident[] = SEED.map((row) => ({
+  id: row.id,
+  incidentNumber: row.incidentNumber,
+  client: CLIENTS[row.clientName],
+  createdAt: buildCreatedAt(row),
+  status: row.status,
+  deliveryNoteNumber: row.deliveryNoteNumber,
+  product: {
+    ...PRODUCTS[row.productReference],
+    affectedUnits: row.affectedUnits
+  },
+  incidentReason: row.incidentReason,
+  description: row.description,
+  photos: buildPhotos(row.photoCount)
+}))
+
+// Día local en formato YYYY-MM-DD: los filtros desde/hasta comparan por día inclusivo.
+const toLocalDay = (date: Date): string => {
+  const month = String(date.getMonth() + 1).padStart(2, '0')
+  const day = String(date.getDate()).padStart(2, '0')
+  return `${date.getFullYear()}-${month}-${day}`
+}
+
+const toIncidentDto = (incident: MockIncident) => {
+  return {
+    id: incident.id,
+    incidentNumber: incident.incidentNumber,
+    clientName: incident.client.name,
+    clientPhoneNumber: incident.client.phoneNumber,
+    createdAt: incident.createdAt.toISOString(),
+    status: incident.status
+  }
+}
+
+const toIncidentDetailDto = (incident: MockIncident): IncidentDetailDto => {
+  return {
+    id: incident.id,
+    incidentNumber: incident.incidentNumber,
+    deliveryNoteNumber: incident.deliveryNoteNumber,
+    createdAt: incident.createdAt.toISOString(),
+    status: incident.status,
+    product: { ...incident.product },
+    incidentReason: incident.incidentReason,
+    description: incident.description,
+    photos: incident.photos.map((photo) => ({ ...photo })),
+    client: { ...incident.client }
+  }
+}
+
+const createIncidentError = (
+  statusCode: number,
+  errorCode: string,
+  path: string,
+  method: string,
+  message: string
+) => {
+  return createError({
+    statusCode,
+    statusMessage: message,
+    data: {
+      statusCode,
+      timestamp: new Date().toISOString(),
+      path,
+      method,
+      message,
+      errorCode
+    }
+  })
+}
+
+export const incidentMock = {
+  getIncidents: async (query: IncidentsQuery = {}): Promise<IncidentsDto> => {
+    await wait(MOCK_DELAY_MS)
+
+    const page = query.page && query.page > 0 ? query.page : 1
+    const limit = query.limit && query.limit > 0 ? query.limit : 10
+    const client = query.client?.trim().toLowerCase()
+    const phoneNumber = query.phoneNumber?.trim()
+    const dateFrom = query.dateFrom?.trim()
+    const dateTo = query.dateTo?.trim()
+    const status = query.status
+
+    const filtered = incidents
+      .filter((incident) => {
+        if (client && !incident.client.name.toLowerCase().includes(client)) return false
+        if (phoneNumber && !incident.client.phoneNumber.includes(phoneNumber)) return false
+
+        const day = toLocalDay(incident.createdAt)
+        if (dateFrom && day < dateFrom) return false
+        if (dateTo && day > dateTo) return false
+
+        if (status && incident.status !== status) return false
+
+        return true
+      })
+      .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
+
+    const start = (page - 1) * limit
+
+    return {
+      pagination: {
+        total: filtered.length,
+        page,
+        limit
+      },
+      items: filtered.slice(start, start + limit).map((incident) => toIncidentDto(incident))
+    }
+  },
+
+  getIncidentById: async (id: string): Promise<IncidentDetailDto> => {
+    await wait(MOCK_DELAY_MS)
+
+    const incident = incidents.find((item) => item.id === id)
+
+    if (!incident) {
+      throw createIncidentError(
+        404,
+        'INCIDENT_NOT_FOUND',
+        `${INCIDENTS_PATH}/${id}`,
+        'GET',
+        'Incident not found'
+      )
+    }
+
+    return toIncidentDetailDto(incident)
+  },
+
+  updateIncidentStatus: async (
+    id: string,
+    command: UpdateIncidentStatusCommand
+  ): Promise<IncidentDetailDto> => {
+    await wait(MOCK_DELAY_MS)
+
+    if (!VALID_STATUSES.includes(command.status)) {
+      throw createIncidentError(
+        400,
+        'INCIDENT_INVALID_STATUS',
+        `${INCIDENTS_PATH}/${id}/status`,
+        'PUT',
+        'Invalid incident status'
+      )
+    }
+
+    const incident = incidents.find((item) => item.id === id)
+
+    if (!incident) {
+      throw createIncidentError(
+        404,
+        'INCIDENT_NOT_FOUND',
+        `${INCIDENTS_PATH}/${id}/status`,
+        'PUT',
+        'Incident not found'
+      )
+    }
+
+    incident.status = command.status
+
+    return toIncidentDetailDto(incident)
+  }
+}

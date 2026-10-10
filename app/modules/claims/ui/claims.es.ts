@@ -61,6 +61,38 @@ export default {
     errors: {
       DELIVERY_NOTE_NOT_FOUND: 'No encontramos ese albarán',
       CLAIM_SUBMIT_FAILED: 'No hemos podido enviar tu reclamación. Inténtalo de nuevo.'
+    },
+    incidents: {
+      page: {
+        title: 'Incidencias',
+        subtitle: 'Gestión de incidencias',
+        detailTitle: 'Detalle de incidencia',
+        placeholder: 'Vista en construcción. Se implementará en la SPEC 03.'
+      },
+      table: {
+        client: 'Cliente',
+        phoneNumber: 'Teléfono',
+        createdAt: 'Fecha de incidencia',
+        status: 'Estado',
+        open: 'Ver detalle'
+      },
+      filters: {
+        clientPlaceholder: 'Buscar cliente...',
+        phonePlaceholder: 'Buscar teléfono...',
+        dateFrom: 'Desde',
+        dateTo: 'Hasta',
+        allStatuses: 'Todos los estados'
+      },
+      statuses: {
+        pending: 'Pendiente',
+        in_progress: 'En trámite',
+        rejected: 'Rechazada',
+        closed: 'Cerrada'
+      },
+      errors: {
+        INCIDENT_NOT_FOUND: 'No encontramos esa incidencia',
+        INCIDENT_INVALID_STATUS: 'El estado indicado no es válido'
+      }
     }
   }
 }

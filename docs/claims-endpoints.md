@@ -1,8 +1,8 @@
 # Contrato de endpoints — Flujo público de reclamaciones (claims)
 
-Documento de referencia para el equipo de backend. Describe **los tres endpoints** que consume el flujo público de reclamaciones del frontend: `GET /claims/delivery-notes/verify`, `GET /claims/claim-reasons` y `POST /claims`. Incluye el formato exacto de cada request/response, los códigos de error que la UI espera y las validaciones que ya se aplican en cliente.
+Documento de referencia para el equipo de backend. Describe los **seis endpoints** que consume el frontend de reclamaciones: los **tres endpoints públicos** del flujo de reclamación (`GET /claims/delivery-notes/verify`, `GET /claims/claim-reasons` y `POST /claims`) y los **tres endpoints privados** del panel de incidencias (`GET /claims/incidents`, `GET /claims/incidents/{id}` y `PUT /claims/incidents/{id}/status`, sección 6). Incluye el formato exacto de cada request/response, los códigos de error que la UI espera y las validaciones que ya se aplican en cliente.
 
-> Estado actual: el frontend está implementado con mocks (`public.useClaimMocks = true`), incluido el catálogo de motivos de incidencia. Al activar el backend real solo se cambia el adaptador del repositorio (`app/modules/claims/infra/claimRepository.ts`); la UI no cambia. Adaptar los endpoints a este contrato minimiza el trabajo de integración.
+> Estado actual: el frontend está implementado con mocks (`public.useClaimMocks = true`), incluidos el catálogo de motivos de incidencia y el panel de incidencias. Al activar el backend real solo se cambia el adaptador de los repositorios (`app/modules/claims/infra/claimRepository.ts` y `app/modules/claims/infra/incidentRepository.ts`); la UI no cambia. Adaptar los endpoints a este contrato minimiza el trabajo de integración.
 
 ---
 
@@ -11,13 +11,14 @@ Documento de referencia para el equipo de backend. Describe **los tres endpoints
 | Aspecto          | Valor                                                                                                                                                                 |
 | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Ruta pública     | `/claims` (sin sesión, no redirige a login)                                                                                                                           |
+| Rutas privadas   | `/incidents` (listado) y `/incidents/[id]` (detalle) del panel de incidencias; requieren sesión y rol admin/comercial (sección 6)                                     |
 | Módulo frontend  | `app/modules/claims/`                                                                                                                                                 |
 | Base URL         | `NUXT_PUBLIC_API_BASE` (ej. `https://api.dominio.com/api`)                                                                                                            |
 | Autenticación    | **No requerida**. Si el visitante tuviera sesión activa, el plugin añade `Authorization: Bearer <accessToken>`; el backend debe ignorarlo o aceptarlo, nunca exigirlo |
 | Formato de datos | JSON `camelCase` en GET; `multipart/form-data` en POST                                                                                                                |
 | Cliente HTTP     | `ofetch` (`$api`). Cualquier respuesta no `2xx` lanza excepción y se lee `error.data` con el contrato de error de la sección 2                                        |
 | Charset          | `UTF-8` (las descripciones y nombres de fichero pueden contener acentos)                                                                                              |
-| CORS             | Sí. La llamada sale del navegador: permitir métodos `GET, POST`, cabeceras `Content-Type, Authorization, Accept` y el origen del frontend                             |
+| CORS             | Sí. La llamada sale del navegador: permitir métodos `GET, POST, PUT`, cabeceras `Content-Type, Authorization, Accept` y el origen del frontend                        |
 
 ### Flujo completo (4 pasos)
 
@@ -26,7 +27,7 @@ Documento de referencia para el equipo de backend. Describe **los tres endpoints
 3. Selecciona el **motivo de incidencia** (obligatorio, del catálogo → **`GET /claims/claim-reasons`**), describe la incidencia y adjunta fotos cuando el motivo lo exija.
 4. Envía → **`POST /claims`** → pantalla de éxito con el `trackingNumber`.
 
-No existen hoy endpoints de listado, detalle o estado de reclamaciones dentro de este flujo.
+No existen endpoints de listado, detalle o estado de reclamaciones dentro de este flujo público. El listado, el detalle y el cambio de estado viven en el **panel privado de incidencias** (sección 6).
 
 ---
 
@@ -64,6 +65,8 @@ Ejemplo:
 | ------------------------- | ------------- | --------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
 | `DELIVERY_NOTE_NOT_FOUND` | `404`         | Paso 1, albarán inexistente o inválido        | Card roja con teléfono y email de contacto                                                             |
 | `CLAIM_SUBMIT_FAILED`     | `500`         | Fallback si el POST falla **sin** `errorCode` | Toast genérico: «No hemos podido enviar tu reclamación»                                                |
+| `INCIDENT_NOT_FOUND`      | `404`         | Panel privado: incidencia inexistente         | Toast «No encontramos esa incidencia» (detalle y PUT; en SPEC 03 vuelve al listado)                    |
+| `INCIDENT_INVALID_STATUS` | `400`         | Panel privado: estado no válido en el PUT     | Toast «El estado indicado no es válido»; el estado mostrado no cambia                                  |
 | _(cualquier otro)_        | `4xx`/`5xx`   | Errores no contemplados                       | Toast mostrando el propio `errorCode` como texto (si no existe traducción, se pinta la clave tal cual) |
 
 Recomendaciones:
@@ -311,7 +314,279 @@ curl -X GET "${API_BASE}/claims/claim-reasons" \
 
 ---
 
-## 6. Validaciones que ya aplica el frontend
+## 6. Endpoints privados: panel de incidencias
+
+Panel interno de gestión de incidencias. Una **incidencia** es un producto reclamado: una reclamación pública con N productos genera N incidencias independientes, cada una con su propio estado. El listado vive en `/incidents` y el detalle en `/incidents/[id]`.
+
+### 6.1 Autenticación y roles
+
+- Los tres endpoints son **privados**: exigen sesión válida con `Authorization: Bearer <accessToken>`.
+- `app/plugins/api.ts` inyecta el token automáticamente en toda llamada de `$api`. Ante un `401`, intenta refrescar el token; si el refresco falla, cierra la sesión y redirige a `/login`.
+- Roles por endpoint:
+
+| Endpoint                        | Método | Roles permitidos      |
+| ------------------------------- | ------ | --------------------- |
+| `/claims/incidents`             | GET    | `admin`, `commercial` |
+| `/claims/incidents/{id}`        | GET    | `admin`, `commercial` |
+| `/claims/incidents/{id}/status` | PUT    | `admin`               |
+
+- Errores de seguridad (contrato común de la sección 2):
+
+| HTTP  | `errorCode`    | Causa                                              |
+| ----- | -------------- | -------------------------------------------------- |
+| `401` | `UNAUTHORIZED` | Sin token o sesión inválida/expirada               |
+| `403` | `FORBIDDEN`    | Sesión válida, pero el rol no permite la operación |
+
+- Con mocks (`public.useClaimMocks = true`) no hay HTTP ni token real: la protección del cliente son los middleware de sesión (`auth.global`) y rol (`role`) en las rutas, y en el detalle (SPEC 03) el cambio de estado solo se ofrece al admin. El `401`/`403` real queda fijado en este contrato para el backend.
+
+### Estados de la incidencia
+
+| Código        | Etiqueta UI | Significado               |
+| ------------- | ----------- | ------------------------- |
+| `pending`     | Pendiente   | Estado inicial            |
+| `in_progress` | En trámite  | En revisión por el equipo |
+| `rejected`    | Rechazada   | Incidencia desestimada    |
+| `closed`      | Cerrada     | Resuelta y cerrada        |
+
+Los códigos son estables (inglés, snake_case); la etiqueta visible se resuelve en cliente con i18n (`claims.incidents.statuses.*`).
+
+### 6.2 `GET /claims/incidents`
+
+Listado paginado con filtros por columna.
+
+- **Path:** `/claims/incidents`
+- **Método:** `GET`
+- **Autenticación:** Bearer (admin o comercial)
+- **Fuente frontend:** `incidentRepository.getIncidents` · Query: `app/modules/claims/infra/queries/IncidentsQuery.ts`
+
+#### Query params
+
+| Parámetro     | Tipo                                                 | Obligatorio  | Descripción                                                                     |
+| ------------- | ---------------------------------------------------- | ------------ | ------------------------------------------------------------------------------- |
+| `page`        | `number`                                             | No (def. 1)  | Página solicitada (1-based)                                                     |
+| `limit`       | `number`                                             | No (def. 10) | Tamaño de página                                                                |
+| `client`      | `string`                                             | No           | Filtro «contiene» sobre el nombre del cliente, case-insensitive y con `.trim()` |
+| `phoneNumber` | `string`                                             | No           | Filtro «contiene» sobre el teléfono del cliente, con `.trim()`                  |
+| `dateFrom`    | `string` (`YYYY-MM-DD`)                              | No           | Día inicial del rango, inclusivo                                                |
+| `dateTo`      | `string` (`YYYY-MM-DD`)                              | No           | Día final del rango, inclusivo                                                  |
+| `status`      | `pending` \| `in_progress` \| `rejected` \| `closed` | No           | Igualdad exacta de estado                                                       |
+
+Semántica:
+
+- Orden de resultados: `createdAt` **descendente**.
+- Rango de fechas por día local: una fila entra si su `createdAt` cae en un día `>= dateFrom` y `<= dateTo` (ambos extremos incluidos). El frontend envía `YYYY-MM-DD` y resetea a `page = 1` cuando cambia cualquier filtro.
+- Los filtros son combinables entre sí (AND).
+
+#### Respuesta `200 OK`
+
+```ts
+type IncidentsDto = {
+  pagination: { total: number; page: number; limit: number } // total = filas filtradas
+  items: Array<{
+    id: string
+    incidentNumber: string // INC-2026-0048
+    clientName: string
+    clientPhoneNumber: string // 968 080 770
+    createdAt: string // ISO 8601
+    status: 'pending' | 'in_progress' | 'rejected' | 'closed'
+  }>
+}
+```
+
+Ejemplo:
+
+```json
+{
+  "pagination": { "total": 14, "page": 1, "limit": 10 },
+  "items": [
+    {
+      "id": "1",
+      "incidentNumber": "INC-2026-0048",
+      "clientName": "Sabor Andaluz",
+      "clientPhoneNumber": "968 080 770",
+      "createdAt": "2026-10-10T08:34:00.000Z",
+      "status": "pending"
+    }
+  ]
+}
+```
+
+Notas:
+
+- `items` puede ser `[]`; `pagination.total` cuenta las filas que cumplen los filtros, no la página.
+- Si `page` queda fuera de rango, devolver `items: []` manteniendo la paginación solicitada.
+
+#### Errores esperados
+
+| HTTP  | `errorCode`    | Causa                       |
+| ----- | -------------- | --------------------------- |
+| `401` | `UNAUTHORIZED` | Sin token o sesión inválida |
+| `403` | `FORBIDDEN`    | Rol sin permiso             |
+
+#### Ejemplo `curl`
+
+```bash
+curl -X GET "${API_BASE}/claims/incidents?page=1&limit=10&client=sabor&dateFrom=2026-10-01&dateTo=2026-10-10&status=pending" \
+  -H "Accept: application/json" \
+  -H "Authorization: Bearer ${ACCESS_TOKEN}"
+```
+
+### 6.3 `GET /claims/incidents/{id}`
+
+Detalle de una incidencia (consumido por la vista `/incidents/[id]`, SPEC 03).
+
+- **Path:** `/claims/incidents/{id}`
+- **Método:** `GET`
+- **Autenticación:** Bearer (admin o comercial)
+- **Fuente frontend:** `incidentRepository.getIncidentById` · DTO: `app/modules/claims/infra/dto/IncidentDetailDto.ts`
+
+#### Path params
+
+| Parámetro | Tipo     | Obligatorio | Descripción                                         |
+| --------- | -------- | ----------- | --------------------------------------------------- |
+| `id`      | `string` | Sí          | `id` de la incidencia, tal cual llegó en el listado |
+
+#### Respuesta `200 OK`
+
+```ts
+type IncidentDetailDto = {
+  id: string
+  incidentNumber: string // INC-2026-0048
+  deliveryNoteNumber: string // 2026-58321
+  createdAt: string // ISO 8601 (fecha y hora)
+  status: 'pending' | 'in_progress' | 'rejected' | 'closed'
+  product: { name: string; reference: string; affectedUnits: number }
+  incidentReason: string // código del catálogo claims.reasons.* (sección 5)
+  description: string
+  photos: Array<{ id: string; url: string; filename: string; sizeBytes: number }>
+  client: {
+    name: string // Sabor Andaluz
+    companyName: string // SABOR ANDALUZ, C.B.
+    reference: string // CLI-00552
+    email: string
+    phoneNumber: string
+  }
+}
+```
+
+Ejemplo:
+
+```json
+{
+  "id": "1",
+  "incidentNumber": "INC-2026-0048",
+  "deliveryNoteNumber": "2026-58321",
+  "createdAt": "2026-10-10T08:34:00.000Z",
+  "status": "pending",
+  "product": {
+    "name": "Aceite de oliva virgen extra 1 L",
+    "reference": "AOVE-001",
+    "affectedUnits": 1
+  },
+  "incidentReason": "damaged_or_defective",
+  "description": "Al recibir el pedido, hemos detectado que una de las botellas de aceite de oliva estaba rota...",
+  "photos": [
+    {
+      "id": "1",
+      "url": "/incidencia_1.jpg",
+      "filename": "producto-dañado.jpg",
+      "sizeBytes": 1843200
+    },
+    {
+      "id": "2",
+      "url": "/incidencia_2.jpg",
+      "filename": "estado-embalaje.jpg",
+      "sizeBytes": 1228800
+    }
+  ],
+  "client": {
+    "name": "Sabor Andaluz",
+    "companyName": "SABOR ANDALUZ, C.B.",
+    "reference": "CLI-00552",
+    "email": "pedidos@example.com",
+    "phoneNumber": "968 080 770"
+  }
+}
+```
+
+Notas:
+
+- `photos` puede ser `[]`; `filename` es el nombre original del fichero y `sizeBytes` el tamaño en bytes (la UI lo formatea en `es-ES`).
+- `url` debe ser una URL servible por el navegador (en el mock, rutas de `public/`).
+
+#### Errores esperados
+
+| HTTP  | `errorCode`          | Causa                                 |
+| ----- | -------------------- | ------------------------------------- |
+| `401` | `UNAUTHORIZED`       | Sin token o sesión inválida           |
+| `403` | `FORBIDDEN`          | Rol sin permiso                       |
+| `404` | `INCIDENT_NOT_FOUND` | No existe una incidencia con ese `id` |
+
+#### Ejemplo `curl`
+
+```bash
+curl -X GET "${API_BASE}/claims/incidents/1" \
+  -H "Accept: application/json" \
+  -H "Authorization: Bearer ${ACCESS_TOKEN}"
+```
+
+### 6.4 `PUT /claims/incidents/{id}/status`
+
+Actualiza el estado de una incidencia. Solo admin.
+
+- **Path:** `/claims/incidents/{id}/status`
+- **Método:** `PUT` (petición explícita; no `PATCH`)
+- **Autenticación:** Bearer (solo admin)
+- **Content-Type:** `application/json`
+- **Fuente frontend:** `incidentRepository.updateIncidentStatus` · Command: `app/modules/claims/infra/command/UpdateIncidentStatusCommand.ts`
+
+#### Body
+
+```ts
+type UpdateIncidentStatusCommand = {
+  status: 'pending' | 'in_progress' | 'rejected' | 'closed'
+}
+```
+
+Ejemplo:
+
+```json
+{ "status": "in_progress" }
+```
+
+Notas:
+
+- Se aceptan las cuatro transiciones (cualquier estado → cualquier estado), sin historial.
+- La operación es idempotente: fijar el estado actual responde `200` con el detalle sin cambios.
+
+#### Respuesta `200 OK`
+
+Devuelve el **detalle completo actualizado** (`IncidentDetailDto`, misma forma que la sección 6.3). La UI refresca con él el tag del detalle; al volver al listado, la fila refleja el nuevo estado.
+
+#### Errores esperados
+
+| HTTP  | `errorCode`               | Causa                                                  |
+| ----- | ------------------------- | ------------------------------------------------------ |
+| `400` | `INCIDENT_INVALID_STATUS` | `status` ausente o fuera de los cuatro códigos válidos |
+| `401` | `UNAUTHORIZED`            | Sin token o sesión inválida                            |
+| `403` | `FORBIDDEN`               | Rol distinto de admin                                  |
+| `404` | `INCIDENT_NOT_FOUND`      | No existe una incidencia con ese `id`                  |
+
+#### Ejemplo `curl`
+
+```bash
+curl -X PUT "${API_BASE}/claims/incidents/1/status" \
+  -H "Accept: application/json" \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer ${ACCESS_TOKEN}" \
+  -d '{ "status": "in_progress" }'
+```
+
+Semilla del mock: 14 incidencias con fechas relativas a hoy y variedad de estados (pendiente, en trámite, rechazada y cerrada). El `PUT` muta la semilla en memoria: listado y detalle reflejan el cambio hasta recargar la página.
+
+---
+
+## 7. Validaciones que ya aplica el frontend
 
 No sustituyen a la validación del backend; el backend debe revalidar todo.
 
@@ -330,7 +605,7 @@ Consecuencia para backend: una petición válida puede pesar fácilmente decenas
 
 ---
 
-## 7. Tipos TypeScript de referencia
+## 8. Tipos TypeScript de referencia
 
 Extraídos del código actual para que el backend vea el contrato exacto.
 
@@ -376,20 +651,84 @@ type ClaimReasonDto = {
   id: string
   incidentReason: string
 }
+
+// app/modules/claims/infra/queries/IncidentsQuery.ts
+type IncidentsQuery = {
+  page?: number
+  limit?: number
+  client?: string
+  phoneNumber?: string
+  dateFrom?: string // YYYY-MM-DD
+  dateTo?: string // YYYY-MM-DD
+  status?: IncidentStatusDto
+}
+
+// app/modules/claims/infra/command/UpdateIncidentStatusCommand.ts
+type UpdateIncidentStatusCommand = {
+  status: IncidentStatusDto
+}
+
+// app/modules/claims/infra/dto/IncidentDto.ts
+type IncidentStatusDto = 'pending' | 'in_progress' | 'rejected' | 'closed'
+
+type IncidentDto = {
+  id: string
+  incidentNumber: string
+  clientName: string
+  clientPhoneNumber: string
+  createdAt: string
+  status: IncidentStatusDto
+}
+
+type IncidentsDto = {
+  pagination: { total: number; page: number; limit: number }
+  items: IncidentDto[]
+}
+
+// app/modules/claims/infra/dto/IncidentDetailDto.ts
+type IncidentPhotoDto = {
+  id: string
+  url: string
+  filename: string
+  sizeBytes: number
+}
+
+type IncidentDetailDto = {
+  id: string
+  incidentNumber: string
+  deliveryNoteNumber: string
+  createdAt: string
+  status: IncidentStatusDto
+  product: { name: string; reference: string; affectedUnits: number }
+  incidentReason: string
+  description: string
+  photos: IncidentPhotoDto[]
+  client: {
+    name: string
+    companyName: string
+    reference: string
+    email: string
+    phoneNumber: string
+  }
+}
 ```
 
 Ficheros fuente implicados:
 
-- `app/modules/claims/infra/claimsApiPaths.ts` — rutas `/claims/delivery-notes/verify`, `/claims/claim-reasons` y `/claims`
-- `app/modules/claims/infra/claimRepository.ts` — llamadas HTTP, construcción del multipart y mapeo DTO → dominio
-- `app/modules/claims/infra/dto/` — DTOs de respuesta
-- `app/modules/claims/ui/composables/useClaimFlow.ts` — flujo, validaciones y manejo de errores
+- `app/modules/claims/infra/claimsApiPaths.ts` — rutas `/claims/delivery-notes/verify`, `/claims/claim-reasons`, `/claims` y `/claims/incidents[...]`
+- `app/modules/claims/infra/claimRepository.ts` — llamadas HTTP del flujo público, construcción del multipart y mapeo DTO → dominio
+- `app/modules/claims/infra/incidentRepository.ts` — llamadas HTTP del panel privado (listado, detalle y estado) y mapeo DTO → dominio
+- `app/modules/claims/infra/mock/incidentMock.ts` — mock del panel: semilla, filtros, paginación, detalle y mutación de estado en memoria
+- `app/modules/claims/infra/dto/` — DTOs de respuesta (`IncidentDto.ts`, `IncidentDetailDto.ts`)
+- `app/modules/claims/ui/composables/useClaimFlow.ts` — flujo público, validaciones y manejo de errores
+- `app/modules/claims/ui/composables/useIncidents.ts` — listado privado: filtros con debounce, paginación y manejo de errores
 - `app/modules/shared/infra/Error.ts` — contrato de error
-- `specs/01-reclamaciones-publicas.md` — spec funcional del flujo
+- `specs/01-reclamaciones-publicas.md` — spec funcional del flujo público
+- `specs/02-incidencias-endpoints-y-listado.md` — spec funcional del panel de incidencias
 
 ---
 
-## 8. Peticiones y recomendaciones para backend
+## 9. Peticiones y recomendaciones para backend
 
 1. **Mantener las rutas** `GET /claims/delivery-notes/verify`, `GET /claims/claim-reasons` y `POST /claims`; cualquier cambio obliga a tocar `claimsApiPaths.ts` y el repositorio.
 2. **Rate limiting y anti-enumeración** en `verify` (endpoint público con datos de albarán): limitar por IP, validar formato del albarán antes de consultar y usar siempre el mismo `errorCode`/mensaje para «no existe» y «formato inválido».
@@ -402,12 +741,15 @@ Ficheros fuente implicados:
 9. **CORS**: permitir el origen del frontend y las cabeceras `Content-Type`, `Authorization`, `Accept`; `multipart/form-data` con `Authorization` dispara preflight `OPTIONS`.
 10. **Timestamps** en ISO 8601 con zona UTC en el contrato de error.
 11. **Catálogo de motivos** (`claim-reasons`): devolver un array plano con `id` (string) e `incidentReason` (código estable, sin localizar); mantener los `id` estables (el POST envía `incidentReasonId`) y acordar los códigos nuevos para añadir su etiqueta i18n y definir si exigen foto.
+12. **Panel de incidencias (endpoints privados)**: exigir `Authorization: Bearer` en los tres y aplicar los roles por endpoint (lectura para admin/comercial, `PUT` solo admin), devolviendo `401`/`403` con el contrato común de la sección 2.
+13. **Replicar la semántica del listado**: filtros «contiene» case-insensitive en `client`/`phoneNumber`, rango inclusivo por día en `dateFrom`/`dateTo` (`YYYY-MM-DD`, día local), igualdad en `status`, orden `createdAt` descendente y paginación por `page`/`limit` con `total` filtrado.
+14. **Estado de la incidencia**: persistirlo de forma real (el mock solo lo muta en memoria hasta recargar) y devolver en el `PUT` el detalle completo actualizado, no solo el estado.
 
 ---
 
-## 9. Fuera de alcance de este contrato
+## 10. Fuera de alcance de este contrato
 
-- Panel interno de gestión de reclamaciones y notificaciones por email.
+- Notificaciones/emails al cliente e historial de cambios de estado del panel de incidencias (el panel lista, detalla y actualiza estado; no notifica).
 - Consulta de estado por `trackingNumber` (página pública de seguimiento).
 - Token de sesión para el paso 1 (se valoró y quedó descartado por ahora).
 - Persistencia del flujo al refrescar (estado en memoria).

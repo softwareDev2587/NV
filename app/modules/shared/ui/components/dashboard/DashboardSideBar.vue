@@ -78,6 +78,14 @@ const items = computed<NavigationMenuItem[][]>(() => {
     })
   }
 
+  if (isAdmin.value || isCommercial.value) {
+    mainItems.push({
+      label: t('sideBar.incidents'),
+      icon: 'i-lucide-circle-alert',
+      to: '/incidents'
+    })
+  }
+
   if (isAdmin.value) {
     mainItems.push({
       label: t('sideBar.users'),
