@@ -66,8 +66,48 @@ export default {
       page: {
         title: 'Incidencias',
         subtitle: 'Gestión de incidencias',
-        detailTitle: 'Detalle de incidencia',
-        placeholder: 'Vista en construcción. Se implementará en la SPEC 03.'
+        detailTitle: 'Detalle de incidencia'
+      },
+      detail: {
+        subtitle: 'Consulta la información y el estado de la incidencia.',
+        summary: {
+          incidentNumber: 'Número de incidencia',
+          deliveryNoteNumber: 'N.º de albarán',
+          createdAt: 'Fecha de creación',
+          registeredAt: 'Hora de registro'
+        },
+        product: {
+          title: 'Producto afectado',
+          reference: 'Referencia: {reference}',
+          affectedUnits: 'Cantidad afectada',
+          units: '{count} unidad | {count} unidades'
+        },
+        info: {
+          title: 'Información de la incidencia',
+          reason: 'Razón de la incidencia',
+          description: 'Descripción',
+          photos: 'Imágenes adjuntas ({count})',
+          expandPhoto: 'Ampliar imagen'
+        },
+        client: {
+          title: 'Detalles del cliente',
+          reference: 'Referencia del cliente',
+          email: 'Email',
+          phone: 'Teléfono'
+        },
+        status: {
+          title: 'Estado de la incidencia',
+          current: 'Estado actual',
+          change: 'Cambiar estado',
+          save: 'Guardar estado',
+          saved: 'Estado actualizado'
+        },
+        photosModal: {
+          title: 'Imagen adjunta',
+          counter: '{current} de {total}',
+          previous: 'Imagen anterior',
+          next: 'Imagen siguiente'
+        }
       },
       table: {
         client: 'Cliente',
