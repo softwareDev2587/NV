@@ -11,9 +11,6 @@ export const useIncidents = () => {
   const limit = ref(10)
   const loading = ref(false)
   const client = ref('')
-  const phoneNumber = ref('')
-  const dateFrom = ref('')
-  const dateTo = ref('')
   const statusFilter = ref<IncidentStatus | 'all'>('all')
   const repository = incidentRepository()
 
@@ -22,9 +19,6 @@ export const useIncidents = () => {
       page: page.value,
       limit: limit.value,
       client: client.value.trim() || undefined,
-      phoneNumber: phoneNumber.value.trim() || undefined,
-      dateFrom: dateFrom.value || undefined,
-      dateTo: dateTo.value || undefined,
       status: statusFilter.value === 'all' ? undefined : statusFilter.value
     }
   }
@@ -52,7 +46,7 @@ export const useIncidents = () => {
   }
 
   let filtersTimeout: NodeJS.Timeout
-  watch([client, phoneNumber, dateFrom, dateTo, statusFilter], () => {
+  watch([client, statusFilter], () => {
     clearTimeout(filtersTimeout)
     filtersTimeout = setTimeout(() => {
       page.value = 1
@@ -67,9 +61,6 @@ export const useIncidents = () => {
     limit,
     loading,
     client,
-    phoneNumber,
-    dateFrom,
-    dateTo,
     statusFilter,
     fetchIncidents
   }

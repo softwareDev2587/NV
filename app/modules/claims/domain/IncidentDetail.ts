@@ -18,11 +18,12 @@ export type IncidentDetail = {
   description: string
   photos: IncidentPhoto[]
   client: {
+    idClient: number
     name: string
-    companyName: string
-    reference: string
+    businessName: string
+    cif: string
     email: string
-    phoneNumber: string
+    phone: string | null
   }
 }
 
@@ -42,11 +43,12 @@ export const buildIncidentDetail = (dto: IncidentDetailDto): IncidentDetail => {
     description: dto.description,
     photos: dto.photos.map((photo) => buildIncidentPhoto(photo)),
     client: {
+      idClient: dto.client.idClient,
       name: dto.client.name,
-      companyName: dto.client.companyName,
-      reference: dto.client.reference,
+      businessName: dto.client.businessName,
+      cif: dto.client.cif,
       email: dto.client.email,
-      phoneNumber: dto.client.phoneNumber
+      phone: dto.client.phone
     }
   }
 }

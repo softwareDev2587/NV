@@ -10,19 +10,35 @@
     <div class="flex items-center gap-3">
       <UAvatar :alt="client.name" size="lg" />
       <div class="min-w-0">
+        <p class="text-muted text-xs font-medium tracking-wide uppercase">
+          {{ t('claims.incidents.detail.client.name') }}
+        </p>
         <p class="truncate font-semibold">{{ client.name }}</p>
-        <p class="text-muted truncate text-sm">{{ client.companyName }}</p>
+        <p class="text-muted mt-1 text-xs font-medium tracking-wide uppercase">
+          {{ t('claims.incidents.detail.client.businessName') }}
+        </p>
+        <p class="text-muted truncate text-sm">{{ client.businessName }}</p>
       </div>
     </div>
 
     <div class="mt-6 space-y-4">
       <div>
         <p class="text-muted text-xs font-medium tracking-wide uppercase">
-          {{ t('claims.incidents.detail.client.reference') }}
+          {{ t('claims.incidents.detail.client.idClient') }}
         </p>
         <p class="mt-1 flex items-center gap-2 text-sm">
           <UIcon name="i-lucide-hash" class="text-muted size-4" />
-          {{ client.reference }}
+          {{ client.idClient }}
+        </p>
+      </div>
+
+      <div>
+        <p class="text-muted text-xs font-medium tracking-wide uppercase">
+          {{ t('claims.incidents.detail.client.cif') }}
+        </p>
+        <p class="mt-1 flex items-center gap-2 text-sm">
+          <UIcon name="i-lucide-id-card" class="text-muted size-4" />
+          {{ client.cif }}
         </p>
       </div>
 
@@ -44,12 +60,17 @@
           {{ t('claims.incidents.detail.client.phone') }}
         </p>
         <a
+          v-if="client.phone"
           :href="`tel:${phoneHref}`"
           class="hover:text-primary mt-1 flex items-center gap-2 text-sm hover:underline"
         >
           <UIcon name="i-lucide-phone" class="text-muted size-4" />
-          {{ client.phoneNumber }}
+          {{ client.phone }}
         </a>
+        <p v-else class="mt-1 flex items-center gap-2 text-sm">
+          <UIcon name="i-lucide-phone" class="text-muted size-4" />
+          -
+        </p>
       </div>
     </div>
   </UCard>
@@ -64,5 +85,5 @@ const { client } = defineProps<{
 
 const { t } = useI18n()
 
-const phoneHref = computed(() => client.phoneNumber.replace(/[^\d+]/g, ''))
+const phoneHref = computed(() => client.phone?.replace(/[^\d+]/g, '') ?? '')
 </script>

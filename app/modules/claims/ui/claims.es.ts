@@ -91,7 +91,10 @@ export default {
         },
         client: {
           title: 'Detalles del cliente',
-          reference: 'Referencia del cliente',
+          idClient: 'ID Cliente',
+          name: 'Nombre comercial',
+          businessName: 'Razón social',
+          cif: 'CIF',
           email: 'Email',
           phone: 'Teléfono'
         },
@@ -110,17 +113,17 @@ export default {
         }
       },
       table: {
-        client: 'Cliente',
-        phoneNumber: 'Teléfono',
+        incidentNumber: 'N.º de incidencia',
+        idClient: 'ID Cliente',
+        name: 'Nombre comercial',
+        businessName: 'Razón social',
+        cif: 'CIF',
+        phone: 'Teléfono',
         createdAt: 'Fecha de incidencia',
-        status: 'Estado',
-        open: 'Ver detalle'
+        status: 'Estado'
       },
       filters: {
-        clientPlaceholder: 'Buscar cliente...',
-        phonePlaceholder: 'Buscar teléfono...',
-        dateFrom: 'Desde',
-        dateTo: 'Hasta',
+        clientPlaceholder: 'Buscar por ID, nombre, razón social o CIF...',
         allStatuses: 'Todos los estados'
       },
       statuses: {
