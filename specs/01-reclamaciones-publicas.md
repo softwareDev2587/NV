@@ -83,12 +83,12 @@ type IncidentDraft = { description: string; photos: File[] }
 
 Catálogo mock (fijo para todo albarán válido), tomado del diseño:
 
-| id | name | reference | units |
-|---|---|---|---|
-| 1 | Aceite de oliva virgen extra 5L | AOV-500 | 4 |
-| 2 | Jamón ibérico de cebo loncheado | JB-100 | 10 |
-| 3 | Queso manchego curado 3kg | QMC-300 | 2 |
-| 4 | Anchoas del Cantábrico 00 | ANC-050 | 12 |
+| id  | name                            | reference | units |
+| --- | ------------------------------- | --------- | ----- |
+| 1   | Aceite de oliva virgen extra 5L | AOV-500   | 4     |
+| 2   | Jamón ibérico de cebo loncheado | JB-100    | 10    |
+| 3   | Queso manchego curado 3kg       | QMC-300   | 2     |
+| 4   | Anchoas del Cantábrico 00       | ANC-050   | 12    |
 
 Reglas: albarán vacío o que empiece por `0` → `DELIVERY_NOTE_NOT_FOUND`; `RMA-` + 6 dígitos aleatorios para el justificante.
 
@@ -143,12 +143,12 @@ Cada paso de UI se verifica con el MCP de Playwright sobre `pnpm dev` antes de c
 
 ## Risks
 
-| Risk | Mitigation |
-|---|---|
-| El contrato de `FormData` cambie al llegar el backend | Aislado en `claimRepository`, DTOs y paths; sin cambios en UI ni composable |
-| La regla demo "empieza por 0" llegue a producción | Vive solo en `claimMock.ts` y su copy en i18n; se elimina al desactivar el flag |
-| Memoria con fotos de 10 MB × 3 × N productos | Límite por fichero y máximo 3 por producto; compresión futura si hiciera falta |
-| Ruta pública sin rate limiting | Endpoint de verificación con validación/token en backend en la spec de acoplamiento |
+| Risk                                                  | Mitigation                                                                          |
+| ----------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| El contrato de `FormData` cambie al llegar el backend | Aislado en `claimRepository`, DTOs y paths; sin cambios en UI ni composable         |
+| La regla demo "empieza por 0" llegue a producción     | Vive solo en `claimMock.ts` y su copy en i18n; se elimina al desactivar el flag     |
+| Memoria con fotos de 10 MB × 3 × N productos          | Límite por fichero y máximo 3 por producto; compresión futura si hiciera falta      |
+| Ruta pública sin rate limiting                        | Endpoint de verificación con validación/token en backend en la spec de acoplamiento |
 
 ## What is **not** in this spec
 

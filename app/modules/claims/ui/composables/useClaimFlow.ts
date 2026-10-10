@@ -1,11 +1,12 @@
 import type { FetchError } from 'ofetch'
 import type { Error } from '~/modules/shared/infra/Error'
 import { claimRepository } from '../../infra'
-import type { ClaimProduct } from '../../domain'
+import { claimReasonRequiresPhotos, type ClaimProduct, type ClaimReason } from '../../domain'
 
 export type ClaimStep = 1 | 2 | 3 | 4
 
 export type IncidentDraft = {
+  incidentReasonId: string
   description: string
   photos: File[]
 }
@@ -20,11 +21,17 @@ export const useClaimFlow = () => {
   const step = ref<ClaimStep>(1)
   const deliveryNoteNumber = ref('')
   const products = ref<ClaimProduct[]>([])
+  const claimReasons = ref<ClaimReason[]>([])
   const selectedProductIds = ref<string[]>([])
   const incidentDrafts = ref<Record<string, IncidentDraft>>({})
   const trackingNumber = ref('')
   const loading = ref(false)
+  const reasonsLoading = ref(false)
+  const reasonsLoaded = ref(false)
   const hasError = ref(false)
+
+  const findReasonById = (incidentReasonId: string) =>
+    claimReasons.value.find((reason) => reason.id === incidentReasonId)
 
   const canContinueStep1 = computed(() => deliveryNoteNumber.value.trim().length > 0)
   const canContinueStep2 = computed(() => selectedProductIds.value.length > 0)
@@ -34,9 +41,15 @@ export const useClaimFlow = () => {
   const canSubmit = computed(
     () =>
       selectedProducts.value.length > 0 &&
-      selectedProducts.value.every(
-        (product) => (incidentDrafts.value[product.id]?.description.trim().length ?? 0) > 0
-      )
+      selectedProducts.value.every((product) => {
+        const draft = incidentDrafts.value[product.id]
+        if (!draft || draft.incidentReasonId.length === 0) return false
+
+        const reason = findReasonById(draft.incidentReasonId)
+        if (!reason || draft.description.trim().length === 0) return false
+
+        return !claimReasonRequiresPhotos(reason.incidentReason) || draft.photos.length > 0
+      })
   )
 
   watch(deliveryNoteNumber, () => {
@@ -67,12 +80,28 @@ export const useClaimFlow = () => {
     }
   }
 
+  const loadClaimReasons = async () => {
+    if (reasonsLoaded.value || reasonsLoading.value) return
+
+    reasonsLoading.value = true
+
+    try {
+      claimReasons.value = await repository.getClaimReasons()
+      reasonsLoaded.value = true
+    } catch (err) {
+      const error = err as FetchError<Error>
+      showError(error.data?.errorCode || '')
+    } finally {
+      reasonsLoading.value = false
+    }
+  }
+
   const toggleProduct = (productId: string) => {
     const index = selectedProductIds.value.indexOf(productId)
 
     if (index === -1) {
       selectedProductIds.value.push(productId)
-      incidentDrafts.value[productId] = { description: '', photos: [] }
+      incidentDrafts.value[productId] = { incidentReasonId: '', description: '', photos: [] }
       return
     }
 
@@ -80,6 +109,18 @@ export const useClaimFlow = () => {
     incidentDrafts.value = Object.fromEntries(
       Object.entries(incidentDrafts.value).filter(([id]) => id !== productId)
     )
+  }
+
+  const updateReason = (productId: string, incidentReasonId: string) => {
+    const draft = incidentDrafts.value[productId]
+    if (!draft) return
+
+    draft.incidentReasonId = incidentReasonId
+
+    const reason = findReasonById(incidentReasonId)
+    if (!reason || !claimReasonRequiresPhotos(reason.incidentReason)) {
+      draft.photos = []
+    }
   }
 
   const updateDescription = (productId: string, description: string) => {
@@ -112,6 +153,10 @@ export const useClaimFlow = () => {
 
   const goToStep = (target: ClaimStep) => {
     step.value = target
+
+    if (target === 3) {
+      loadClaimReasons()
+    }
   }
 
   const submitClaim = async () => {
@@ -124,6 +169,7 @@ export const useClaimFlow = () => {
         deliveryNoteNumber: deliveryNoteNumber.value.trim(),
         items: selectedProducts.value.map((product) => ({
           product,
+          incidentReasonId: incidentDrafts.value[product.id]?.incidentReasonId ?? '',
           description: incidentDrafts.value[product.id]?.description.trim() ?? '',
           photos: incidentDrafts.value[product.id]?.photos ?? []
         }))
@@ -153,17 +199,21 @@ export const useClaimFlow = () => {
     step,
     deliveryNoteNumber,
     products,
+    claimReasons,
     selectedProductIds,
     selectedProducts,
     incidentDrafts,
     trackingNumber,
     loading,
+    reasonsLoading,
     hasError,
     canContinueStep1,
     canContinueStep2,
     canSubmit,
     verifyDeliveryNote,
+    loadClaimReasons,
     toggleProduct,
+    updateReason,
     updateDescription,
     addPhotos,
     removePhoto,

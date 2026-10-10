@@ -1,10 +1,13 @@
 import {
   buildClaimProduct,
+  buildClaimReason,
   buildClaimReceipt,
   type ClaimProduct,
+  type ClaimReason,
   type ClaimReceipt
 } from '../domain'
 import type { DeliveryNoteDto } from './dto/DeliveryNoteDto'
+import type { ClaimReasonDto } from './dto/ClaimReasonDto'
 import type { ClaimReceiptDto } from './dto/ClaimReceiptDto'
 import type { VerifyDeliveryNoteQuery } from './queries/VerifyDeliveryNoteQuery'
 import type { SubmitClaimCommand } from './command/SubmitClaimCommand'
@@ -27,6 +30,16 @@ export const claimRepository = () => {
     return response.products.map((product) => buildClaimProduct(product))
   }
 
+  const getClaimReasons = async (): Promise<ClaimReason[]> => {
+    const response = useMocks
+      ? await claimMock.getClaimReasons()
+      : await $api<ClaimReasonDto[]>(CLAIMS_API_PATHS.claimReasons, {
+          method: 'GET'
+        })
+
+    return response.map((reason) => buildClaimReason(reason))
+  }
+
   const submitClaim = async (command: SubmitClaimCommand): Promise<ClaimReceipt> => {
     if (useMocks) {
       const response = await claimMock.submitClaim(command)
@@ -39,8 +52,9 @@ export const claimRepository = () => {
     formData.append(
       'items',
       JSON.stringify(
-        command.items.map(({ product, description }) => ({
+        command.items.map(({ product, incidentReasonId, description }) => ({
           productId: product.id,
+          incidentReasonId,
           description
         }))
       )
@@ -59,6 +73,7 @@ export const claimRepository = () => {
 
   return {
     verifyDeliveryNote,
+    getClaimReasons,
     submitClaim
   }
 }

@@ -30,6 +30,8 @@ export default {
       title: 'Cuéntanos qué ha pasado',
       subtitle: 'Una breve descripción y, si puedes, alguna foto.',
       productReference: 'Ref. {reference}',
+      reasonLabel: 'Motivo de la incidencia *',
+      reasonPlaceholder: 'Selecciona un motivo',
       descriptionLabel: 'Descripción de la incidencia *',
       descriptionPlaceholder: 'Ej. El envase llegó roto, faltan unidades...',
       attachPhotoCta: 'Hacer foto o elegir de galería',
@@ -37,6 +39,14 @@ export default {
       photoLimitError: 'Puedes adjuntar hasta 3 fotos por producto.',
       photoSizeError: 'Cada foto debe pesar menos de 10 MB.',
       submitCta: 'Enviar reclamación'
+    },
+    reasons: {
+      damaged_or_defective: 'Producto en mal estado o defectuoso',
+      incorrect_price: 'Precio erróneo',
+      incorrect_quantity: 'Cantidad o peso erróneo',
+      not_what_i_ordered: 'No es lo que había pedido',
+      product_has_not_arrived: 'El producto no ha llegado',
+      other_issue: 'Otra incidencia'
     },
     success: {
       title: 'Incidencia registrada',

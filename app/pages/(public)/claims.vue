@@ -36,8 +36,11 @@
       v-else-if="step === 3"
       :products="selectedProducts"
       :drafts="incidentDrafts"
+      :reasons="claimReasons"
+      :reasons-loading="reasonsLoading"
       :can-submit="canSubmit"
       :loading="loading"
+      @update:reason="updateReason"
       @update:description="updateDescription"
       @add-photos="addPhotos"
       @remove-photo="removePhoto"
@@ -61,17 +64,20 @@ const {
   step,
   deliveryNoteNumber,
   products,
+  claimReasons,
   selectedProductIds,
   selectedProducts,
   incidentDrafts,
   trackingNumber,
   loading,
+  reasonsLoading,
   hasError,
   canContinueStep1,
   canContinueStep2,
   canSubmit,
   verifyDeliveryNote,
   toggleProduct,
+  updateReason,
   updateDescription,
   addPhotos,
   removePhoto,
