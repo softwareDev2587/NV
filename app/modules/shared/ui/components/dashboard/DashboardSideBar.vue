@@ -63,11 +63,20 @@ const items = computed<NavigationMenuItem[][]>(() => {
   ]
 
   if (isAdmin.value || isCommercial.value) {
-    mainItems.splice(1, 0, {
-      label: t('sideBar.products'),
-      icon: 'i-lucide-package',
-      to: '/products'
-    })
+    mainItems.splice(
+      1,
+      0,
+      {
+        label: t('sideBar.products'),
+        icon: 'i-lucide-package',
+        to: '/products'
+      },
+      {
+        label: t('sideBar.budget'),
+        icon: 'i-lucide-message-square',
+        to: '/budgets/new'
+      }
+    )
   }
 
   if (isCommercial.value) {

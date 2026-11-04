@@ -33,7 +33,9 @@ export default defineNuxtConfig({
     public: {
       apiBase: '',
       googleMapsApiKey: '',
-      useClaimMocks: true
+      useClaimMocks: true,
+      // TODO: eliminar junto a app/modules/budgets/infra/mock cuando el backend exponga /budgets/catalog
+      useBudgetMocks: true
     }
   }
 })
