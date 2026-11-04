@@ -1,0 +1,62 @@
+<template>
+  <div class="overflow-x-auto">
+    <table class="w-full min-w-[56rem] text-sm">
+      <thead class="bg-elevated/50 text-muted text-xs whitespace-nowrap uppercase">
+        <tr>
+          <th class="px-2 py-2 text-left font-medium">{{ t('budgets.lines.columns.product') }}</th>
+          <th class="px-2 py-2 text-left font-medium">{{ t('budgets.lines.columns.quantity') }}</th>
+          <th class="px-2 py-2">
+            <span class="sr-only">{{ t('budgets.lines.columns.packaging') }}</span>
+          </th>
+          <th class="px-2 py-2 text-left font-medium">{{ t('budgets.lines.columns.price') }}</th>
+          <th class="px-2 py-2 text-left font-medium">
+            {{ t('budgets.lines.columns.erpDiscount') }}
+          </th>
+          <th class="px-2 py-2 text-left font-medium">
+            {{ t('budgets.lines.columns.discountPercent') }}
+          </th>
+          <th class="px-2 py-2 text-left font-medium">
+            {{ t('budgets.lines.columns.discountAmount') }}
+          </th>
+          <th class="px-2 py-2 text-right font-medium">
+            {{ t('budgets.lines.columns.subtotal') }}
+          </th>
+          <th class="px-2 py-2">
+            <span class="sr-only">{{ t('budgets.lines.columns.actions') }}</span>
+          </th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <BudgetLineRow
+          v-for="line in lines"
+          :key="line.productId"
+          :line="line"
+          :below-minimum="belowMinimumIds.has(line.productId)"
+          :over-stock="overStockIds.has(line.productId)"
+          @update="emit('update-line', line.productId, $event)"
+          @apply-price="emit('apply-price', line.productId, $event)"
+          @remove="emit('remove', line.productId)"
+        />
+      </tbody>
+    </table>
+  </div>
+</template>
+
+<script setup lang="ts">
+import type { BudgetLine, BudgetLinePatch } from '../../domain'
+
+defineProps<{
+  lines: BudgetLine[]
+  belowMinimumIds: Set<string>
+  overStockIds: Set<string>
+}>()
+
+const emit = defineEmits<{
+  (e: 'update-line', productId: string, patch: BudgetLinePatch): void
+  (e: 'apply-price', productId: string, price: number): void
+  (e: 'remove', productId: string): void
+}>()
+
+const { t } = useI18n()
+</script>

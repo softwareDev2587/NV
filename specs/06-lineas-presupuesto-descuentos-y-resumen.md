@@ -35,6 +35,7 @@ SPEC 05 deja la página con la cabecera y el catálogo, pero sin líneas. Esta s
   - La fila errónea va en rojo, con el mensaje «Precio por debajo del mínimo permitido».
   - Debajo de las líneas aparece el banner «N línea(s) por debajo del precio mínimo permitido / No se puede descargar ni enviar el presupuesto hasta corregirlas».
   - Si el descuento general es > 0 y hay errores, sus inputs se marcan en rojo con el mensaje «El descuento general está provocando precios bajo mínimo en N línea(s).».
+- Validación de stock: si la cantidad supera el stock, el input de cantidad y el tag de stock van en rojo, la fila se marca en rojo con «Cantidad superior al stock disponible (N)» y el banner añade «N línea(s) superan el stock disponible». Es un error que bloquea, igual que el de precio mínimo.
 - Resumen con Subtotal líneas, Dto. general (solo si es > 0), Base imponible, IVA (21%) y Total. El Total va en el color primario, o en rojo si hay errores.
 - Lógica de cálculo pura en `domain/`, sin dependencias de Nuxt.
 - Verificación de interfaz con el MCP de Playwright, reproduciendo los números de las capturas.
@@ -44,7 +45,6 @@ SPEC 05 deja la página con la cabecera y el catálogo, pero sin líneas. Esta s
 - Barra inferior con Ver, WhatsApp, Email, PDF y resumen compacto. El banner menciona el bloqueo, pero los botones no existen todavía.
 - Guardar o persistir el presupuesto (se pierde al recargar).
 - Refresco de precios ERP en tiempo real y el toast «Precios actualizados desde ERP».
-- Validar la cantidad contra el stock.
 - Tests automatizados.
 
 ## Data model
@@ -69,6 +69,7 @@ type BudgetLine = {
 
 // buildBudgetLine(product: BudgetCatalogProduct): BudgetLine
 // resolvePriceSource(price, rate): BudgetPriceSource  // 'rate' si price === rate (en céntimos)
+// exceedsStock(line): boolean  // quantity > stock
 
 // domain/budgetCalculations.ts
 type BudgetGeneralDiscount = { percent: number; amount: number }
@@ -80,6 +81,7 @@ type BudgetSummary = {
   vat: number
   total: number
   belowMinimumIds: Set<string> // productId de líneas bajo mínimo
+  overStockIds: Set<string> // productId de líneas con cantidad > stock
 }
 
 const BUDGET_VAT_RATE = 0.21
@@ -98,6 +100,7 @@ Fórmulas:
 - `taxableBase = linesSubtotal − generalDiscount`
 - `vat = taxableBase × 0.21`
 - `total = taxableBase + vat`
+- Una línea supera el stock si `quantity > stock`.
 - Los importes se redondean a 2 decimales solo al pintarlos (`formatCurrency`).
 
 Validación de inputs (se aplica en el composable):
@@ -107,6 +110,7 @@ Validación de inputs (se aplica en el composable):
 - Porcentajes: de 0 a 100.
 - Un valor vacío o inválido vuelve al último valor válido.
 - No se recorta el precio al mínimo: se permite escribirlo y se marca como error, igual que en el diseño.
+- Tampoco se recorta la cantidad al stock: se permite escribirla y se marca como error.
 
 ## Implementation plan
 
@@ -118,10 +122,10 @@ Validación de inputs (se aplica en el composable):
 2. `ui/composables/useBudgetLines.ts`:
    - Estado `lines` y `generalDiscount`.
    - `addProduct` (ignora duplicados), `removeLine`, `updateLine(productId, patch)` (con validación y `priceSource` recalculado) y `applyPrice(productId, price)`.
-   - Computados `summary`, `addedProductIds` y `belowMinimumCount`.
+   - Computados `summary`, `addedProductIds`, `belowMinimumCount`, `overStockCount` y `hasErrors`.
 3. i18n de líneas, popover, descuento general, resumen y errores en `budgets.es.ts`.
 4. `BudgetLinePricesPopover.vue` y `BudgetLinesTable.vue`: columnas, tag T/Libre, inputs, estado de error por fila y papelera.
-5. `BudgetGeneralDiscount.vue`, `BudgetSummary.vue` y `BudgetMinPriceAlert.vue` (`UAlert`, color error).
+5. `BudgetGeneralDiscount.vue`, `BudgetSummary.vue` y `BudgetErrorsAlert.vue` (`UAlert`, color error, una frase por tipo de error: mínimo y stock).
 6. Montar todo en `BudgetLinesPanel.vue`:
    - Estado vacío si no hay líneas.
    - Si hay líneas: tabla, descuento general, resumen y banner.
@@ -149,9 +153,16 @@ Validación de inputs (se aplica en el composable):
 - [ ] Con las líneas de 40,05 / 100 / 180 / 23,75 (subtotal 343,80 €), un descuento general de 100 €:
   - da Base 243,80 €, IVA 51,20 € y Total 295,00 €;
   - marca 3 líneas en error (todas menos la de 100 €).
+- [ ] Con todo el catálogo (subtotal 574,75 €), un descuento general de 100 € marca solo 3 líneas en error (Aceite 5L, Jamón y Chorizo): 100 € pesan un 17,4 % en cada línea y el resto tiene un 20 % de margen sobre el mínimo.
+- [ ] Jamón (stock 45) con cantidad 46:
+  - marca en rojo la fila, el input de cantidad y el tag de stock;
+  - muestra «Cantidad superior al stock disponible (45)»;
+  - el banner muestra «1 línea(s) superan el stock disponible» y el Total se pinta en rojo.
+- [ ] Con cantidad 45 desaparecen el error de stock y el banner.
+- [ ] Con un error de precio mínimo y otro de stock a la vez, el banner muestra las dos frases.
 - [ ] Los descuentos generales % y € se suman cuando los dos tienen valor.
 - [ ] Con descuento general a 0 no se muestra la fila «Dto. general» del resumen.
-- [ ] Con errores, el Total se pinta en rojo. Sin errores, en el color primario.
+- [ ] Con errores (de mínimo o de stock), el Total se pinta en rojo. Sin errores, en el color primario.
 - [ ] Al corregir los valores, desaparecen los errores, el banner y el mensaje del descuento general.
 - [ ] La papelera elimina la línea y el producto vuelve a mostrar `+` en el catálogo. Al quitar la última línea vuelve el estado vacío.
 - [ ] No se aceptan cantidades < 1 ni decimales, ni porcentajes fuera de 0–100, ni importes negativos.
@@ -165,13 +176,14 @@ Validación de inputs (se aplica en el composable):
 - **Sí:** el tag «T» solo aparece si el precio coincide con la tarifa. Cualquier otro precio, aunque venga de Máx, Mín o Moda, es «Libre».
 - **Sí:** los descuentos generales % y € se acumulan (`subtotal × % + €`).
 - **Sí:** el descuento general se reparte en proporción al subtotal de cada línea para validar el mínimo, y la validación compara el neto unitario redondeado a céntimos. Reproduce las capturas 9, 10 y 12.
+- **Sí (confirmado tras la revisión):** se mantiene el reparto proporcional del Dto. general €. Con más líneas, el mismo importe pesa menos en cada una, así que las líneas con margen suficiente pueden dejar de fallar. Es el comportamiento esperado, no un fallo.
+- **Sí (añadido tras la revisión):** una cantidad superior al stock es un error que bloquea, igual que el de precio mínimo. Se permite escribirla y se marca, sin recortar.
 - **Sí:** se permite escribir un precio bajo mínimo y se marca como error (no se recorta), como en el diseño. La regla «nunca por debajo del mínimo» se hará cumplir bloqueando las acciones de enviar y descargar en su spec.
 - **Sí:** el banner de error incluye ya el texto «No se puede descargar ni enviar…», aunque esas acciones lleguen más adelante.
 - **Sí:** IVA fijo del 21 % (`BUDGET_VAT_RATE`), como en el diseño.
 - **Sí:** cálculos en funciones puras de `domain/`, para poder probarlas sin Nuxt.
 - **Sí:** estado del presupuesto en un composable instanciado en la página. Sin store global, porque solo lo usa esta vista.
 - **No:** persistencia ni recuperación del presupuesto al recargar.
-- **No:** validar la cantidad contra el stock.
 - **No:** barra inferior con resumen compacto y acciones.
 
 ## Risks
@@ -188,5 +200,4 @@ Validación de inputs (se aplica en el composable):
 - Ver, WhatsApp, Email, PDF y la barra de resumen inferior.
 - Persistencia del presupuesto.
 - Precios ERP en tiempo real.
-- Validación contra el stock.
 - Tests automatizados.
