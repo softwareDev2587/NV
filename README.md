@@ -88,7 +88,7 @@ Edita `.env.local` con tus configuraciones:
 NUXT_PUBLIC_API_BASE=https://tu-backend.com/api
 
 # Password para encriptar sesiones (mínimo 32 caracteres)
-NUXT_SESSION_PASSWORD=tu-secret-key-min-32-caracteres-muy-largo
+NUXT_APP_SECRET=genera-uno-con-openssl-rand-base64-32
 ```
 
 > ⚠️ **Importante**: Para una configuración detallada del sistema de autenticación, consulta el archivo [AUTH_README.md](./AUTH_README.md)
@@ -298,7 +298,7 @@ Asegúrate de configurar estas variables en tu servidor de producción:
 
 ```bash
 NUXT_PUBLIC_API_BASE=https://tu-backend-produccion.com/api
-NUXT_SESSION_PASSWORD=clave-secreta-muy-segura-min-32-caracteres
+NUXT_APP_SECRET=genera-uno-con-openssl-rand-base64-32
 ```
 
 ### Construcción
