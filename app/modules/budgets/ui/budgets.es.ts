@@ -78,6 +78,36 @@ export default {
       belowMinimum: '{count} línea(s) por debajo del precio mínimo permitido',
       overStock: '{count} línea(s) superan el stock disponible',
       description: 'No se puede descargar ni enviar el presupuesto hasta corregirlas'
+    },
+    export: {
+      view: 'Ver',
+      email: 'Email',
+      pdf: 'PDF',
+      download: 'Descargar PDF',
+      close: 'Cerrar',
+      previewTitle: 'Vista previa del presupuesto',
+      blocked: {
+        noLines: 'Añade productos al presupuesto para poder exportarlo',
+        hasErrors: 'Corrige los errores del presupuesto para poder exportarlo',
+        noClient: 'Selecciona un cliente para poder exportar el presupuesto'
+      },
+      compactSummary: {
+        subtotal: 'Subtotal',
+        taxableBase: 'Base',
+        vat: 'IVA',
+        total: 'Total'
+      },
+      pdfTexts: {
+        client: 'Cliente',
+        date: 'Fecha',
+        validUntil: 'Válido hasta',
+        attention: 'A la atención de'
+      },
+      emailSubject: 'Presupuesto Nicolás y Valero - {client}',
+      emailBody:
+        'Hola,\n\nTe adjunto el presupuesto de Nicolás y Valero por un total de {total}, válido hasta el {validUntil}.\n\nUn saludo.',
+      emailToast: 'Se ha descargado el PDF. Adjúntalo al correo antes de enviarlo',
+      generationError: 'No se ha podido generar el PDF del presupuesto'
     }
   }
 }

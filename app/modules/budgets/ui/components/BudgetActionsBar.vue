@@ -1,0 +1,94 @@
+<template>
+  <div class="flex w-full items-center justify-between gap-3">
+    <dl class="flex items-center gap-4 text-xs">
+      <div
+        v-for="item in compactItems"
+        :key="item.label"
+        class="hidden items-baseline gap-1 sm:flex"
+      >
+        <dt class="text-muted">{{ item.label }}</dt>
+        <dd class="font-medium">{{ formatCurrency(item.value) }}</dd>
+      </div>
+      <USeparator orientation="vertical" class="hidden h-6 sm:block" />
+      <div class="flex items-baseline gap-2">
+        <dt class="text-muted uppercase">{{ t('budgets.export.compactSummary.total') }}</dt>
+        <dd class="text-lg font-bold sm:text-xl" :class="hasErrors ? 'text-error' : 'text-primary'">
+          {{ formatCurrency(summary.total) }}
+        </dd>
+      </div>
+    </dl>
+
+    <!-- Los botones desactivados no reciben hover: el tooltip va sobre el contenedor.
+         En móvil los botones son solo icono para que la barra no desborde. -->
+    <UTooltip :text="blockMessage" :disabled="!blockReason">
+      <div class="flex shrink-0 items-center gap-2">
+        <UButton
+          icon="i-lucide-eye"
+          :aria-label="t('budgets.export.view')"
+          color="neutral"
+          variant="outline"
+          :disabled="isDisabled('view')"
+          :loading="loadingAction === 'view'"
+          @click="emit('view')"
+        >
+          <span class="hidden sm:inline">{{ t('budgets.export.view') }}</span>
+        </UButton>
+        <UButton
+          icon="i-lucide-mail"
+          :aria-label="t('budgets.export.email')"
+          color="neutral"
+          variant="outline"
+          :disabled="isDisabled('email')"
+          :loading="loadingAction === 'email'"
+          @click="emit('email')"
+        >
+          <span class="hidden sm:inline">{{ t('budgets.export.email') }}</span>
+        </UButton>
+        <UButton
+          icon="i-lucide-download"
+          :aria-label="t('budgets.export.pdf')"
+          :disabled="isDisabled('download')"
+          :loading="loadingAction === 'download'"
+          @click="emit('download')"
+        >
+          <span class="hidden sm:inline">{{ t('budgets.export.pdf') }}</span>
+        </UButton>
+      </div>
+    </UTooltip>
+  </div>
+</template>
+
+<script setup lang="ts">
+import type { BudgetExportBlockReason, BudgetSummary } from '../../domain'
+import type { BudgetPdfAction } from '../composables/useBudgetPdf'
+import { formatCurrency } from '~/modules/shared/utils/currency'
+
+const props = defineProps<{
+  summary: BudgetSummary
+  hasErrors: boolean
+  blockReason: BudgetExportBlockReason | null
+  loadingAction: BudgetPdfAction | null
+}>()
+
+const emit = defineEmits<{
+  view: []
+  email: []
+  download: []
+}>()
+
+const { t } = useI18n()
+
+const compactItems = computed(() => [
+  { label: t('budgets.export.compactSummary.subtotal'), value: props.summary.linesSubtotal },
+  { label: t('budgets.export.compactSummary.taxableBase'), value: props.summary.taxableBase },
+  { label: t('budgets.export.compactSummary.vat'), value: props.summary.vat }
+])
+
+const blockMessage = computed(() =>
+  props.blockReason ? t(`budgets.export.blocked.${props.blockReason}`) : ''
+)
+
+// Mientras se genera un PDF, el resto de acciones también se bloquean.
+const isDisabled = (action: BudgetPdfAction) =>
+  !!props.blockReason || (props.loadingAction !== null && props.loadingAction !== action)
+</script>
