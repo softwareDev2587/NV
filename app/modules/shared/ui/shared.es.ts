@@ -3,6 +3,7 @@ export default {
     users: 'Usuarios',
     clients: 'Clientes',
     products: 'Productos',
+    budget: 'Generar Presupuesto',
     maps: 'Prospección',
     incidents: 'Incidencias',
     commercialManagement: 'Gestión Comercial',
