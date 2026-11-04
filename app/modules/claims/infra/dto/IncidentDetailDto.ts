@@ -22,10 +22,11 @@ export type IncidentDetailDto = {
   description: string
   photos: IncidentPhotoDto[]
   client: {
-    name: string
-    companyName: string
-    reference: string
+    idClient: number
+    name: string // nombre comercial
+    businessName: string // razón social
+    cif: string
     email: string
-    phoneNumber: string
+    phone: string | null
   }
 }

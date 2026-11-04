@@ -4,24 +4,7 @@
       v-model="client"
       icon="i-heroicons-magnifying-glass"
       :placeholder="t('claims.incidents.filters.clientPlaceholder')"
-      class="w-52"
-    />
-    <UInput
-      v-model="phoneNumber"
-      :placeholder="t('claims.incidents.filters.phonePlaceholder')"
-      class="w-44"
-    />
-    <UInput
-      v-model="dateFrom"
-      type="date"
-      :placeholder="t('claims.incidents.filters.dateFrom')"
-      class="w-40"
-    />
-    <UInput
-      v-model="dateTo"
-      type="date"
-      :placeholder="t('claims.incidents.filters.dateTo')"
-      class="w-40"
+      class="w-72"
     />
     <USelect
       v-model="status"
@@ -67,9 +50,6 @@ const props = defineProps<{
 }>()
 
 const client = defineModel<string>('client')
-const phoneNumber = defineModel<string>('phoneNumber')
-const dateFrom = defineModel<string>('dateFrom')
-const dateTo = defineModel<string>('dateTo')
 const status = defineModel<IncidentStatus | 'all'>('status')
 
 const emit = defineEmits<{
@@ -77,7 +57,6 @@ const emit = defineEmits<{
 }>()
 
 const { t } = useI18n()
-const UButton = resolveComponent('UButton')
 const UAvatar = resolveComponent('UAvatar')
 
 const currentPage = computed({
@@ -103,30 +82,50 @@ const onSelect = (_event: Event, row: TableRow<Incident>) => {
 
 const columns = computed<TableColumn<Incident>[]>(() => [
   {
-    accessorKey: 'clientName',
-    header: t('claims.incidents.table.client'),
+    accessorKey: 'incidentNumber',
+    header: t('claims.incidents.table.incidentNumber'),
+    cell: ({ row }) => h('span', { class: 'font-medium' }, row.original.incidentNumber)
+  },
+  {
+    accessorKey: 'client.idClient',
+    header: t('claims.incidents.table.idClient')
+  },
+  {
+    accessorKey: 'client.name',
+    header: t('claims.incidents.table.name'),
     cell: ({ row }) => {
       return h('div', { class: 'flex items-center gap-3' }, [
         h(UAvatar, {
-          alt: row.original.clientName,
+          alt: row.original.client.name,
           size: 'sm'
         }),
-        h('span', { class: 'font-medium' }, row.original.clientName)
+        h('span', { class: 'font-medium' }, row.original.client.name)
       ])
     }
   },
   {
-    accessorKey: 'clientPhoneNumber',
-    header: t('claims.incidents.table.phoneNumber'),
+    accessorKey: 'client.businessName',
+    header: t('claims.incidents.table.businessName')
+  },
+  {
+    accessorKey: 'client.cif',
+    header: t('claims.incidents.table.cif')
+  },
+  {
+    accessorKey: 'client.phone',
+    header: t('claims.incidents.table.phone'),
     cell: ({ row }) => {
-      const phoneNumber = row.getValue('clientPhoneNumber') as string
+      const phone = row.original.client.phone
+
+      if (!phone) return h('span', {}, '-')
+
       return h(
         'a',
         {
-          href: `tel:${phoneNumber}`,
+          href: `tel:${phone}`,
           class: 'hover:underline'
         },
-        phoneNumber
+        phone
       )
     }
   },
@@ -139,21 +138,6 @@ const columns = computed<TableColumn<Incident>[]>(() => [
     accessorKey: 'status',
     header: t('claims.incidents.table.status'),
     cell: ({ row }) => h(IncidentStatusBadge, { status: row.original.status })
-  },
-  {
-    id: 'chevron',
-    // El header vacío ('') produce hydration mismatch: se usa un span accesible
-    header: () => h('span', { class: 'sr-only' }, t('claims.incidents.table.open')),
-    cell: ({ row }) => {
-      return h(UButton, {
-        icon: 'i-lucide-chevron-right',
-        size: 'sm',
-        color: 'neutral',
-        variant: 'ghost',
-        'aria-label': t('claims.incidents.table.open'),
-        onClick: () => goToDetail(row.original)
-      })
-    }
   }
 ])
 </script>

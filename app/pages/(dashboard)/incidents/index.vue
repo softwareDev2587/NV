@@ -7,9 +7,6 @@
       <template #body>
         <IncidentsTable
           v-model:client="client"
-          v-model:phone-number="phoneNumber"
-          v-model:date-from="dateFrom"
-          v-model:date-to="dateTo"
           v-model:status="statusFilter"
           :incidents="incidents"
           :loading="loading"
@@ -41,19 +38,8 @@ useHead({
   title: t('claims.incidents.page.title')
 })
 
-const {
-  incidents,
-  fetchIncidents,
-  loading,
-  page,
-  limit,
-  total,
-  client,
-  phoneNumber,
-  dateFrom,
-  dateTo,
-  statusFilter
-} = useIncidents()
+const { incidents, fetchIncidents, loading, page, limit, total, client, statusFilter } =
+  useIncidents()
 
 onMounted(async () => {
   await fetchIncidents()

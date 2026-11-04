@@ -3,9 +3,6 @@ import type { IncidentStatusDto } from '../dto'
 export type IncidentsQuery = {
   page?: number
   limit?: number
-  client?: string
-  phoneNumber?: string
-  dateFrom?: string // YYYY-MM-DD
-  dateTo?: string // YYYY-MM-DD
+  client?: string // búsqueda única: idClient, nombre comercial, razón social o CIF
   status?: IncidentStatusDto
 }

@@ -1,5 +1,5 @@
 import type { IncidentDetailDto, IncidentPhotoDto } from '../dto/IncidentDetailDto'
-import type { IncidentsDto, IncidentStatusDto } from '../dto/IncidentDto'
+import type { IncidentDto, IncidentsDto, IncidentStatusDto } from '../dto/IncidentDto'
 import type { IncidentsQuery } from '../queries/IncidentsQuery'
 import type { UpdateIncidentStatusCommand } from '../command/UpdateIncidentStatusCommand'
 
@@ -9,11 +9,12 @@ const INCIDENTS_PATH = '/claims/incidents'
 const VALID_STATUSES: IncidentStatusDto[] = ['pending', 'in_progress', 'rejected', 'closed']
 
 type MockClient = {
+  idClient: number
   name: string
-  companyName: string
-  reference: string
+  businessName: string
+  cif: string
   email: string
-  phoneNumber: string
+  phone: string | null
 }
 
 type MockIncident = {
@@ -51,39 +52,44 @@ type SeedRow = {
 
 const CLIENTS: Record<string, MockClient> = {
   'Sabor Andaluz': {
+    idClient: 552,
     name: 'Sabor Andaluz',
-    companyName: 'SABOR ANDALUZ, C.B.',
-    reference: 'CLI-00552',
+    businessName: 'SABOR ANDALUZ, C.B.',
+    cif: 'E-30012345',
     email: 'pedidos@example.com',
-    phoneNumber: '968 080 770'
+    phone: '968 080 770'
   },
   'Hostelería El Roble': {
+    idClient: 417,
     name: 'Hostelería El Roble',
-    companyName: 'HOSTELERÍA EL ROBLE, S.L.',
-    reference: 'CLI-00417',
+    businessName: 'HOSTELERÍA EL ROBLE, S.L.',
+    cif: 'B-29456789',
     email: 'compras@elroble.example',
-    phoneNumber: '952 210 334'
+    phone: '952 210 334'
   },
   'Distribuciones Marbella': {
+    idClient: 398,
     name: 'Distribuciones Marbella',
-    companyName: 'DISTRIBUCIONES MARBELLA, S.L.U.',
-    reference: 'CLI-00398',
+    businessName: 'DISTRIBUCIONES MARBELLA, S.L.U.',
+    cif: 'B-29873456',
     email: 'pedidos@dmarbella.example',
-    phoneNumber: '951 448 902'
+    phone: '951 448 902'
   },
   'Supermercados La Vega': {
+    idClient: 312,
     name: 'Supermercados La Vega',
-    companyName: 'SUPERMERCADOS LA VEGA, S.A.',
-    reference: 'CLI-00312',
+    businessName: 'SUPERMERCADOS LA VEGA, S.A.',
+    cif: 'A-18056789',
     email: 'central@lavega.example',
-    phoneNumber: '958 667 201'
+    phone: '958 667 201'
   },
   'Restaurante Puerto Azul': {
+    idClient: 471,
     name: 'Restaurante Puerto Azul',
-    companyName: 'PUERTO AZUL HOSTELERÍA, S.L.',
-    reference: 'CLI-00471',
+    businessName: 'PUERTO AZUL HOSTELERÍA, S.L.',
+    cif: 'B-04012345',
     email: 'cocina@puertoazul.example',
-    phoneNumber: '950 334 118'
+    phone: '950 334 118'
   }
 }
 
@@ -366,21 +372,13 @@ const incidents: MockIncident[] = SEED.map((row) => ({
   photos: buildPhotos(row.photoCount)
 }))
 
-// Día local en formato YYYY-MM-DD: los filtros desde/hasta comparan por día inclusivo.
-const toLocalDay = (date: Date): string => {
-  const month = String(date.getMonth() + 1).padStart(2, '0')
-  const day = String(date.getDate()).padStart(2, '0')
-  return `${date.getFullYear()}-${month}-${day}`
-}
-
-const toIncidentDto = (incident: MockIncident) => {
+const toIncidentDto = (incident: MockIncident): IncidentDto => {
   return {
     id: incident.id,
     incidentNumber: incident.incidentNumber,
-    clientName: incident.client.name,
-    clientPhoneNumber: incident.client.phoneNumber,
     createdAt: incident.createdAt.toISOString(),
-    status: incident.status
+    status: incident.status,
+    client: { ...incident.client }
   }
 }
 
@@ -427,19 +425,18 @@ export const incidentMock = {
     const page = query.page && query.page > 0 ? query.page : 1
     const limit = query.limit && query.limit > 0 ? query.limit : 10
     const client = query.client?.trim().toLowerCase()
-    const phoneNumber = query.phoneNumber?.trim()
-    const dateFrom = query.dateFrom?.trim()
-    const dateTo = query.dateTo?.trim()
     const status = query.status
 
     const filtered = incidents
       .filter((incident) => {
-        if (client && !incident.client.name.toLowerCase().includes(client)) return false
-        if (phoneNumber && !incident.client.phoneNumber.includes(phoneNumber)) return false
-
-        const day = toLocalDay(incident.createdAt)
-        if (dateFrom && day < dateFrom) return false
-        if (dateTo && day > dateTo) return false
+        if (client) {
+          const matchesClient =
+            String(incident.client.idClient).includes(client) ||
+            incident.client.name.toLowerCase().includes(client) ||
+            incident.client.businessName.toLowerCase().includes(client) ||
+            incident.client.cif.toLowerCase().includes(client)
+          if (!matchesClient) return false
+        }
 
         if (status && incident.status !== status) return false
 
