@@ -13,8 +13,19 @@
         />
 
         <div class="grid grid-cols-1 gap-4 lg:grid-cols-[18rem_minmax(0,1fr)]">
-          <BudgetCatalog :added-product-ids="addedProductIds" />
-          <BudgetLinesPanel />
+          <BudgetCatalog :added-product-ids="addedProductIds" @add="addProduct" />
+          <BudgetLinesPanel
+            :lines="lines"
+            :general-discount="generalDiscount"
+            :summary="summary"
+            :below-minimum-count="belowMinimumCount"
+            :over-stock-count="overStockCount"
+            :has-errors="hasErrors"
+            @update-line="updateLine"
+            @apply-price="applyPrice"
+            @remove="removeLine"
+            @update-general-discount="updateGeneralDiscount"
+          />
         </div>
       </template>
     </UDashboardPanel>
@@ -35,7 +46,18 @@ useHead({
 })
 
 const { client, date, validUntil, attention } = useBudgetHeader()
-
-// SPEC 06 conecta aquí las líneas del presupuesto y el evento `add` del catálogo.
-const addedProductIds = new Set<string>()
+const {
+  lines,
+  generalDiscount,
+  summary,
+  addedProductIds,
+  belowMinimumCount,
+  overStockCount,
+  hasErrors,
+  addProduct,
+  removeLine,
+  updateLine,
+  applyPrice,
+  updateGeneralDiscount
+} = useBudgetLines()
 </script>

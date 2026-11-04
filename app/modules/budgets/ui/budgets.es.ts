@@ -34,7 +34,50 @@ export default {
     },
     lines: {
       title: 'Líneas del presupuesto',
-      empty: 'Añade productos desde el catálogo para empezar'
+      empty: 'Añade productos desde el catálogo para empezar',
+      columns: {
+        product: 'Producto',
+        quantity: 'Cant.',
+        packaging: 'Empaquetado',
+        price: 'Precio',
+        erpDiscount: 'Dto ERP %',
+        discountPercent: 'Dto %',
+        discountAmount: 'Dto €',
+        subtotal: 'Subtotal',
+        actions: 'Acciones'
+      },
+      stock: 'Stock',
+      rateTag: 'T',
+      freeTag: 'Libre',
+      belowMinimum: 'Precio por debajo del mínimo permitido',
+      overStock: 'Cantidad superior al stock disponible ({stock})',
+      remove: 'Eliminar línea'
+    },
+    linePrices: {
+      show: 'Ver precios ERP',
+      title: 'Precios ERP (tiempo real)',
+      rate: 'Tarifa',
+      max: 'Máx',
+      min: 'Mín',
+      mode: 'Precio Moda',
+      mostAccepted: 'Más aceptado'
+    },
+    generalDiscount: {
+      percent: 'Descuento general %',
+      amount: 'Descuento general €',
+      belowMinimum: 'El descuento general está provocando precios bajo mínimo en {count} línea(s).'
+    },
+    summary: {
+      linesSubtotal: 'Subtotal líneas',
+      generalDiscount: 'Dto. general',
+      taxableBase: 'Base imponible',
+      vat: 'IVA ({rate}%)',
+      total: 'Total'
+    },
+    errorsAlert: {
+      belowMinimum: '{count} línea(s) por debajo del precio mínimo permitido',
+      overStock: '{count} línea(s) superan el stock disponible',
+      description: 'No se puede descargar ni enviar el presupuesto hasta corregirlas'
     }
   }
 }

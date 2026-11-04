@@ -7,6 +7,8 @@ Este documento es la referencia para el equipo de backend. Describe los **dos en
 
 El documento se puede leer sin los demás: incluye la autenticación, los errores, la semilla del mock y los tipos TypeScript.
 
+> Las reglas de negocio del presupuesto (cálculo de líneas, descuentos, precio mínimo, stock, IVA y redondeo), con ejemplos numéricos, están en [`docs/budgets-flujo-funcional.md`](./budgets-flujo-funcional.md).
+
 > El selector de cliente de la misma vista usa el endpoint de clientes que ya existe, `GET /prospecting-maps/clients?page&limit&name`. Este contrato no lo cambia.
 
 > **Estado actual:** el frontend funciona con mocks (`public.useBudgetMocks = true`, variable `NUXT_PUBLIC_USE_BUDGET_MOCKS`). Para usar el backend real basta con poner la variable a `false`. La UI no cambia. Hay un `TODO` para quitar el mock (`app/modules/budgets/infra/mock/budgetCatalogMock.ts`) cuando estos endpoints existan.
@@ -84,7 +86,7 @@ El backend tiene que aplicar este orden. El frontend no reordena, porque perder�
 | `format`      | `string \| null` | Cantidad en la que se vende, visible en el catálogo (`1Kg`, `tarro 350g`)            |
 | `packaging`   | `string \| null` | Empaquetado mostrado en la línea del presupuesto (`pieza aprox. 7kg`, `10 botellas`) |
 | `isPromotion` | `boolean`        | Producto en promoción; condiciona el orden                                           |
-| `stock`       | `number`         | Unidades disponibles                                                                 |
+| `stock`       | `number`         | Unidades disponibles; la cantidad de una línea no puede superarlo                    |
 | `erpDiscount` | `number`         | % de descuento ERP por defecto (0–100)                                               |
 | `prices.rate` | `number`         | Precio de tarifa (precio por defecto de la línea)                                    |
 | `prices.max`  | `number`         | Precio máximo                                                                        |
