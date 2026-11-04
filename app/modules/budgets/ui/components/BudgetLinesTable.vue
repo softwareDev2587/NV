@@ -1,5 +1,6 @@
 <template>
-  <div class="overflow-x-auto">
+  <!-- relative: los sr-only (absolute) de la cabecera quedan dentro del scroll de la tabla. -->
+  <div class="relative overflow-x-auto">
     <table class="w-full min-w-[56rem] text-sm">
       <thead class="bg-elevated/50 text-muted text-xs whitespace-nowrap uppercase">
         <tr>
