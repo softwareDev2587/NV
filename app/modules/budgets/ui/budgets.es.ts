@@ -35,6 +35,9 @@ export default {
       pendingClient: 'Pendiente de alta (a mi nombre)',
       pendingTag: 'Pendiente de alta',
       clearClient: 'Quitar cliente',
+      commercial: 'Comercial',
+      commercialPlaceholder: 'Selecciona un comercial',
+      commercialSearchPlaceholder: 'Buscar comercial…',
       date: 'Fecha',
       validUntil: 'Válido hasta (7 días)',
       attention: 'A la atención de',
@@ -45,7 +48,6 @@ export default {
       searchPlaceholder: 'Buscar producto...',
       allCategories: 'Todas las categorías',
       empty: 'No hay productos que coincidan con la búsqueda',
-      showPrices: 'Ver precios',
       add: 'Añadir al presupuesto',
       added: 'Añadido al presupuesto'
     },
@@ -53,8 +55,7 @@ export default {
       rate: 'Tarifa',
       max: 'Máximo',
       min: 'Mínimo',
-      mode: 'Precio moda',
-      stock: 'Stock'
+      mode: 'Precio moda'
     },
     lines: {
       title: 'Líneas del presupuesto',
@@ -70,11 +71,9 @@ export default {
         subtotal: 'Subtotal',
         actions: 'Acciones'
       },
-      stock: 'Stock',
       rateTag: 'T',
       freeTag: 'Libre',
       belowMinimum: 'Precio por debajo del mínimo permitido',
-      overStock: 'Cantidad superior al stock disponible ({stock})',
       remove: 'Eliminar línea'
     },
     linePrices: {
@@ -100,7 +99,6 @@ export default {
     },
     errorsAlert: {
       belowMinimum: '{count} línea(s) por debajo del precio mínimo permitido',
-      overStock: '{count} línea(s) superan el stock disponible',
       description: 'No se puede descargar ni enviar el presupuesto hasta corregirlas'
     },
     export: {
@@ -113,7 +111,8 @@ export default {
       blocked: {
         noLines: 'Añade productos al presupuesto para poder exportarlo',
         hasErrors: 'Corrige los errores del presupuesto para poder exportarlo',
-        noClient: 'Selecciona un cliente para poder exportar el presupuesto'
+        noClient: 'Selecciona un cliente para poder exportar el presupuesto',
+        noCommercial: 'Selecciona un comercial para poder exportar el presupuesto'
       },
       compactSummary: {
         subtotal: 'Subtotal',

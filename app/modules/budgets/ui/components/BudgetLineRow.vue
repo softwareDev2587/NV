@@ -2,23 +2,9 @@
   <tr class="border-default border-b last:border-b-0" :class="{ 'bg-error/10': hasError }">
     <td class="px-2 py-2">
       <p class="font-medium">{{ line.description }}</p>
-      <div class="mt-1 flex flex-wrap items-center gap-2">
-        <UBadge
-          :color="overStock ? 'error' : 'neutral'"
-          variant="outline"
-          size="sm"
-          :title="t('budgets.lines.stock')"
-        >
-          {{ line.stock }}
-        </UBadge>
-      </div>
       <p v-if="belowMinimum" class="text-error mt-1 flex items-center gap-1 text-xs">
         <UIcon name="i-lucide-triangle-alert" class="size-3.5" />
         {{ t('budgets.lines.belowMinimum') }}
-      </p>
-      <p v-if="overStock" class="text-error mt-1 flex items-center gap-1 text-xs">
-        <UIcon name="i-lucide-triangle-alert" class="size-3.5" />
-        {{ t('budgets.lines.overStock', { stock: line.stock }) }}
       </p>
     </td>
 
@@ -29,8 +15,6 @@
         :step="1"
         size="xs"
         class="w-16"
-        :color="overStock ? 'error' : 'primary'"
-        :highlight="overStock"
         :aria-label="t('budgets.lines.columns.quantity')"
         @update:model-value="emit('update', { quantity: $event })"
       />
@@ -126,7 +110,6 @@ import { formatCurrency } from '~/modules/shared/utils/currency'
 const props = defineProps<{
   line: BudgetLine
   belowMinimum: boolean
-  overStock: boolean
 }>()
 
 const emit = defineEmits<{
@@ -138,5 +121,5 @@ const emit = defineEmits<{
 const { t } = useI18n()
 
 const subtotal = computed(() => calculateLineSubtotal(props.line))
-const hasError = computed(() => props.belowMinimum || props.overStock)
+const hasError = computed(() => props.belowMinimum)
 </script>

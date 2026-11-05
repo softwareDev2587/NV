@@ -10,8 +10,6 @@
       <p class="text-muted truncate text-xs">{{ product.format }}</p>
     </div>
 
-    <BudgetCatalogPricesPopover :prices="product.prices" :stock="product.stock" />
-
     <UButton
       v-if="added"
       icon="i-lucide-check"

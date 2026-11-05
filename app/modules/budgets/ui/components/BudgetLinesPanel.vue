@@ -10,7 +10,6 @@
       <BudgetLinesTable
         :lines="lines"
         :below-minimum-ids="summary.belowMinimumIds"
-        :over-stock-ids="summary.overStockIds"
         @update-line="(productId, patch) => emit('update-line', productId, patch)"
         @apply-price="(productId, price) => emit('apply-price', productId, price)"
         @remove="emit('remove', $event)"
@@ -24,11 +23,7 @@
 
       <BudgetSummary :summary="summary" :has-errors="hasErrors" />
 
-      <BudgetErrorsAlert
-        v-if="hasErrors"
-        :below-minimum-count="belowMinimumCount"
-        :over-stock-count="overStockCount"
-      />
+      <BudgetErrorsAlert v-if="hasErrors" :below-minimum-count="belowMinimumCount" />
     </template>
   </UCard>
 </template>
@@ -46,7 +41,6 @@ defineProps<{
   generalDiscount: BudgetGeneralDiscount
   summary: BudgetSummary
   belowMinimumCount: number
-  overStockCount: number
   hasErrors: boolean
 }>()
 

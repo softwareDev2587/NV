@@ -7,6 +7,7 @@
       <template #body>
         <BudgetHeader
           v-model:client="client"
+          v-model:commercial="commercial"
           v-model:date="date"
           v-model:attention="attention"
           :valid-until="validUntil"
@@ -19,7 +20,6 @@
             :general-discount="generalDiscount"
             :summary="summary"
             :below-minimum-count="belowMinimumCount"
-            :over-stock-count="overStockCount"
             :has-errors="hasErrors"
             @update-line="updateLine"
             @apply-price="applyPrice"
@@ -71,14 +71,13 @@ useHead({
   title: t('budgets.page.title')
 })
 
-const { client, date, validUntil, attention } = useBudgetHeader()
+const { client, commercial, date, validUntil, attention } = useBudgetHeader()
 const {
   lines,
   generalDiscount,
   summary,
   addedProductIds,
   belowMinimumCount,
-  overStockCount,
   hasErrors,
   addProduct,
   removeLine,
@@ -92,7 +91,8 @@ const blockReason = computed(() =>
   resolveBudgetExportBlockReason({
     linesCount: lines.value.length,
     hasErrors: hasErrors.value,
-    client: client.value
+    client: client.value,
+    commercial: commercial.value
   })
 )
 
@@ -100,6 +100,7 @@ const budgetDocument = computed<BudgetDocument | null>(() => {
   if (blockReason.value || !client.value) return null
   return buildBudgetDocument({
     client: client.value,
+    commercialName: commercial.value?.label,
     pendingClientName: t('budgets.header.pendingTag'),
     date: date.value,
     validUntil: validUntil.value,
