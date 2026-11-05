@@ -6,6 +6,7 @@ import type { IncidentStatus } from './IncidentStatus'
 export type IncidentDetail = {
   id: string
   incidentNumber: string
+  deliveryNoteSeries: string
   deliveryNoteNumber: string
   createdAt: string
   status: IncidentStatus
@@ -19,24 +20,31 @@ export type IncidentDetail = {
   photos: IncidentPhoto[]
   client: {
     idClient: number
-    name: string
-    businessName: string
-    cif: string
-    email: string
+    name: string | null
+    businessName: string | null
+    cif: string | null
+    emails: string[]
     phone: string | null
   }
 }
+
+const splitEmails = (email: string | null): string[] =>
+  (email ?? '')
+    .split(';')
+    .map((part) => part.trim())
+    .filter(Boolean)
 
 export const buildIncidentDetail = (dto: IncidentDetailDto): IncidentDetail => {
   return {
     id: dto.id,
     incidentNumber: dto.incidentNumber,
+    deliveryNoteSeries: dto.deliveryNoteSeries,
     deliveryNoteNumber: dto.deliveryNoteNumber,
     createdAt: dto.createdAt,
     status: dto.status,
     product: {
-      name: dto.product.name,
-      reference: dto.product.reference,
+      name: dto.product.name.trim(),
+      reference: dto.product.reference.trim(),
       affectedUnits: dto.product.affectedUnits
     },
     incidentReason: dto.incidentReason,
@@ -47,7 +55,7 @@ export const buildIncidentDetail = (dto: IncidentDetailDto): IncidentDetail => {
       name: dto.client.name,
       businessName: dto.client.businessName,
       cif: dto.client.cif,
-      email: dto.client.email,
+      emails: splitEmails(dto.client.email),
       phone: dto.client.phone
     }
   }

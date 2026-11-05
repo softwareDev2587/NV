@@ -96,20 +96,22 @@ const columns = computed<TableColumn<Incident>[]>(() => [
     cell: ({ row }) => {
       return h('div', { class: 'flex items-center gap-3' }, [
         h(UAvatar, {
-          alt: row.original.client.name,
+          alt: row.original.client.name ?? row.original.client.businessName ?? '',
           size: 'sm'
         }),
-        h('span', { class: 'font-medium' }, row.original.client.name)
+        h('span', { class: 'font-medium' }, row.original.client.name ?? '-')
       ])
     }
   },
   {
     accessorKey: 'client.businessName',
-    header: t('claims.incidents.table.businessName')
+    header: t('claims.incidents.table.businessName'),
+    cell: ({ row }) => row.original.client.businessName ?? '-'
   },
   {
     accessorKey: 'client.cif',
-    header: t('claims.incidents.table.cif')
+    header: t('claims.incidents.table.cif'),
+    cell: ({ row }) => row.original.client.cif ?? '-'
   },
   {
     accessorKey: 'client.phone',
