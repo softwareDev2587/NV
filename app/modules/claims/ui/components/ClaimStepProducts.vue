@@ -2,10 +2,12 @@
   <div>
     <h1 class="text-3xl leading-tight font-bold uppercase">{{ $t('claims.step2.title') }}</h1>
     <p class="text-muted mt-3">
-      {{ $t('claims.step2.subtitle', { number: deliveryNoteNumber }) }}
+      {{ $t('claims.step2.subtitle', { series: deliveryNoteSeries, number: deliveryNoteNumber }) }}
     </p>
 
-    <div class="mt-8 flex flex-col gap-3">
+    <p v-if="products.length === 0" class="text-muted mt-8">{{ $t('claims.step2.empty') }}</p>
+
+    <div v-else class="mt-8 flex flex-col gap-3">
       <ClaimProductCard
         v-for="product in products"
         :key="product.id"
@@ -27,6 +29,7 @@ import type { ClaimProduct } from '../../domain'
 defineProps<{
   products: ClaimProduct[]
   selectedIds: string[]
+  deliveryNoteSeries: string
   deliveryNoteNumber: string
   canContinue: boolean
 }>()

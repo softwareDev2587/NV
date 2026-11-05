@@ -11,7 +11,9 @@
         :draft="drafts[product.id]!"
         :reasons="reasons"
         :reasons-loading="reasonsLoading"
+        :errors="fieldErrors[product.id]"
         @update:reason="emit('update:reason', product.id, $event)"
+        @update:affected-units="emit('update:affected-units', product.id, $event)"
         @update:description="emit('update:description', product.id, $event)"
         @add-photos="emit('add-photos', product.id, $event)"
         @remove-photo="emit('remove-photo', product.id, $event)"
@@ -32,12 +34,13 @@
 </template>
 
 <script setup lang="ts">
-import type { ClaimProduct, ClaimReason } from '../../domain'
+import type { ClaimFieldErrors, ClaimProduct, ClaimReason } from '../../domain'
 import type { IncidentDraft } from '../composables/useClaimFlow'
 
 defineProps<{
   products: ClaimProduct[]
   drafts: Record<string, IncidentDraft>
+  fieldErrors: ClaimFieldErrors
   reasons: ClaimReason[]
   reasonsLoading: boolean
   canSubmit: boolean
@@ -46,6 +49,7 @@ defineProps<{
 
 const emit = defineEmits<{
   'update:reason': [productId: string, incidentReasonId: string]
+  'update:affected-units': [productId: string, affectedUnits: number | null]
   'update:description': [productId: string, description: string]
   'add-photos': [productId: string, files: File[]]
   'remove-photo': [productId: string, index: number]

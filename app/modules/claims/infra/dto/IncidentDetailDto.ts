@@ -10,6 +10,7 @@ export type IncidentPhotoDto = {
 export type IncidentDetailDto = {
   id: string
   incidentNumber: string
+  deliveryNoteSeries: string
   deliveryNoteNumber: string
   createdAt: string
   status: IncidentStatusDto
@@ -23,10 +24,10 @@ export type IncidentDetailDto = {
   photos: IncidentPhotoDto[]
   client: {
     idClient: number
-    name: string // nombre comercial
-    businessName: string // razón social
-    cif: string
-    email: string
+    name: string | null // nombre comercial
+    businessName: string | null // razón social
+    cif: string | null
+    email: string | null // puede contener varias direcciones separadas por ';'
     phone: string | null
   }
 }

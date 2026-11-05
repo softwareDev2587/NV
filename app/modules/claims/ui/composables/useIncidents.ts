@@ -1,10 +1,8 @@
 import type { Incident, IncidentStatus } from '../../domain'
 import { incidentRepository, type IncidentsQuery } from '../../infra'
-import type { FetchError } from 'ofetch'
-import type { Error } from '~/modules/shared/infra/Error'
 
 export const useIncidents = () => {
-  const { showError } = useErrorToast()
+  const { showIncidentError } = useIncidentErrorToast()
   const incidents = ref<Incident[]>([])
   const total = ref(0)
   const page = ref(1)
@@ -21,12 +19,6 @@ export const useIncidents = () => {
       client: client.value.trim() || undefined,
       status: statusFilter.value === 'all' ? undefined : statusFilter.value
     }
-  }
-
-  const showIncidentError = (err: unknown) => {
-    const error = err as FetchError<Error>
-    const errorCode = error.data?.errorCode
-    showError(errorCode ? `claims.incidents.errors.${errorCode}` : '')
   }
 
   const fetchIncidents = async () => {

@@ -15,7 +15,8 @@
 
     <ClaimStepDeliveryNote
       v-if="step === 1"
-      v-model="deliveryNoteNumber"
+      v-model:series="deliveryNoteSeries"
+      v-model:number="deliveryNoteNumber"
       :loading="loading"
       :has-error="hasError"
       :can-continue="canContinueStep1"
@@ -26,7 +27,8 @@
       v-else-if="step === 2"
       :products="products"
       :selected-ids="selectedProductIds"
-      :delivery-note-number="deliveryNoteNumber"
+      :delivery-note-series="deliveryNote?.series ?? ''"
+      :delivery-note-number="deliveryNote?.number ?? ''"
       :can-continue="canContinueStep2"
       @toggle="toggleProduct"
       @continue="goToStep(3)"
@@ -36,11 +38,13 @@
       v-else-if="step === 3"
       :products="selectedProducts"
       :drafts="incidentDrafts"
+      :field-errors="fieldErrors"
       :reasons="claimReasons"
       :reasons-loading="reasonsLoading"
       :can-submit="canSubmit"
       :loading="loading"
       @update:reason="updateReason"
+      @update:affected-units="updateAffectedUnits"
       @update:description="updateDescription"
       @add-photos="addPhotos"
       @remove-photo="removePhoto"
@@ -62,12 +66,15 @@ useSeoMeta({
 
 const {
   step,
+  deliveryNoteSeries,
   deliveryNoteNumber,
+  deliveryNote,
   products,
   claimReasons,
   selectedProductIds,
   selectedProducts,
   incidentDrafts,
+  fieldErrors,
   trackingNumber,
   loading,
   reasonsLoading,
@@ -78,6 +85,7 @@ const {
   verifyDeliveryNote,
   toggleProduct,
   updateReason,
+  updateAffectedUnits,
   updateDescription,
   addPhotos,
   removePhoto,

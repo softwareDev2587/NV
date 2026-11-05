@@ -6,7 +6,7 @@ Documento de referencia para el equipo de backend. Describe los **tres endpoints
 
 > El flujo público de reclamaciones (`GET /claims/delivery-notes/verify`, `GET /claims/claim-reasons` y `POST /claims`) se documenta aparte, en [`docs/claims-endpoints.md`](./claims-endpoints.md).
 
-> Estado actual: el frontend está implementado con mocks (`public.useClaimMocks = true`). Al activar el backend real solo se cambia el adaptador del repositorio (`app/modules/claims/infra/incidentRepository.ts`); la UI no cambia.
+> Estado actual: el frontend usa el **backend real** por defecto (`public.useClaimMocks = false`). Los mocks son opcionales (`NUXT_PUBLIC_USE_CLAIM_MOCKS=true`) y solo cambian el adaptador del repositorio (`app/modules/claims/infra/incidentRepository.ts`); la UI no cambia. Contrato alineado con el backend final (SPEC 11).
 
 ---
 
@@ -37,8 +37,9 @@ type ErrorResponse = {
   timestamp: string // ISO 8601 UTC, ej. "2026-10-05T10:15:30.123Z"
   path: string // Ruta solicitada, ej. "/claims/incidents/1"
   method: string // "GET" | "PUT"
-  message: string // Mensaje legible para logs
+  message: string | string[] // Mensaje técnico para logs (la UI no lo muestra)
   errorCode: string // Clave estable que el frontend usa para i18n
+  errors?: Record<string, string[]> // Solo en 400 de validación: errores por campo
 }
 ```
 
@@ -57,18 +58,22 @@ Ejemplo:
 
 ### Códigos de error que la UI maneja hoy
 
-| `errorCode`               | HTTP sugerido | Momento                                              | Comportamiento en la UI                                                                                |
-| ------------------------- | ------------- | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| `INCIDENT_NOT_FOUND`      | `404`         | Incidencia inexistente (detalle y PUT)               | Toast «No encontramos esa incidencia»; en el detalle vuelve al listado                                 |
-| `INCIDENT_INVALID_STATUS` | `400`         | PUT con estado ausente o fuera de los cuatro válidos | Toast «El estado indicado no es válido»; el estado mostrado no cambia                                  |
-| `UNAUTHORIZED`            | `401`         | Sin token o sesión inválida/expirada                 | El plugin intenta refrescar el token; si falla, cierra la sesión y redirige a `/login`                 |
-| `FORBIDDEN`               | `403`         | Sesión válida, pero el rol no permite la operación   | El backend rechaza; la UI lo pinta como error de negocio                                               |
-| _(cualquier otro)_        | `4xx`/`5xx`   | Errores no contemplados                              | Toast mostrando el propio `errorCode` como texto (si no existe traducción, se pinta la clave tal cual) |
+| `errorCode`                        | HTTP sugerido | Momento                                                            | Comportamiento en la UI                                                                         |
+| ---------------------------------- | ------------- | ------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------- |
+| `INCIDENT_NOT_FOUND`               | `404`         | Incidencia inexistente (detalle y PUT)                             | Toast «La incidencia no existe o ha sido eliminada.»; en el detalle vuelve al listado           |
+| `INCIDENT_INVALID_STATUS`          | `400`         | PUT con estado ausente o fuera de los cuatro válidos               | Toast «El estado indicado no es válido»; el estado mostrado no cambia                           |
+| `error.nyv.common.unauthorized`    | `401`         | Sin token o sesión inválida/expirada                               | El plugin intenta refrescar el token; si falla, cierra la sesión y redirige a `/login`          |
+| `error.nyv.common.forbidden`       | `403`         | Rol sin permiso (`coordinator`, `read_only`, o no admin en el PUT) | Toast «No tienes permisos para realizar esta acción.»                                           |
+| `error.nyv.common.bad_request`     | `400`         | Parámetros de query inválidos (p. ej. `limit` fuera de 1–100)      | Toast «Validación fallida (faltan campos o tipo inválido).»; `errors` trae el detalle por campo |
+| _(cualquier otro con `errorCode`)_ | `4xx`/`5xx`   | Errores no contemplados                                            | Toast con la traducción si existe; si no, el propio `errorCode` como texto                      |
+| _(sin `errorCode`, p. ej. red)_    | —             | Fallo de red o respuesta sin contrato                              | Toast «No hemos podido completar la operación. Inténtalo de nuevo.»                             |
+
+Resolución en el frontend (`useIncidentErrorToast`): con `errorCode`, si existe `claims.incidents.errors.<errorCode>` se usa esa clave; si no, el código tal cual, de modo que `error.nyv.common.*` se traduce con `shared.es.ts`. Sin `errorCode`, `claims.incidents.errors.generic`.
 
 Recomendaciones:
 
-- **Siempre** incluir `errorCode` en errores de negocio; sin él, la UI muestra un código vacío.
-- Añadir traducciones nuevas es barato en frontend (`app/modules/claims/ui/claims.es.ts`), así que se pueden acordar códigos más específicos.
+- **Siempre** incluir `errorCode` en errores de negocio.
+- Los códigos `error.nyv.common.*` pueden cambiar en backend; si pasan a `UNAUTHORIZED`/`FORBIDDEN`, bastaría con añadir dos claves a `claims.incidents.errors`.
 
 ---
 
@@ -84,14 +89,15 @@ Recomendaciones:
 | `/claims/incidents/{id}`        | GET    | `admin`, `commercial` |
 | `/claims/incidents/{id}/status` | PUT    | `admin`               |
 
+- Los roles `coordinator` y `read_only` reciben `403` en los tres endpoints; el middleware de rol del frontend ya limita las rutas a `admin` y `commercial`.
 - Errores de seguridad (contrato común de la sección 2):
 
-| HTTP  | `errorCode`    | Causa                                              |
-| ----- | -------------- | -------------------------------------------------- |
-| `401` | `UNAUTHORIZED` | Sin token o sesión inválida/expirada               |
-| `403` | `FORBIDDEN`    | Sesión válida, pero el rol no permite la operación |
+| HTTP  | `errorCode`                     | Causa                                              |
+| ----- | ------------------------------- | -------------------------------------------------- |
+| `401` | `error.nyv.common.unauthorized` | Sin token o sesión inválida/expirada               |
+| `403` | `error.nyv.common.forbidden`    | Sesión válida, pero el rol no permite la operación |
 
-- Con mocks (`public.useClaimMocks = true`) no hay HTTP ni token real: la protección del cliente son los middleware de sesión (`auth.global`) y rol (`role`) en las rutas, y en el detalle el cambio de estado solo se ofrece al admin. El `401`/`403` real queda fijado en este contrato para el backend.
+- Con mocks (`public.useClaimMocks = true`) no hay HTTP ni token real: la protección del cliente son los middleware de sesión (`auth.global`) y rol (`role`) en las rutas, y en el detalle el cambio de estado solo se ofrece al admin.
 
 ---
 
@@ -122,13 +128,13 @@ Listado paginado con búsqueda única de cliente y filtro por estado.
 | Parámetro | Tipo                                                 | Obligatorio  | Descripción                                                                                                         |
 | --------- | ---------------------------------------------------- | ------------ | ------------------------------------------------------------------------------------------------------------------- |
 | `page`    | `number`                                             | No (def. 1)  | Página solicitada (1-based)                                                                                         |
-| `limit`   | `number`                                             | No (def. 10) | Tamaño de página                                                                                                    |
+| `limit`   | `number`                                             | No (def. 10) | Tamaño de página, de **1 a 100**; fuera de rango → `400 error.nyv.common.bad_request` con `errors`                  |
 | `client`  | `string`                                             | No           | Búsqueda única «contiene» sobre `String(idClient)`, `name`, `businessName` y `cif`, case-insensitive, con `.trim()` |
 | `status`  | `pending` \| `in_progress` \| `rejected` \| `closed` | No           | Igualdad exacta de estado                                                                                           |
 
 Semántica:
 
-- `client` coincide si el término está contenido en `String(idClient)`, `name` (nombre comercial), `businessName` (razón social) o `cif`. La comparación es case-insensitive y se aplica `.trim()` al término.
+- `client` coincide si el término está contenido en `String(idClient)`, `name` (nombre comercial), `businessName` (razón social) o `cif`. La comparación es case-insensitive y se aplica `.trim()` al término. Los caracteres `%` y `_` se buscan **de forma literal**.
 - Los filtros son combinables entre sí (AND) y cambiar cualquiera resetea a `page = 1` en el frontend.
 - Orden de resultados: `createdAt` **descendente**.
 - `pagination.total` cuenta las filas que cumplen los filtros, no la página. Si `page` queda fuera de rango, devolver `items: []` manteniendo la paginación solicitada.
@@ -139,16 +145,16 @@ Semántica:
 type IncidentsDto = {
   pagination: { total: number; page: number; limit: number } // total = filas filtradas
   items: Array<{
-    id: string
+    id: string // UUID
     incidentNumber: string // INC-2026-0048
     createdAt: string // ISO 8601
     status: 'pending' | 'in_progress' | 'rejected' | 'closed'
     client: {
       idClient: number // ID numérico del cliente (el mismo que en la tabla de clientes)
-      name: string // nombre comercial
-      businessName: string // razón social
-      cif: string // CIF
-      phone: string | null // teléfono; puede ser null
+      name: string | null // nombre comercial
+      businessName: string | null // razón social
+      cif: string | null // CIF
+      phone: string | null // teléfono
     }
   }>
 }
@@ -161,7 +167,7 @@ Ejemplo:
   "pagination": { "total": 14, "page": 1, "limit": 10 },
   "items": [
     {
-      "id": "1",
+      "id": "0b9c1f4e-7a63-4a49-8d0e-5f2c3a1b9e10",
       "incidentNumber": "INC-2026-0048",
       "createdAt": "2026-10-10T08:34:00.000Z",
       "status": "pending",
@@ -180,15 +186,16 @@ Ejemplo:
 Notas:
 
 - `items` puede ser `[]`.
-- `phone` es nullable; la UI pinta `-` cuando llega `null`.
+- `name`, `businessName`, `cif` y `phone` pueden llegar a `null`: son los **datos actuales de la ficha ERP** del cliente. La UI pinta `-` en cada celda nula, y el avatar usa `name ?? businessName ?? ''` como texto alternativo.
 - Los campos `businessName` y `phone` están alineados con la API de clientes.
 
 ### Errores esperados
 
-| HTTP  | `errorCode`    | Causa                       |
-| ----- | -------------- | --------------------------- |
-| `401` | `UNAUTHORIZED` | Sin token o sesión inválida |
-| `403` | `FORBIDDEN`    | Rol sin permiso             |
+| HTTP  | `errorCode`                     | Causa                                                                            |
+| ----- | ------------------------------- | -------------------------------------------------------------------------------- |
+| `400` | `error.nyv.common.bad_request`  | Parámetros inválidos (`limit` fuera de 1–100, `page` no numérico…), con `errors` |
+| `401` | `error.nyv.common.unauthorized` | Sin token o sesión inválida                                                      |
+| `403` | `error.nyv.common.forbidden`    | Rol sin permiso                                                                  |
 
 ### Ejemplo `curl`
 
@@ -213,28 +220,29 @@ Detalle de una incidencia (consumido por la vista `/incidents/[id]`).
 
 | Parámetro | Tipo     | Obligatorio | Descripción                                         |
 | --------- | -------- | ----------- | --------------------------------------------------- |
-| `id`      | `string` | Sí          | `id` de la incidencia, tal cual llegó en el listado |
+| `id`      | `string` | Sí          | UUID de la incidencia, tal cual llegó en el listado |
 
 ### Respuesta `200 OK`
 
 ```ts
 type IncidentDetailDto = {
-  id: string
+  id: string // UUID
   incidentNumber: string // INC-2026-0048
-  deliveryNoteNumber: string // 2026-58321
+  deliveryNoteSeries: string // PS26
+  deliveryNoteNumber: string // 3074 (solo dígitos); la UI muestra «PS26 / 3074»
   createdAt: string // ISO 8601 (fecha y hora)
   status: 'pending' | 'in_progress' | 'rejected' | 'closed'
-  product: { name: string; reference: string; affectedUnits: number }
+  product: { name: string; reference: string; affectedUnits: number } // affectedUnits admite decimales
   incidentReason: string // código del catálogo claims.reasons.*
   description: string
   photos: Array<{ id: string; url: string; filename: string; sizeBytes: number }>
   client: {
     idClient: number // ID numérico del cliente
-    name: string // nombre comercial
-    businessName: string // razón social
-    cif: string // CIF
-    email: string
-    phone: string | null // teléfono; puede ser null
+    name: string | null // nombre comercial
+    businessName: string | null // razón social
+    cif: string | null // CIF
+    email: string | null // puede contener varias direcciones separadas por ';'
+    phone: string | null // teléfono
   }
 }
 ```
@@ -243,30 +251,31 @@ Ejemplo:
 
 ```json
 {
-  "id": "1",
+  "id": "0b9c1f4e-7a63-4a49-8d0e-5f2c3a1b9e10",
   "incidentNumber": "INC-2026-0048",
-  "deliveryNoteNumber": "2026-58321",
+  "deliveryNoteSeries": "PS26",
+  "deliveryNoteNumber": "3074",
   "createdAt": "2026-10-10T08:34:00.000Z",
   "status": "pending",
   "product": {
-    "name": "Aceite de oliva virgen extra 1 L",
-    "reference": "AOVE-001",
-    "affectedUnits": 1
+    "name": "Aceite de oliva virgen extra 1 L  ",
+    "reference": "AOVE-001 ",
+    "affectedUnits": 2.5
   },
   "incidentReason": "damaged_or_defective",
   "description": "Al recibir el pedido, hemos detectado que una de las botellas de aceite de oliva estaba rota...",
   "photos": [
     {
       "id": "1",
-      "url": "/incidencia_1.jpg",
+      "url": "https://bucket.s3.eu-west-1.amazonaws.com/claims/<uuid>/<uuid>/<uuid>.jpg",
       "filename": "producto-dañado.jpg",
       "sizeBytes": 1843200
     },
     {
       "id": "2",
-      "url": "/incidencia_2.jpg",
-      "filename": "estado-embalaje.jpg",
-      "sizeBytes": 1228800
+      "url": "https://bucket.s3.eu-west-1.amazonaws.com/claims/<uuid>/<uuid>/<uuid>.heic",
+      "filename": "IMG_0001.HEIC",
+      "sizeBytes": 2457600
     }
   ],
   "client": {
@@ -274,7 +283,7 @@ Ejemplo:
     "name": "Sabor Andaluz",
     "businessName": "SABOR ANDALUZ, C.B.",
     "cif": "E-30012345",
-    "email": "pedidos@example.com",
+    "email": "pedidos@example.com; compras@example.com",
     "phone": "968 080 770"
   }
 }
@@ -283,21 +292,27 @@ Ejemplo:
 Notas:
 
 - `photos` puede ser `[]`; `filename` es el nombre original del fichero y `sizeBytes` el tamaño en bytes (la UI lo formatea en `es-ES`).
-- `url` debe ser una URL servible por el navegador (en el mock, rutas de `public/`).
+- `url` es una **URL pública de S3** (en el mock, rutas de `public/`). Las rutas llevan tres UUID y no se pueden adivinar, pero no caducan: cualquiera con el enlace ve la foto (mismas condiciones que los avatares). Pendiente de producto: aceptarlo o pasar a URL firmadas; el frontend no cambia en ningún caso.
+- **Fotos HEIC/HEIF:** no se ven fuera de Safari. Ante cualquier imagen que falle al cargar (`@error`), la UI sustituye la miniatura y la vista del modal por un recuadro «Vista previa no disponible» con un enlace «Descargar» (`href=url`, `target="_blank"`, `download=filename`). Se mantienen el nombre y el peso. No se convierte HEIC a JPEG.
+- `client.name`, `businessName`, `cif`, `email` y `phone` pueden ser `null` (datos actuales de la ficha ERP); la UI pinta `-`.
+- `client.email` puede traer **varias direcciones separadas por `;`**. El mapper de dominio las parte (`emails: string[]`, recortadas y sin vacíos; `null` → `[]`) y la UI pinta un `mailto:` por dirección, o `-` si no hay ninguna.
+- `product.affectedUnits` puede tener decimales: la UI lo formatea en `es-ES` («2,5 unidades») y usa el singular solo con exactamente `1`.
+- `product.name` y `product.reference` pueden llegar con espacios al final (ERP); el mapper aplica `trim()`.
+- `description` conserva los saltos de línea simples (`whitespace-pre-line`) y se pinta como texto: el HTML no se interpreta.
 - `client` no incluye referencia comercial: la UI ya no muestra «Referencia del cliente»; se identifica al cliente con `idClient`, nombre comercial, razón social y CIF.
 
 ### Errores esperados
 
-| HTTP  | `errorCode`          | Causa                                 |
-| ----- | -------------------- | ------------------------------------- |
-| `401` | `UNAUTHORIZED`       | Sin token o sesión inválida           |
-| `403` | `FORBIDDEN`          | Rol sin permiso                       |
-| `404` | `INCIDENT_NOT_FOUND` | No existe una incidencia con ese `id` |
+| HTTP  | `errorCode`                     | Causa                                 |
+| ----- | ------------------------------- | ------------------------------------- |
+| `401` | `error.nyv.common.unauthorized` | Sin token o sesión inválida           |
+| `403` | `error.nyv.common.forbidden`    | Rol sin permiso                       |
+| `404` | `INCIDENT_NOT_FOUND`            | No existe una incidencia con ese UUID |
 
 ### Ejemplo `curl`
 
 ```bash
-curl -X GET "${API_BASE}/claims/incidents/1" \
+curl -X GET "${API_BASE}/claims/incidents/0b9c1f4e-7a63-4a49-8d0e-5f2c3a1b9e10" \
   -H "Accept: application/json" \
   -H "Authorization: Bearer ${ACCESS_TOKEN}"
 ```
@@ -339,17 +354,17 @@ Devuelve el **detalle completo actualizado** (`IncidentDetailDto`, misma forma q
 
 ### Errores esperados
 
-| HTTP  | `errorCode`               | Causa                                                  |
-| ----- | ------------------------- | ------------------------------------------------------ |
-| `400` | `INCIDENT_INVALID_STATUS` | `status` ausente o fuera de los cuatro códigos válidos |
-| `401` | `UNAUTHORIZED`            | Sin token o sesión inválida                            |
-| `403` | `FORBIDDEN`               | Rol distinto de admin                                  |
-| `404` | `INCIDENT_NOT_FOUND`      | No existe una incidencia con ese `id`                  |
+| HTTP  | `errorCode`                     | Causa                                                  |
+| ----- | ------------------------------- | ------------------------------------------------------ |
+| `400` | `INCIDENT_INVALID_STATUS`       | `status` ausente o fuera de los cuatro códigos válidos |
+| `401` | `error.nyv.common.unauthorized` | Sin token o sesión inválida                            |
+| `403` | `error.nyv.common.forbidden`    | Rol distinto de admin                                  |
+| `404` | `INCIDENT_NOT_FOUND`            | No existe una incidencia con ese `id`                  |
 
 ### Ejemplo `curl`
 
 ```bash
-curl -X PUT "${API_BASE}/claims/incidents/1/status" \
+curl -X PUT "${API_BASE}/claims/incidents/0b9c1f4e-7a63-4a49-8d0e-5f2c3a1b9e10/status" \
   -H "Accept: application/json" \
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer ${ACCESS_TOKEN}" \
@@ -362,17 +377,21 @@ curl -X PUT "${API_BASE}/claims/incidents/1/status" \
 
 Con `public.useClaimMocks = true`, el panel se alimenta de `app/modules/claims/infra/mock/incidentMock.ts`. Los valores son de ejemplo; el backend real devolverá los suyos. `idClient` reutiliza el número de las referencias actuales (`CLI-00552` → `552`).
 
-| Cliente                 | `idClient` | Nombre comercial (`name`) | Razón social (`businessName`)   | CIF (`cif`) | Email (`email`)           | Teléfono (`phone`) |
-| ----------------------- | ---------- | ------------------------- | ------------------------------- | ----------- | ------------------------- | ------------------ |
-| Sabor Andaluz           | 552        | Sabor Andaluz             | SABOR ANDALUZ, C.B.             | E-30012345  | pedidos@example.com       | 968 080 770        |
-| Hostelería El Roble     | 417        | Hostelería El Roble       | HOSTELERÍA EL ROBLE, S.L.       | B-29456789  | compras@elroble.example   | 952 210 334        |
-| Distribuciones Marbella | 398        | Distribuciones Marbella   | DISTRIBUCIONES MARBELLA, S.L.U. | B-29873456  | pedidos@dmarbella.example | 951 448 902        |
-| Supermercados La Vega   | 312        | Supermercados La Vega     | SUPERMERCADOS LA VEGA, S.A.     | A-18056789  | central@lavega.example    | 958 667 201        |
-| Restaurante Puerto Azul | 471        | Restaurante Puerto Azul   | PUERTO AZUL HOSTELERÍA, S.L.    | B-04012345  | cocina@puertoazul.example | 950 334 118        |
+| Cliente                 | `idClient` | Nombre comercial (`name`) | Razón social (`businessName`)   | CIF (`cif`) | Email (`email`)                          | Teléfono (`phone`) |
+| ----------------------- | ---------- | ------------------------- | ------------------------------- | ----------- | ---------------------------------------- | ------------------ |
+| Sabor Andaluz           | 552        | Sabor Andaluz             | SABOR ANDALUZ, C.B.             | E-30012345  | pedidos@example.com; compras@example.com | 968 080 770        |
+| Hostelería El Roble     | 417        | Hostelería El Roble       | HOSTELERÍA EL ROBLE, S.L.       | B-29456789  | compras@elroble.example                  | 952 210 334        |
+| Distribuciones Marbella | 398        | Distribuciones Marbella   | DISTRIBUCIONES MARBELLA, S.L.U. | B-29873456  | pedidos@dmarbella.example                | 951 448 902        |
+| Supermercados La Vega   | 312        | Supermercados La Vega     | SUPERMERCADOS LA VEGA, S.A.     | A-18056789  | central@lavega.example                   | 958 667 201        |
+| Restaurante Puerto Azul | 471        | Restaurante Puerto Azul   | PUERTO AZUL HOSTELERÍA, S.L.    | B-04012345  | cocina@puertoazul.example                | 950 334 118        |
+| Bar Sin Datos           | 603        | Bar Sin Datos             | `null`                          | `null`      | `null`                                   | `null`             |
 
 Notas:
 
 - 14 incidencias con fechas relativas a hoy y variedad de estados (pendiente, en trámite, rechazada y cerrada).
+- `deliveryNoteSeries: 'PS26'` y `deliveryNoteNumber` solo con dígitos en todo el detalle.
+- Casos para los datos reales del ERP: «Bar Sin Datos» (`businessName`, `cif`, `email` y `phone` a `null`), «Sabor Andaluz» (dos emails separados por `;`), `affectedUnits` de `2.5` (`INC-2026-0047`) y `0.5` (`INC-2026-0046`), y nombre/referencia de producto con espacios finales.
+- `INC-2026-0041` incluye una foto `IMG_0001.HEIC` cuya `url` no carga, para ver el recuadro alternativo.
 - El `PUT` muta la semilla en memoria: listado y detalle reflejan el cambio hasta recargar la página.
 - Errores reproducibles en local: `GET /claims/incidents/999` → `INCIDENT_NOT_FOUND`; `PUT` con un `status` no válido → `INCIDENT_INVALID_STATUS`.
 
@@ -396,9 +415,9 @@ type IncidentStatusDto = 'pending' | 'in_progress' | 'rejected' | 'closed'
 
 type IncidentClientDto = {
   idClient: number
-  name: string // nombre comercial
-  businessName: string // razón social
-  cif: string
+  name: string | null // nombre comercial
+  businessName: string | null // razón social
+  cif: string | null
   phone: string | null
 }
 
@@ -424,8 +443,9 @@ type IncidentPhotoDto = {
 }
 
 type IncidentDetailDto = {
-  id: string
+  id: string // UUID
   incidentNumber: string
+  deliveryNoteSeries: string
   deliveryNoteNumber: string
   createdAt: string
   status: IncidentStatusDto
@@ -435,10 +455,10 @@ type IncidentDetailDto = {
   photos: IncidentPhotoDto[]
   client: {
     idClient: number
-    name: string
-    businessName: string
-    cif: string
-    email: string
+    name: string | null
+    businessName: string | null
+    cif: string | null
+    email: string | null // puede contener varias direcciones separadas por ';'
     phone: string | null
   }
 }
@@ -459,19 +479,22 @@ Ficheros fuente implicados:
 - `app/modules/claims/infra/command/UpdateIncidentStatusCommand.ts` — body del PUT
 - `app/modules/claims/ui/composables/useIncidents.ts` — listado privado: filtros con debounce, paginación y manejo de errores
 - `app/modules/claims/ui/composables/useIncidentDetail.ts` — detalle: carga y cambio de estado
+- `app/modules/claims/ui/composables/useIncidentErrorToast.ts` — resolución del toast de error del panel (clave específica, código tal cual o `generic`)
+- `app/modules/claims/ui/components/IncidentPhotoFallback.vue` — recuadro alternativo para fotos que no cargan
 - `app/modules/shared/infra/Error.ts` — contrato de error
 - `specs/02-incidencias-endpoints-y-listado.md` — spec funcional del panel de incidencias
 - `specs/03-detalle-incidencia.md` — spec funcional del detalle
 - `specs/04-listado-incidencias-datos-cliente.md` — spec funcional de los datos de cliente y la separación de documentos
+- `specs/11-panel-incidencias-contrato-backend.md` — alineación del panel con el contrato final de backend
 
 ---
 
 ## 10. Peticiones y recomendaciones para backend
 
-1. **Exigir `Authorization: Bearer`** en los tres endpoints y devolver `401`/`403` con el contrato común de la sección 2.
-2. **Aplicar los roles por endpoint**: lectura para `admin`/`commercial`; el `PUT` de estado solo para `admin`.
+1. **Exigir `Authorization: Bearer`** en los tres endpoints y devolver `401`/`403` con el contrato común de la sección 2 (`error.nyv.common.*`).
+2. **Aplicar los roles por endpoint**: lectura para `admin`/`commercial`; el `PUT` de estado solo para `admin`; `coordinator` y `read_only` reciben `403`.
 3. **Replicar la semántica del listado**: `client` busca por coincidencia parcial case-insensitive (con `.trim()`) sobre `String(idClient)`, `name`, `businessName` y `cif`; `status` por igualdad exacta; ambos combinables con AND.
-4. **Orden y paginación**: `createdAt` descendente y paginación por `page`/`limit` con `total` filtrado (no el de la página).
+4. **Orden y paginación**: `createdAt` descendente y paginación por `page`/`limit` (1–100) con `total` filtrado (no el de la página).
 5. **`idClient` numérico**: es el mismo identificador que usa la tabla de clientes; no la referencia comercial antigua.
 6. **Persistir el estado de la incidencia** de forma real (el mock solo lo muta en memoria hasta recargar).
 7. **Devolver en el `PUT` el detalle completo actualizado**, no solo el estado.
