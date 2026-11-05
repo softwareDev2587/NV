@@ -15,7 +15,7 @@
         {{
           $t('claims.step2.productReference', {
             reference: product.reference,
-            units: product.units
+            units: formatNumber(product.units)
           })
         }}
       </span>
@@ -27,6 +27,7 @@
 
 <script setup lang="ts">
 import type { ClaimProduct } from '../../domain'
+import { formatNumber } from '~/modules/shared/utils/number'
 
 defineProps<{
   product: ClaimProduct

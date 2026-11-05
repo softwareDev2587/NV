@@ -1,3 +1,4 @@
 export type VerifyDeliveryNoteQuery = {
-  deliveryNoteNumber: string
+  deliveryNoteSeries: string
+  deliveryNoteNumber: string // solo dígitos
 }

@@ -1,8 +1,8 @@
 import {
-  buildClaimProduct,
   buildClaimReason,
   buildClaimReceipt,
-  type ClaimProduct,
+  buildDeliveryNote,
+  type DeliveryNote,
   type ClaimReason,
   type ClaimReceipt
 } from '../domain'
@@ -19,7 +19,7 @@ export const claimRepository = () => {
   const config = useRuntimeConfig()
   const useMocks = config.public.useClaimMocks
 
-  const verifyDeliveryNote = async (query: VerifyDeliveryNoteQuery): Promise<ClaimProduct[]> => {
+  const verifyDeliveryNote = async (query: VerifyDeliveryNoteQuery): Promise<DeliveryNote> => {
     const response = useMocks
       ? await claimMock.verifyDeliveryNote(query)
       : await $api<DeliveryNoteDto>(CLAIMS_API_PATHS.verifyDeliveryNote, {
@@ -27,7 +27,7 @@ export const claimRepository = () => {
           query
         })
 
-    return response.products.map((product) => buildClaimProduct(product))
+    return buildDeliveryNote(response)
   }
 
   const getClaimReasons = async (): Promise<ClaimReason[]> => {
@@ -48,23 +48,26 @@ export const claimRepository = () => {
     }
 
     const formData = new FormData()
+    formData.append('deliveryNoteSeries', command.deliveryNoteSeries)
     formData.append('deliveryNoteNumber', command.deliveryNoteNumber)
     formData.append(
       'items',
       JSON.stringify(
-        command.items.map(({ product, incidentReasonId, description }) => ({
+        command.items.map(({ product, incidentReasonId, affectedUnits, description }) => ({
           productId: product.id,
           incidentReasonId,
+          affectedUnits,
           description
         }))
       )
     )
     command.items.forEach(({ product, photos }) => {
-      photos.forEach((photo) => formData.append(`photos_${product.id}`, photo))
+      photos.forEach((photo) => formData.append(`photos_${product.id}`, photo, photo.name))
     })
 
     const response = await $api<ClaimReceiptDto>(CLAIMS_API_PATHS.submit, {
       method: 'POST',
+      headers: { 'Idempotency-Key': command.idempotencyKey },
       body: formData
     })
 
