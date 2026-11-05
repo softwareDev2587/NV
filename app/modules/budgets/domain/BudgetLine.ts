@@ -8,7 +8,6 @@ export type BudgetLine = {
   productId: string
   description: string
   packaging: string
-  stock: number
   prices: BudgetCatalogPrices
   quantity: number
   price: number
@@ -27,14 +26,11 @@ export const resolvePriceSource = (price: number, rate: number): BudgetPriceSour
   return toCents(price) === toCents(rate) ? 'rate' : 'free'
 }
 
-export const exceedsStock = (line: BudgetLine): boolean => line.quantity > line.stock
-
 export const buildBudgetLine = (product: BudgetCatalogProduct): BudgetLine => {
   return {
     productId: product.id,
     description: product.description,
     packaging: product.packaging,
-    stock: product.stock,
     prices: { ...product.prices },
     quantity: 1,
     price: product.prices.rate,

@@ -7,7 +7,7 @@ Este documento es la referencia para el equipo de backend. Describe los **dos en
 
 El documento se puede leer sin los demás: incluye la autenticación, los errores, la semilla del mock y los tipos TypeScript.
 
-> Las reglas de negocio del presupuesto (cálculo de líneas, descuentos, precio mínimo, stock, IVA y redondeo), con ejemplos numéricos, están en [`docs/budgets-flujo-funcional.md`](./budgets-flujo-funcional.md).
+> Las reglas de negocio del presupuesto (cálculo de líneas, descuentos, precio mínimo, IVA y redondeo), con ejemplos numéricos, están en [`docs/budgets-flujo-funcional.md`](./budgets-flujo-funcional.md).
 
 > El selector de cliente de la misma vista usa el endpoint de clientes que ya existe, `GET /prospecting-maps/clients?page&limit&name`. Este contrato no lo cambia.
 
@@ -24,7 +24,7 @@ Un **presupuesto** se arma con productos del catálogo. Por cada producto, el co
 - Mínimo. Nunca se puede vender por debajo de él.
 - Moda, que es el precio que los clientes aceptan más a menudo.
 
-También necesita el stock, el descuento ERP por defecto y saber si el producto está en promoción. El endpoint de productos que ya existe (`GET /prospecting-maps/products`) no trae nada de esto, así que hace falta un contrato nuevo.
+También necesita el descuento ERP por defecto y saber si el producto está en promoción. El endpoint de productos que ya existe (`GET /prospecting-maps/products`) no trae nada de esto, así que hace falta un contrato nuevo.
 
 | Aspecto          | Valor                                                                                    |
 | ---------------- | ---------------------------------------------------------------------------------------- |
@@ -81,17 +81,17 @@ El backend tiene que aplicar este orden. El frontend no reordena, porque perder�
 
 ### Campos
 
-| Campo         | Tipo             | Descripción                                                                          |
-| ------------- | ---------------- | ------------------------------------------------------------------------------------ |
-| `format`      | `string \| null` | Cantidad en la que se vende, visible en el catálogo (`1Kg`, `tarro 350g`)            |
-| `packaging`   | `string \| null` | Empaquetado mostrado en la línea del presupuesto (`pieza aprox. 7kg`, `10 botellas`) |
-| `isPromotion` | `boolean`        | Producto en promoción; condiciona el orden                                           |
-| `stock`       | `number`         | Unidades disponibles; la cantidad de una línea no puede superarlo                    |
-| `erpDiscount` | `number`         | % de descuento ERP por defecto (0–100)                                               |
-| `prices.rate` | `number`         | Precio de tarifa (precio por defecto de la línea)                                    |
-| `prices.max`  | `number`         | Precio máximo                                                                        |
-| `prices.min`  | `number`         | Precio mínimo; ningún neto unitario puede quedar por debajo                          |
-| `prices.mode` | `number`         | Precio moda («más aceptado»)                                                         |
+| Campo         | Tipo             | Descripción                                                                           |
+| ------------- | ---------------- | ------------------------------------------------------------------------------------- |
+| `format`      | `string \| null` | Cantidad en la que se vende, visible en el catálogo (`1Kg`, `tarro 350g`)             |
+| `packaging`   | `string \| null` | Empaquetado mostrado en la línea del presupuesto (`pieza aprox. 7kg`, `10 botellas`)  |
+| `isPromotion` | `boolean`        | Producto en promoción; condiciona el orden                                            |
+| `stock`       | `number`         | Unidades disponibles. El frontend lo ignora: la cantidad no se valida contra el stock |
+| `erpDiscount` | `number`         | % de descuento ERP por defecto (0–100)                                                |
+| `prices.rate` | `number`         | Precio de tarifa (precio por defecto de la línea)                                     |
+| `prices.max`  | `number`         | Precio máximo                                                                         |
+| `prices.min`  | `number`         | Precio mínimo; ningún neto unitario puede quedar por debajo                           |
+| `prices.mode` | `number`         | Precio moda («más aceptado»)                                                          |
 
 ### Ejemplo `curl`
 

@@ -1,4 +1,4 @@
-import { exceedsStock, type BudgetLine } from './BudgetLine'
+import type { BudgetLine } from './BudgetLine'
 import { toCents } from '~/modules/shared/utils/currency'
 
 export const BUDGET_VAT_RATE = 0.21
@@ -15,7 +15,6 @@ export type BudgetSummary = {
   vat: number
   total: number
   belowMinimumIds: Set<string>
-  overStockIds: Set<string>
 }
 
 export type BudgetLineAmounts = Pick<
@@ -84,7 +83,5 @@ export const calculateBudgetSummary = (
       .map(({ line }) => line.productId)
   )
 
-  const overStockIds = new Set(lines.filter(exceedsStock).map((line) => line.productId))
-
-  return { ...totals, belowMinimumIds, overStockIds }
+  return { ...totals, belowMinimumIds }
 }

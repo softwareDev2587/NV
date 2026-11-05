@@ -15,6 +15,7 @@ export type BudgetCatalogProductDto = {
   packaging: string | null
   categoryId: string
   isPromotion: boolean
+  // El backend lo envía, pero el frontend lo ignora (SPEC 09)
   stock: number
   // % de descuento ERP por defecto
   erpDiscount: number

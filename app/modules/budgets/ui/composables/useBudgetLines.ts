@@ -44,8 +44,7 @@ export const useBudgetLines = () => {
   const summary = computed(() => calculateBudgetSummary(lines.value, generalDiscount.value))
   const addedProductIds = computed(() => new Set(lines.value.map((line) => line.productId)))
   const belowMinimumCount = computed(() => summary.value.belowMinimumIds.size)
-  const overStockCount = computed(() => summary.value.overStockIds.size)
-  const hasErrors = computed(() => belowMinimumCount.value + overStockCount.value > 0)
+  const hasErrors = computed(() => belowMinimumCount.value > 0)
 
   const findLine = (productId: string) => lines.value.find((line) => line.productId === productId)
 
@@ -83,7 +82,6 @@ export const useBudgetLines = () => {
     summary,
     addedProductIds,
     belowMinimumCount,
-    overStockCount,
     hasErrors,
     addProduct,
     removeLine,

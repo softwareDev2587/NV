@@ -34,7 +34,6 @@
           :key="line.productId"
           :line="line"
           :below-minimum="belowMinimumIds.has(line.productId)"
-          :over-stock="overStockIds.has(line.productId)"
           @update="emit('update-line', line.productId, $event)"
           @apply-price="emit('apply-price', line.productId, $event)"
           @remove="emit('remove', line.productId)"
@@ -50,7 +49,6 @@ import type { BudgetLine, BudgetLinePatch } from '../../domain'
 defineProps<{
   lines: BudgetLine[]
   belowMinimumIds: Set<string>
-  overStockIds: Set<string>
 }>()
 
 const emit = defineEmits<{

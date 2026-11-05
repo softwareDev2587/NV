@@ -1,6 +1,6 @@
 <template>
   <UCard>
-    <div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
+    <div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-5">
       <UFormField>
         <template #label>
           <span class="flex items-center gap-2">
@@ -28,6 +28,13 @@
         <BudgetClientSelect v-model="client" />
       </UFormField>
 
+      <UFormField>
+        <template #label>
+          <span>{{ t('budgets.header.commercial') }} <span class="text-error">*</span></span>
+        </template>
+        <BudgetCommercialSelect v-model="commercial" />
+      </UFormField>
+
       <UFormField :label="t('budgets.header.date')">
         <UInput v-model="date" type="date" class="w-full" />
       </UFormField>
@@ -48,7 +55,7 @@
 </template>
 
 <script setup lang="ts">
-import type { BudgetClientOption } from '../../domain'
+import type { BudgetClientOption, BudgetCommercialOption } from '../../domain'
 import { formatInputDate } from '~/modules/shared/utils/date'
 
 defineProps<{
@@ -56,6 +63,7 @@ defineProps<{
 }>()
 
 const client = defineModel<BudgetClientOption | null>('client', { required: true })
+const commercial = defineModel<BudgetCommercialOption | null>('commercial', { required: true })
 const date = defineModel<string>('date', { required: true })
 const attention = defineModel<string>('attention', { required: true })
 
