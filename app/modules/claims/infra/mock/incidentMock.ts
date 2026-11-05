@@ -10,10 +10,10 @@ const VALID_STATUSES: IncidentStatusDto[] = ['pending', 'in_progress', 'rejected
 
 type MockClient = {
   idClient: number
-  name: string
-  businessName: string
-  cif: string
-  email: string
+  name: string | null
+  businessName: string | null
+  cif: string | null
+  email: string | null
   phone: string | null
 }
 
@@ -23,6 +23,7 @@ type MockIncident = {
   client: MockClient
   createdAt: Date
   status: IncidentStatusDto
+  deliveryNoteSeries: string
   deliveryNoteNumber: string
   product: {
     name: string
@@ -48,6 +49,7 @@ type SeedRow = {
   description: string
   photoCount: number
   deliveryNoteNumber: string
+  includeHeicPhoto?: boolean
 }
 
 const CLIENTS: Record<string, MockClient> = {
@@ -56,7 +58,7 @@ const CLIENTS: Record<string, MockClient> = {
     name: 'Sabor Andaluz',
     businessName: 'SABOR ANDALUZ, C.B.',
     cif: 'E-30012345',
-    email: 'pedidos@example.com',
+    email: 'pedidos@example.com; compras@example.com',
     phone: '968 080 770'
   },
   'Hostelería El Roble': {
@@ -83,6 +85,14 @@ const CLIENTS: Record<string, MockClient> = {
     email: 'central@lavega.example',
     phone: '958 667 201'
   },
+  'Bar Sin Datos': {
+    idClient: 603,
+    name: 'Bar Sin Datos',
+    businessName: null,
+    cif: null,
+    email: null,
+    phone: null
+  },
   'Restaurante Puerto Azul': {
     idClient: 471,
     name: 'Restaurante Puerto Azul',
@@ -94,7 +104,7 @@ const CLIENTS: Record<string, MockClient> = {
 }
 
 const PRODUCTS: Record<string, { name: string; reference: string }> = {
-  'AOVE-001': { name: 'Aceite de oliva virgen extra 1 L', reference: 'AOVE-001' },
+  'AOVE-001': { name: 'Aceite de oliva virgen extra 1 L  ', reference: 'AOVE-001 ' },
   'JB-100': { name: 'Jamón ibérico de cebo loncheado', reference: 'JB-100' },
   'QMC-300': { name: 'Queso manchego curado 3 kg', reference: 'QMC-300' },
   'ANC-050': { name: 'Anchoas del Cantábrico 00', reference: 'ANC-050' },
@@ -116,7 +126,7 @@ const SEED: SeedRow[] = [
     description:
       'Al recibir el pedido, hemos detectado que una de las botellas de aceite de oliva estaba rota. El embalaje exterior presenta un golpe en una esquina y manchas de aceite en la parte inferior.\n\nAdjuntamos fotografías del producto y de la caja tal y como se recibió. Solicitamos la reposición de la unidad dañada.',
     photoCount: 2,
-    deliveryNoteNumber: '2026-58321'
+    deliveryNoteNumber: '58321'
   },
   {
     id: '2',
@@ -127,12 +137,12 @@ const SEED: SeedRow[] = [
     minute: 15,
     status: 'pending',
     productReference: 'JB-100',
-    affectedUnits: 2,
+    affectedUnits: 2.5,
     incidentReason: 'incorrect_quantity',
     description:
       'En el albarán figuran 2 unidades de jamón, pero solo ha llegado una. Faltan unidades respecto a lo servido.',
     photoCount: 0,
-    deliveryNoteNumber: '2026-58204'
+    deliveryNoteNumber: '58204'
   },
   {
     id: '3',
@@ -143,17 +153,17 @@ const SEED: SeedRow[] = [
     minute: 40,
     status: 'in_progress',
     productReference: 'QMC-300',
-    affectedUnits: 1,
+    affectedUnits: 0.5,
     incidentReason: 'not_what_i_ordered',
     description:
       'Hemos recibido una cuña de queso de otro formato en lugar del queso curado de 3 kg solicitado.',
     photoCount: 0,
-    deliveryNoteNumber: '2026-58116'
+    deliveryNoteNumber: '58116'
   },
   {
     id: '4',
     incidentNumber: 'INC-2026-0045',
-    clientName: 'Sabor Andaluz',
+    clientName: 'Bar Sin Datos',
     daysAgo: 3,
     hour: 16,
     minute: 5,
@@ -164,7 +174,7 @@ const SEED: SeedRow[] = [
     description:
       'Las anchoas aparecen en el albarán, pero no llegaron en ninguna de las cajas de la entrega.',
     photoCount: 0,
-    deliveryNoteNumber: '2026-58047'
+    deliveryNoteNumber: '58047'
   },
   {
     id: '5',
@@ -180,7 +190,7 @@ const SEED: SeedRow[] = [
     description:
       'La garrafa de 5 L llegó golpeada en la base y con pérdida de aceite dentro de la caja.',
     photoCount: 2,
-    deliveryNoteNumber: '2026-57890'
+    deliveryNoteNumber: '57890'
   },
   {
     id: '6',
@@ -196,7 +206,7 @@ const SEED: SeedRow[] = [
     description:
       'El precio facturado no coincide con el precio acordado en el pedido. Revisar la tarifa aplicada.',
     photoCount: 0,
-    deliveryNoteNumber: '2026-57723'
+    deliveryNoteNumber: '57723'
   },
   {
     id: '7',
@@ -212,7 +222,7 @@ const SEED: SeedRow[] = [
     description:
       'El peso del loncheado está por debajo del indicado en el albarán. Faltan gramos en el lote.',
     photoCount: 0,
-    deliveryNoteNumber: '2026-57551'
+    deliveryNoteNumber: '57551'
   },
   {
     id: '8',
@@ -228,7 +238,8 @@ const SEED: SeedRow[] = [
     description:
       'Dos botellas presentan el precinto del tapón deteriorado y no cierra correctamente. Adjunto foto del estado.',
     photoCount: 1,
-    deliveryNoteNumber: '2026-57389'
+    includeHeicPhoto: true,
+    deliveryNoteNumber: '57389'
   },
   {
     id: '9',
@@ -243,7 +254,7 @@ const SEED: SeedRow[] = [
     incidentReason: 'incorrect_quantity',
     description: 'Faltan 2 de las 6 unidades de anchoas servidas según albarán.',
     photoCount: 0,
-    deliveryNoteNumber: '2026-57132'
+    deliveryNoteNumber: '57132'
   },
   {
     id: '10',
@@ -258,7 +269,7 @@ const SEED: SeedRow[] = [
     incidentReason: 'product_has_not_arrived',
     description: 'El producto sigue sin aparecer en ninguna entrega posterior.',
     photoCount: 0,
-    deliveryNoteNumber: '2026-56908'
+    deliveryNoteNumber: '56908'
   },
   {
     id: '11',
@@ -274,7 +285,7 @@ const SEED: SeedRow[] = [
     description:
       'Dos botellas llegaron rotas dentro de la caja y el aceite se derramó sobre el resto del pedido.',
     photoCount: 2,
-    deliveryNoteNumber: '2026-56672'
+    deliveryNoteNumber: '56672'
   },
   {
     id: '12',
@@ -290,7 +301,7 @@ const SEED: SeedRow[] = [
     description:
       'El etiquetado del queso llega deteriorado y no se lee bien la fecha de consumo preferente.',
     photoCount: 1,
-    deliveryNoteNumber: '2026-56415'
+    deliveryNoteNumber: '56415'
   },
   {
     id: '13',
@@ -306,7 +317,7 @@ const SEED: SeedRow[] = [
     description:
       'Esperábamos jamón loncheado y recibimos piezas enteras. No es el formato del pedido.',
     photoCount: 0,
-    deliveryNoteNumber: '2026-56138'
+    deliveryNoteNumber: '56138'
   },
   {
     id: '14',
@@ -321,14 +332,14 @@ const SEED: SeedRow[] = [
     incidentReason: 'incorrect_price',
     description: 'Se aplicó un precio superior al pactado en el pedido de anchoas.',
     photoCount: 0,
-    deliveryNoteNumber: '2026-55847'
+    deliveryNoteNumber: '55847'
   }
 ]
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
 // Fotos reutilizadas de public/: producto-dañado.jpg y estado-embalaje.jpg
-const buildPhotos = (count: number): IncidentPhotoDto[] => {
+const buildPhotos = (count: number, includeHeicPhoto = false): IncidentPhotoDto[] => {
   const photos: IncidentPhotoDto[] = [
     {
       id: '1',
@@ -344,7 +355,19 @@ const buildPhotos = (count: number): IncidentPhotoDto[] => {
     }
   ]
 
-  return photos.slice(0, count).map((photo, index) => ({ ...photo, id: String(index + 1) }))
+  const result = photos.slice(0, count)
+
+  // URL que no carga, para reproducir la alternativa de las fotos HEIC
+  if (includeHeicPhoto) {
+    result.push({
+      id: '3',
+      url: '/incidencia_heic_no_disponible.heic',
+      filename: 'IMG_0001.HEIC',
+      sizeBytes: 2457600
+    })
+  }
+
+  return result.map((photo, index) => ({ ...photo, id: String(index + 1) }))
 }
 
 // Fechas relativas a hoy para que la semilla siempre tenga datos recientes.
@@ -362,6 +385,7 @@ const incidents: MockIncident[] = SEED.map((row) => ({
   client: CLIENTS[row.clientName],
   createdAt: buildCreatedAt(row),
   status: row.status,
+  deliveryNoteSeries: 'PS26',
   deliveryNoteNumber: row.deliveryNoteNumber,
   product: {
     ...PRODUCTS[row.productReference],
@@ -369,7 +393,7 @@ const incidents: MockIncident[] = SEED.map((row) => ({
   },
   incidentReason: row.incidentReason,
   description: row.description,
-  photos: buildPhotos(row.photoCount)
+  photos: buildPhotos(row.photoCount, row.includeHeicPhoto)
 }))
 
 const toIncidentDto = (incident: MockIncident): IncidentDto => {
@@ -386,6 +410,7 @@ const toIncidentDetailDto = (incident: MockIncident): IncidentDetailDto => {
   return {
     id: incident.id,
     incidentNumber: incident.incidentNumber,
+    deliveryNoteSeries: incident.deliveryNoteSeries,
     deliveryNoteNumber: incident.deliveryNoteNumber,
     createdAt: incident.createdAt.toISOString(),
     status: incident.status,
@@ -432,9 +457,9 @@ export const incidentMock = {
         if (client) {
           const matchesClient =
             String(incident.client.idClient).includes(client) ||
-            incident.client.name.toLowerCase().includes(client) ||
-            incident.client.businessName.toLowerCase().includes(client) ||
-            incident.client.cif.toLowerCase().includes(client)
+            incident.client.name?.toLowerCase().includes(client) ||
+            incident.client.businessName?.toLowerCase().includes(client) ||
+            incident.client.cif?.toLowerCase().includes(client)
           if (!matchesClient) return false
         }
 

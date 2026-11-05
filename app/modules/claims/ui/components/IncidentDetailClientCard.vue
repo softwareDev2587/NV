@@ -8,16 +8,16 @@
     </template>
 
     <div class="flex items-center gap-3">
-      <UAvatar :alt="client.name" size="lg" />
+      <UAvatar :alt="client.name ?? client.businessName ?? ''" size="lg" />
       <div class="min-w-0">
         <p class="text-muted text-xs font-medium tracking-wide uppercase">
           {{ t('claims.incidents.detail.client.name') }}
         </p>
-        <p class="truncate font-semibold">{{ client.name }}</p>
+        <p class="truncate font-semibold">{{ client.name ?? '-' }}</p>
         <p class="text-muted mt-1 text-xs font-medium tracking-wide uppercase">
           {{ t('claims.incidents.detail.client.businessName') }}
         </p>
-        <p class="text-muted truncate text-sm">{{ client.businessName }}</p>
+        <p class="text-muted truncate text-sm">{{ client.businessName ?? '-' }}</p>
       </div>
     </div>
 
@@ -38,7 +38,7 @@
         </p>
         <p class="mt-1 flex items-center gap-2 text-sm">
           <UIcon name="i-lucide-id-card" class="text-muted size-4" />
-          {{ client.cif }}
+          {{ client.cif ?? '-' }}
         </p>
       </div>
 
@@ -46,13 +46,21 @@
         <p class="text-muted text-xs font-medium tracking-wide uppercase">
           {{ t('claims.incidents.detail.client.email') }}
         </p>
-        <a
-          :href="`mailto:${client.email}`"
-          class="hover:text-primary mt-1 flex items-center gap-2 text-sm hover:underline"
-        >
+        <template v-if="client.emails.length">
+          <a
+            v-for="email in client.emails"
+            :key="email"
+            :href="`mailto:${email}`"
+            class="hover:text-primary mt-1 flex items-center gap-2 text-sm hover:underline"
+          >
+            <UIcon name="i-lucide-mail" class="text-muted size-4" />
+            {{ email }}
+          </a>
+        </template>
+        <p v-else class="mt-1 flex items-center gap-2 text-sm">
           <UIcon name="i-lucide-mail" class="text-muted size-4" />
-          {{ client.email }}
-        </a>
+          -
+        </p>
       </div>
 
       <div>

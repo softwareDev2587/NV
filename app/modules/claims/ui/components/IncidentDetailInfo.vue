@@ -34,7 +34,13 @@
 
       <div class="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div v-for="(photo, index) in incident.photos" :key="photo.id">
+          <IncidentPhotoFallback
+            v-if="failedPhotoIds.has(photo.id)"
+            :photo="photo"
+            class="aspect-video w-full"
+          />
           <button
+            v-else
             type="button"
             class="focus-visible:ring-primary group relative block w-full overflow-hidden rounded-xl focus-visible:ring-2 focus-visible:outline-none"
             :aria-label="t('claims.incidents.detail.info.expandPhoto')"
@@ -45,6 +51,7 @@
               :alt="photo.filename"
               loading="lazy"
               class="aspect-video w-full object-cover transition-transform group-hover:scale-105"
+              @error="failedPhotoIds.add(photo.id)"
             />
             <span
               class="bg-default/90 ring-default absolute right-2 bottom-2 flex size-8 items-center justify-center rounded-lg ring"
@@ -81,6 +88,7 @@ const { t } = useI18n()
 
 const photosModalOpen = ref(false)
 const selectedPhotoIndex = ref(0)
+const failedPhotoIds = reactive(new Set<string>())
 
 const paragraphs = computed(() =>
   incident.description

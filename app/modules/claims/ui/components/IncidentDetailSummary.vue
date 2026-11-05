@@ -32,7 +32,7 @@ const cells = computed(() => [
   },
   {
     label: t('claims.incidents.detail.summary.deliveryNoteNumber'),
-    value: incident.deliveryNoteNumber,
+    value: `${incident.deliveryNoteSeries} / ${incident.deliveryNoteNumber}`,
     icon: 'i-lucide-clipboard-list'
   },
   {

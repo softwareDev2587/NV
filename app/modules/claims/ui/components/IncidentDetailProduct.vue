@@ -27,13 +27,7 @@
           {{ t('claims.incidents.detail.product.affectedUnits') }}
         </p>
         <p class="mt-1 font-semibold">
-          {{
-            t(
-              'claims.incidents.detail.product.units',
-              { count: product.affectedUnits },
-              product.affectedUnits
-            )
-          }}
+          {{ unitsLabel }}
         </p>
       </div>
     </div>
@@ -42,10 +36,20 @@
 
 <script setup lang="ts">
 import type { IncidentDetail } from '../../domain'
+import { formatNumber } from '~/modules/shared/utils/number'
 
 const { product } = defineProps<{
   product: IncidentDetail['product']
 }>()
 
 const { t } = useI18n()
+
+// Singular solo con exactamente 1: «0,5 unidades», «2,5 unidades»
+const unitsLabel = computed(() =>
+  t(
+    'claims.incidents.detail.product.units',
+    { count: formatNumber(product.affectedUnits) },
+    product.affectedUnits === 1 ? 1 : 2
+  )
+)
 </script>

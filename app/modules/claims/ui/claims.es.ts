@@ -111,7 +111,9 @@ export default {
           reason: 'Razón de la incidencia',
           description: 'Descripción',
           photos: 'Imágenes adjuntas ({count})',
-          expandPhoto: 'Ampliar imagen'
+          expandPhoto: 'Ampliar imagen',
+          photoUnavailable: 'Vista previa no disponible',
+          downloadPhoto: 'Descargar'
         },
         client: {
           title: 'Detalles del cliente',
@@ -157,8 +159,9 @@ export default {
         closed: 'Cerrada'
       },
       errors: {
-        INCIDENT_NOT_FOUND: 'No encontramos esa incidencia',
-        INCIDENT_INVALID_STATUS: 'El estado indicado no es válido'
+        INCIDENT_NOT_FOUND: 'La incidencia no existe o ha sido eliminada.',
+        INCIDENT_INVALID_STATUS: 'El estado indicado no es válido',
+        generic: 'No hemos podido completar la operación. Inténtalo de nuevo.'
       }
     }
   }

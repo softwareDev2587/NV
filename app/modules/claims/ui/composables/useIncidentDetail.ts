@@ -1,10 +1,8 @@
 import type { IncidentDetail, IncidentStatus } from '../../domain'
 import { incidentRepository } from '../../infra'
-import type { FetchError } from 'ofetch'
-import type { Error } from '~/modules/shared/infra/Error'
 
 export const useIncidentDetail = () => {
-  const { showError } = useErrorToast()
+  const { showIncidentError } = useIncidentErrorToast()
   const { isAdmin } = useAuth()
   const route = useRoute()
   const router = useRouter()
@@ -15,12 +13,6 @@ export const useIncidentDetail = () => {
   const incidentId = computed(() => route.params.id as string)
   const canUpdateStatus = computed(() => isAdmin.value)
   const repository = incidentRepository()
-
-  const showIncidentError = (err: unknown) => {
-    const error = err as FetchError<Error>
-    const errorCode = error.data?.errorCode
-    showError(errorCode ? `claims.incidents.errors.${errorCode}` : '')
-  }
 
   const fetchIncident = async () => {
     loading.value = true

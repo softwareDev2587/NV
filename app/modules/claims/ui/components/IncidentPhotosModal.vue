@@ -17,11 +17,14 @@
         @select="onSelect"
       >
         <template #default="{ item }">
+          <IncidentPhotoFallback v-if="failedPhotoIds.has(item.id)" :photo="item" class="w-full" />
           <img
+            v-else
             :src="item.url"
             :alt="item.filename"
             loading="lazy"
             class="max-h-[65vh] rounded-lg object-contain"
+            @error="failedPhotoIds.add(item.id)"
           />
         </template>
       </UCarousel>
@@ -61,6 +64,7 @@ type CarouselExposed = {
 
 const carousel = ref<CarouselExposed | null>(null)
 const currentIndex = ref(startIndex)
+const failedPhotoIds = reactive(new Set<string>())
 
 const currentPhoto = computed(() => photos[currentIndex.value])
 

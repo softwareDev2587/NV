@@ -2,9 +2,9 @@ export type IncidentStatusDto = 'pending' | 'in_progress' | 'rejected' | 'closed
 
 export type IncidentClientDto = {
   idClient: number
-  name: string // nombre comercial
-  businessName: string // razón social
-  cif: string
+  name: string | null // nombre comercial
+  businessName: string | null // razón social
+  cif: string | null
   phone: string | null
 }
 
