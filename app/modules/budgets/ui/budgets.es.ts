@@ -1,0 +1,138 @@
+export default {
+  budget: {
+    notFound: 'El presupuesto no existe'
+  },
+  budgets: {
+    list: {
+      title: 'Presupuestos',
+      subtitle: 'Presupuestos',
+      newBudget: 'Nuevo presupuesto',
+      searchPlaceholder: 'Buscar por nº de presupuesto o cliente',
+      status: {
+        all: 'Todos los estados',
+        in_progress: 'En curso',
+        finished: 'Finalizado'
+      },
+      columns: {
+        number: 'Nº presupuesto',
+        client: 'Cliente',
+        date: 'Fecha',
+        validUntil: 'Fecha validez',
+        commercial: 'Comercial',
+        status: 'Estado'
+      },
+      pendingClient: 'Pendiente de alta',
+      empty: 'No hay presupuestos que coincidan con la búsqueda'
+    },
+    page: {
+      title: 'Generar Presupuesto',
+      subtitle: 'Generar Presupuesto'
+    },
+    header: {
+      client: 'Cliente',
+      clientPlaceholder: 'Selecciona un cliente',
+      clientSearchPlaceholder: 'Buscar cliente...',
+      pendingClient: 'Pendiente de alta (a mi nombre)',
+      pendingTag: 'Pendiente de alta',
+      clearClient: 'Quitar cliente',
+      commercial: 'Comercial',
+      commercialPlaceholder: 'Selecciona un comercial',
+      commercialSearchPlaceholder: 'Buscar comercial…',
+      date: 'Fecha',
+      validUntil: 'Válido hasta (7 días)',
+      attention: 'A la atención de',
+      attentionPlaceholder: 'Contacto (opcional)'
+    },
+    catalog: {
+      title: 'Catálogo',
+      searchPlaceholder: 'Buscar producto...',
+      allCategories: 'Todas las categorías',
+      empty: 'No hay productos que coincidan con la búsqueda',
+      add: 'Añadir al presupuesto',
+      added: 'Añadido al presupuesto'
+    },
+    prices: {
+      rate: 'Tarifa',
+      max: 'Máximo',
+      min: 'Mínimo',
+      mode: 'Precio moda'
+    },
+    lines: {
+      title: 'Líneas del presupuesto',
+      empty: 'Añade productos desde el catálogo para empezar',
+      columns: {
+        product: 'Producto',
+        quantity: 'Cant.',
+        packaging: 'Empaquetado',
+        price: 'Precio',
+        erpDiscount: 'Dto ERP %',
+        discountPercent: 'Dto %',
+        discountAmount: 'Dto €',
+        subtotal: 'Subtotal',
+        actions: 'Acciones'
+      },
+      rateTag: 'T',
+      freeTag: 'Libre',
+      belowMinimum: 'Precio por debajo del mínimo permitido',
+      remove: 'Eliminar línea'
+    },
+    linePrices: {
+      show: 'Ver precios ERP',
+      title: 'Precios ERP (tiempo real)',
+      rate: 'Tarifa',
+      max: 'Máx',
+      min: 'Mín',
+      mode: 'Precio Moda',
+      mostAccepted: 'Más aceptado'
+    },
+    generalDiscount: {
+      percent: 'Descuento general %',
+      amount: 'Descuento general €',
+      belowMinimum: 'El descuento general está provocando precios bajo mínimo en {count} línea(s).'
+    },
+    summary: {
+      linesSubtotal: 'Subtotal líneas',
+      generalDiscount: 'Dto. general',
+      taxableBase: 'Base imponible',
+      vat: 'IVA ({rate}%)',
+      total: 'Total'
+    },
+    errorsAlert: {
+      belowMinimum: '{count} línea(s) por debajo del precio mínimo permitido',
+      description: 'No se puede descargar ni enviar el presupuesto hasta corregirlas'
+    },
+    export: {
+      view: 'Ver',
+      email: 'Email',
+      pdf: 'PDF',
+      download: 'Descargar PDF',
+      close: 'Cerrar',
+      previewTitle: 'Vista previa del presupuesto',
+      blocked: {
+        noLines: 'Añade productos al presupuesto para poder exportarlo',
+        hasErrors: 'Corrige los errores del presupuesto para poder exportarlo',
+        noClient: 'Selecciona un cliente para poder exportar el presupuesto',
+        noCommercial: 'Selecciona un comercial para poder exportar el presupuesto'
+      },
+      compactSummary: {
+        subtotal: 'Subtotal',
+        taxableBase: 'Base',
+        vat: 'IVA',
+        total: 'Total'
+      },
+      pdfTexts: {
+        number: 'Nº presupuesto',
+        client: 'Cliente',
+        commercial: 'Comercial',
+        date: 'Fecha',
+        validUntil: 'Válido hasta',
+        attention: 'A la atención de'
+      },
+      emailSubject: 'Presupuesto Nicolás y Valero - {client}',
+      emailBody:
+        'Hola,\n\nTe adjunto el presupuesto de Nicolás y Valero por un total de {total}, válido hasta el {validUntil}.\n\nUn saludo.',
+      emailToast: 'Se ha descargado el PDF. Adjúntalo al correo antes de enviarlo',
+      generationError: 'No se ha podido generar el PDF del presupuesto'
+    }
+  }
+}

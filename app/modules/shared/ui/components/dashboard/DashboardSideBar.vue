@@ -47,6 +47,7 @@
 import type { NavigationMenuItem } from '@nuxt/ui'
 const { user, logout, isAdmin, isCommercial } = useAuth()
 const { t } = useI18n()
+const route = useRoute()
 
 const items = computed<NavigationMenuItem[][]>(() => {
   const mainItems: NavigationMenuItem[] = [
@@ -63,11 +64,21 @@ const items = computed<NavigationMenuItem[][]>(() => {
   ]
 
   if (isAdmin.value || isCommercial.value) {
-    mainItems.splice(1, 0, {
-      label: t('sideBar.products'),
-      icon: 'i-lucide-package',
-      to: '/products'
-    })
+    mainItems.splice(
+      1,
+      0,
+      {
+        label: t('sideBar.products'),
+        icon: 'i-lucide-package',
+        to: '/products'
+      },
+      {
+        label: t('sideBar.budget'),
+        icon: 'i-lucide-message-square',
+        to: '/budgets',
+        active: route.path.startsWith('/budgets')
+      }
+    )
   }
 
   if (isCommercial.value) {
@@ -75,6 +86,14 @@ const items = computed<NavigationMenuItem[][]>(() => {
       label: t('sideBar.commercialManagement'),
       icon: 'i-lucide-handshake',
       to: '/commercial-management'
+    })
+  }
+
+  if (isAdmin.value || isCommercial.value) {
+    mainItems.push({
+      label: t('sideBar.incidents'),
+      icon: 'i-lucide-circle-alert',
+      to: '/incidents'
     })
   }
 

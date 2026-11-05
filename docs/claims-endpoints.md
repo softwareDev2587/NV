@@ -1,8 +1,12 @@
 # Contrato de endpoints — Flujo público de reclamaciones (claims)
 
-Documento de referencia para el equipo de backend. Describe **los tres endpoints** que consume el flujo público de reclamaciones del frontend: `GET /claims/delivery-notes/verify`, `GET /claims/claim-reasons` y `POST /claims`. Incluye el formato exacto de cada request/response, los códigos de error que la UI espera y las validaciones que ya se aplican en cliente.
+Documento de referencia para el equipo de backend. Describe los **tres endpoints públicos** que consume el frontend de reclamaciones: `GET /claims/delivery-notes/verify`, `GET /claims/claim-reasons` y `POST /claims`. Incluye el formato exacto de cada request/response, los códigos de error que la UI espera y las validaciones que ya se aplican en cliente.
 
-> Estado actual: el frontend está implementado con mocks (`public.useClaimMocks = true`), incluido el catálogo de motivos de incidencia. Al activar el backend real solo se cambia el adaptador del repositorio (`app/modules/claims/infra/claimRepository.ts`); la UI no cambia. Adaptar los endpoints a este contrato minimiza el trabajo de integración.
+> ¿Primera lectura? El contexto de negocio, los flujos completos (público y privado) y el ciclo de vida de las incidencias están en [`docs/claims-flujo-funcional.md`](./claims-flujo-funcional.md): este contrato define el **cómo**; el documento funcional, el **qué** y el **por qué**.
+
+> El panel privado de incidencias (`GET /claims/incidents`, `GET /claims/incidents/{id}` y `PUT /claims/incidents/{id}/status`) se documenta aparte, en [`docs/claims-incidents-endpoints.md`](./claims-incidents-endpoints.md).
+
+> Estado actual: el frontend está implementado con mocks (`public.useClaimMocks = true`), incluido el catálogo de motivos de incidencia. Al activar el backend real solo se cambia el adaptador del repositorio (`app/modules/claims/infra/claimRepository.ts`); la UI no cambia. El panel de incidencias usa su propio mock (`app/modules/claims/infra/mock/incidentMock.ts`), descrito en el documento privado.
 
 ---
 
@@ -17,7 +21,7 @@ Documento de referencia para el equipo de backend. Describe **los tres endpoints
 | Formato de datos | JSON `camelCase` en GET; `multipart/form-data` en POST                                                                                                                |
 | Cliente HTTP     | `ofetch` (`$api`). Cualquier respuesta no `2xx` lanza excepción y se lee `error.data` con el contrato de error de la sección 2                                        |
 | Charset          | `UTF-8` (las descripciones y nombres de fichero pueden contener acentos)                                                                                              |
-| CORS             | Sí. La llamada sale del navegador: permitir métodos `GET, POST`, cabeceras `Content-Type, Authorization, Accept` y el origen del frontend                             |
+| CORS             | Sí. La llamada sale del navegador: permitir métodos `GET, POST, PUT`, cabeceras `Content-Type, Authorization, Accept` y el origen del frontend                        |
 
 ### Flujo completo (4 pasos)
 
@@ -26,7 +30,7 @@ Documento de referencia para el equipo de backend. Describe **los tres endpoints
 3. Selecciona el **motivo de incidencia** (obligatorio, del catálogo → **`GET /claims/claim-reasons`**), describe la incidencia y adjunta fotos cuando el motivo lo exija.
 4. Envía → **`POST /claims`** → pantalla de éxito con el `trackingNumber`.
 
-No existen hoy endpoints de listado, detalle o estado de reclamaciones dentro de este flujo.
+No existen endpoints de listado, detalle o estado de reclamaciones dentro de este flujo público. Esas operaciones viven en el **panel privado de incidencias**, documentado en [`docs/claims-incidents-endpoints.md`](./claims-incidents-endpoints.md).
 
 ---
 
@@ -381,11 +385,12 @@ type ClaimReasonDto = {
 Ficheros fuente implicados:
 
 - `app/modules/claims/infra/claimsApiPaths.ts` — rutas `/claims/delivery-notes/verify`, `/claims/claim-reasons` y `/claims`
-- `app/modules/claims/infra/claimRepository.ts` — llamadas HTTP, construcción del multipart y mapeo DTO → dominio
-- `app/modules/claims/infra/dto/` — DTOs de respuesta
-- `app/modules/claims/ui/composables/useClaimFlow.ts` — flujo, validaciones y manejo de errores
+- `app/modules/claims/infra/claimRepository.ts` — llamadas HTTP del flujo público, construcción del multipart y mapeo DTO → dominio
+- `app/modules/claims/infra/mock/claimMock.ts` — mock del flujo público (verify, catálogo de motivos y POST)
+- `app/modules/claims/infra/dto/` — DTOs públicos (`DeliveryNoteDto.ts`, `ClaimReasonDto.ts`, `ClaimReceiptDto.ts`)
+- `app/modules/claims/ui/composables/useClaimFlow.ts` — flujo público, validaciones y manejo de errores
 - `app/modules/shared/infra/Error.ts` — contrato de error
-- `specs/01-reclamaciones-publicas.md` — spec funcional del flujo
+- `specs/01-reclamaciones-publicas.md` — spec funcional del flujo público
 
 ---
 
@@ -407,7 +412,7 @@ Ficheros fuente implicados:
 
 ## 9. Fuera de alcance de este contrato
 
-- Panel interno de gestión de reclamaciones y notificaciones por email.
+- Notificaciones/emails al cliente e historial de cambios: el flujo público registra la reclamación; su gestión posterior vive en el panel privado (ver [`docs/claims-incidents-endpoints.md`](./claims-incidents-endpoints.md)).
 - Consulta de estado por `trackingNumber` (página pública de seguimiento).
 - Token de sesión para el paso 1 (se valoró y quedó descartado por ahora).
 - Persistencia del flujo al refrescar (estado en memoria).
