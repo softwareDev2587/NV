@@ -47,6 +47,7 @@
 import type { NavigationMenuItem } from '@nuxt/ui'
 const { user, logout, isAdmin, isCommercial } = useAuth()
 const { t } = useI18n()
+const route = useRoute()
 
 const items = computed<NavigationMenuItem[][]>(() => {
   const mainItems: NavigationMenuItem[] = [
@@ -74,7 +75,8 @@ const items = computed<NavigationMenuItem[][]>(() => {
       {
         label: t('sideBar.budget'),
         icon: 'i-lucide-message-square',
-        to: '/budgets/new'
+        to: '/budgets',
+        active: route.path.startsWith('/budgets')
       }
     )
   }

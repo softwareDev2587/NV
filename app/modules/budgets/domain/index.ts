@@ -1,3 +1,4 @@
+export * from './Budget'
 export * from './BudgetCatalog'
 export * from './BudgetCatalogProduct'
 export * from './BudgetCategory'

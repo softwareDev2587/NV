@@ -64,7 +64,9 @@ export const useBudgetPdf = () => {
   const loading = computed(() => loadingAction.value !== null)
 
   const buildTexts = (): BudgetPdfTexts => ({
+    number: t('budgets.export.pdfTexts.number'),
     client: t('budgets.export.pdfTexts.client'),
+    commercial: t('budgets.export.pdfTexts.commercial'),
     date: t('budgets.export.pdfTexts.date'),
     validUntil: t('budgets.export.pdfTexts.validUntil'),
     attention: t('budgets.export.pdfTexts.attention'),

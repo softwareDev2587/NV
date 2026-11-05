@@ -117,6 +117,83 @@ Devuelve todas las categorías, sin paginar. Con ellas se rellena el select «To
 
 ---
 
+## 3 bis. `GET /budgets` y `GET /budgets/:id` (listado de presupuestos, spec 08)
+
+Los usa el listado `/budgets`. Requieren `Authorization: Bearer <accessToken>` y rol admin o comercial. Mock: `app/modules/budgets/infra/mock/budgetsMock.ts` (25 presupuestos, 600 ms).
+
+### `GET /budgets`
+
+| Param    | Tipo                          | Obligatorio | Descripción                                                                             |
+| -------- | ----------------------------- | ----------- | --------------------------------------------------------------------------------------- |
+| `page`   | `number`                      | No (1)      | Página, base 1                                                                          |
+| `limit`  | `number`                      | No (10)     | Elementos por página                                                                    |
+| `search` | `string`                      | No          | Parcial, sin distinguir mayúsculas, sobre `number` y `clientName`. No se envía si vacío |
+| `status` | `'in_progress' \| 'finished'` | No          | No se envía con «Todos los estados»                                                     |
+
+Orden: `date` descendente y, si empatan, `number` descendente.
+
+```json
+{
+  "pagination": { "total": 25, "page": 1, "limit": 10 },
+  "items": [
+    {
+      "id": "25",
+      "number": "PRE-2026-0025",
+      "clientName": null,
+      "date": "2026-10-25",
+      "validUntil": "2026-11-01",
+      "commercial": { "id": "c1", "fullName": "Laura Martínez" },
+      "status": "in_progress"
+    }
+  ]
+}
+```
+
+```bash
+curl -H "Authorization: Bearer $TOKEN" \
+  "$NUXT_PUBLIC_API_BASE/budgets?page=1&limit=10&search=0003&status=in_progress"
+```
+
+### `GET /budgets/:id`
+
+Cabecera del listado más `attention`, `lines` (instantánea: sin `prices` ni `stock`) y `generalDiscount`.
+
+```json
+{
+  "id": "2",
+  "number": "PRE-2026-0002",
+  "clientName": "Bar La Plaza",
+  "date": "2026-10-02",
+  "validUntil": "2026-10-09",
+  "commercial": { "id": "c2", "fullName": "Carlos Ruiz" },
+  "status": "in_progress",
+  "attention": "Departamento de compras",
+  "lines": [
+    {
+      "productId": "7",
+      "description": "Queso Manchego Curado",
+      "packaging": "cuña aprox. 1kg",
+      "quantity": 2,
+      "price": 22,
+      "erpDiscountPercent": 0,
+      "discountPercent": 0,
+      "discountAmount": 0
+    }
+  ],
+  "generalDiscount": { "percent": 0, "amount": 0 }
+}
+```
+
+```bash
+curl -H "Authorization: Bearer $TOKEN" "$NUXT_PUBLIC_API_BASE/budgets/2"
+```
+
+### Errores
+
+Contrato común de `Error.ts`. Con un id desconocido: `404` y `errorCode: "budget.notFound"` («El presupuesto no existe»).
+
+---
+
 ## 4. Semilla del mock
 
 `budgetCatalogMock.ts` trae 21 productos y 8 categorías:
