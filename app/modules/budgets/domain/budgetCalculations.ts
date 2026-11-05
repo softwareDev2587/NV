@@ -18,8 +18,13 @@ export type BudgetSummary = {
   overStockIds: Set<string>
 }
 
+export type BudgetLineAmounts = Pick<
+  BudgetLine,
+  'price' | 'quantity' | 'erpDiscountPercent' | 'discountPercent' | 'discountAmount'
+>
+
 // precio × cantidad × (1 − ERP%) × (1 − Dto%) − Dto€, nunca negativo.
-export const calculateLineSubtotal = (line: BudgetLine): number => {
+export const calculateLineSubtotal = (line: BudgetLineAmounts): number => {
   const discounted =
     line.price *
     line.quantity *
@@ -35,29 +40,20 @@ const isBelowMinimum = (line: BudgetLine, subtotal: number, generalDiscountShare
   return toCents(netUnitPrice) < toCents(line.prices.min)
 }
 
-export const calculateBudgetSummary = (
-  lines: BudgetLine[],
+export type BudgetTotals = Pick<
+  BudgetSummary,
+  'linesSubtotal' | 'generalDiscount' | 'taxableBase' | 'vat' | 'total'
+>
+
+// RN-14 (descuento general, nunca mayor que el subtotal) y RN-20 (base, IVA y total).
+export const calculateBudgetTotals = (
+  linesSubtotal: number,
   generalDiscount: BudgetGeneralDiscount
-): BudgetSummary => {
-  const subtotals = lines.map((line) => ({ line, subtotal: calculateLineSubtotal(line) }))
-  const linesSubtotal = subtotals.reduce((sum, { subtotal }) => sum + subtotal, 0)
+): BudgetTotals => {
   const discount = Math.min(
     linesSubtotal,
     (linesSubtotal * generalDiscount.percent) / 100 + generalDiscount.amount
   )
-
-  // El descuento general se reparte en proporción al subtotal de cada línea.
-  const belowMinimumIds = new Set(
-    subtotals
-      .filter(({ line, subtotal }) => {
-        const share = linesSubtotal > 0 ? (discount * subtotal) / linesSubtotal : 0
-        return isBelowMinimum(line, subtotal, share)
-      })
-      .map(({ line }) => line.productId)
-  )
-
-  const overStockIds = new Set(lines.filter(exceedsStock).map((line) => line.productId))
-
   const taxableBase = linesSubtotal - discount
   const vat = taxableBase * BUDGET_VAT_RATE
 
@@ -66,8 +62,29 @@ export const calculateBudgetSummary = (
     generalDiscount: discount,
     taxableBase,
     vat,
-    total: taxableBase + vat,
-    belowMinimumIds,
-    overStockIds
+    total: taxableBase + vat
   }
+}
+
+export const calculateBudgetSummary = (
+  lines: BudgetLine[],
+  generalDiscount: BudgetGeneralDiscount
+): BudgetSummary => {
+  const subtotals = lines.map((line) => ({ line, subtotal: calculateLineSubtotal(line) }))
+  const linesSubtotal = subtotals.reduce((sum, { subtotal }) => sum + subtotal, 0)
+  const totals = calculateBudgetTotals(linesSubtotal, generalDiscount)
+
+  // El descuento general se reparte en proporción al subtotal de cada línea.
+  const belowMinimumIds = new Set(
+    subtotals
+      .filter(({ line, subtotal }) => {
+        const share = linesSubtotal > 0 ? (totals.generalDiscount * subtotal) / linesSubtotal : 0
+        return isBelowMinimum(line, subtotal, share)
+      })
+      .map(({ line }) => line.productId)
+  )
+
+  const overStockIds = new Set(lines.filter(exceedsStock).map((line) => line.productId))
+
+  return { ...totals, belowMinimumIds, overStockIds }
 }

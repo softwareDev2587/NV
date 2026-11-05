@@ -1,0 +1,47 @@
+import { buildBudgetDocumentFromDetail, type BudgetDocument } from '../../domain'
+import { budgetsRepository } from '../../infra'
+import { useBudgetPdf } from './useBudgetPdf'
+import type { FetchError } from 'ofetch'
+import type { Error } from '~/modules/shared/infra/Error'
+
+export const useBudgetPreview = () => {
+  const { t } = useI18n()
+  const { showError } = useErrorToast()
+  const { generateBlob, download, loadingAction } = useBudgetPdf()
+  const repository = budgetsRepository()
+
+  const previewBlob = ref<Blob | null>(null)
+  const previewLoading = ref(false)
+  const previewDocument = ref<BudgetDocument | null>(null)
+
+  const openPreview = async (budgetId: string) => {
+    if (previewLoading.value) return
+    previewLoading.value = true
+    try {
+      const detail = await repository.getBudget(budgetId)
+      const document = buildBudgetDocumentFromDetail(detail, t('budgets.header.pendingTag'))
+      // Si falla la generación, useBudgetPdf ya muestra el toast y devuelve null.
+      const blob = await generateBlob(document)
+      if (!blob) return
+      previewDocument.value = document
+      previewBlob.value = blob
+    } catch (err) {
+      const error = err as FetchError<Error>
+      showError(error.data?.errorCode || '')
+    } finally {
+      previewLoading.value = false
+    }
+  }
+
+  const downloadPreview = () => {
+    if (previewDocument.value) download(previewDocument.value)
+  }
+
+  return {
+    previewBlob,
+    previewLoading,
+    downloading: computed(() => loadingAction.value === 'download'),
+    openPreview,
+    downloadPreview
+  }
+}

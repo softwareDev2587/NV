@@ -1,5 +1,29 @@
 export default {
+  budget: {
+    notFound: 'El presupuesto no existe'
+  },
   budgets: {
+    list: {
+      title: 'Presupuestos',
+      subtitle: 'Presupuestos',
+      newBudget: 'Nuevo presupuesto',
+      searchPlaceholder: 'Buscar por nº de presupuesto o cliente',
+      status: {
+        all: 'Todos los estados',
+        in_progress: 'En curso',
+        finished: 'Finalizado'
+      },
+      columns: {
+        number: 'Nº presupuesto',
+        client: 'Cliente',
+        date: 'Fecha',
+        validUntil: 'Fecha validez',
+        commercial: 'Comercial',
+        status: 'Estado'
+      },
+      pendingClient: 'Pendiente de alta',
+      empty: 'No hay presupuestos que coincidan con la búsqueda'
+    },
     page: {
       title: 'Generar Presupuesto',
       subtitle: 'Generar Presupuesto'
@@ -98,7 +122,9 @@ export default {
         total: 'Total'
       },
       pdfTexts: {
+        number: 'Nº presupuesto',
         client: 'Cliente',
+        commercial: 'Comercial',
         date: 'Fecha',
         validUntil: 'Válido hasta',
         attention: 'A la atención de'

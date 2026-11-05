@@ -29,7 +29,9 @@ type BudgetPdfColumn =
 type BudgetPdfSummaryRow = 'linesSubtotal' | 'generalDiscount' | 'taxableBase' | 'vat' | 'total'
 
 export type BudgetPdfTexts = {
+  number: string
   client: string
+  commercial: string
   date: string
   validUntil: string
   attention: string
@@ -50,17 +52,21 @@ const LINES_TABLE_LAYOUT: CustomTableLayout = {
 }
 
 const buildInfoRows = (document: BudgetDocument, texts: BudgetPdfTexts): TableCell[][] => {
-  const rows: [string, string][] = [
+  const rows: [string, string | null][] = [
+    [texts.number, document.number],
     [texts.client, document.clientName],
+    [texts.commercial, document.commercialName],
     [texts.date, formatInputDate(document.date)],
-    [texts.validUntil, formatInputDate(document.validUntil)]
+    [texts.validUntil, formatInputDate(document.validUntil)],
+    [texts.attention, document.attention]
   ]
-  if (document.attention) rows.push([texts.attention, document.attention])
 
-  return rows.map(([label, value]) => [
-    { text: label, color: BUDGET_PDF_MUTED_COLOR },
-    { text: value, bold: true }
-  ])
+  return rows
+    .filter((row): row is [string, string] => row[1] !== null)
+    .map(([label, value]) => [
+      { text: label, color: BUDGET_PDF_MUTED_COLOR },
+      { text: value, bold: true }
+    ])
 }
 
 const buildLineRow = (line: BudgetDocumentLine): TableCell[] => [

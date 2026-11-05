@@ -17,9 +17,20 @@ const CATEGORIES: BudgetCategoryDto[] = [
 ]
 
 // [descripción, formato/empaquetado, categoría, promo, stock, ERP %, tarifa, máx, mín, moda]
-type SeedRow = [string, string, string, boolean, number, number, number, number, number, number]
+export type SeedRow = [
+  string,
+  string,
+  string,
+  boolean,
+  number,
+  number,
+  number,
+  number,
+  number,
+  number
+]
 
-const SEED: SeedRow[] = [
+export const BUDGET_CATALOG_SEED: SeedRow[] = [
   [
     'Aceite de Oliva Virgen Extra Premium 5L',
     'garrafa 5L',
@@ -87,7 +98,7 @@ const SEED: SeedRow[] = [
   ['Vinagre de Jerez Reserva', 'botella 500ml', 'condiments', false, 220, 0, 6.4, 6.08, 5.12, 5.76]
 ]
 
-const products: BudgetCatalogProductDto[] = SEED.map(
+const products: BudgetCatalogProductDto[] = BUDGET_CATALOG_SEED.map(
   (
     [description, format, categoryId, isPromotion, stock, erpDiscount, rate, max, min, mode],
     index

@@ -1,14 +1,15 @@
-# Documento funcional: Generar presupuesto (budgets)
+# Documento funcional: Presupuestos (budgets)
 
-Este documento es la referencia para el equipo de backend y para su agente. Describe el **comportamiento de negocio** de la vista «Generar Presupuesto» (`/budgets/new`):
+Este documento es la referencia para el equipo de backend y para su agente. Describe el **comportamiento de negocio** de las vistas de presupuestos: el listado (`/budgets`) y «Generar Presupuesto» (`/budgets/new`):
 
 - Los endpoints que consume y sus interfaces.
 - El modelo de datos.
 - **Todas las reglas de negocio** acordadas en las specs 05 y 06, con ejemplos numéricos verificados.
+- El listado de presupuestos y su vista previa en PDF (spec 08).
 
 > Este documento se puede leer sin los demás. El contrato técnico detallado de los endpoints nuevos (ejemplos `curl`, semilla del mock) está además en [`docs/budgets-endpoints.md`](./budgets-endpoints.md). Si los dos discrepan en payloads o query params, **manda el contrato**.
 
-> **Estado actual:** el frontend está implementado. El catálogo y las categorías se sirven con mocks (`public.useBudgetMocks = true`, variable `NUXT_PUBLIC_USE_BUDGET_MOCKS`). Los clientes ya usan el endpoint real. Para usar el backend real basta con poner la variable a `false`; la UI no cambia. **Hoy el presupuesto no se guarda**: todos los cálculos y validaciones ocurren en el navegador. El guardado, el envío y el PDF llegarán en una spec futura (ver la [sección 10](#10-responsabilidades-frontend-vs-backend)).
+> **Estado actual:** el frontend está implementado. El catálogo y las categorías se sirven con mocks (`public.useBudgetMocks = true`, variable `NUXT_PUBLIC_USE_BUDGET_MOCKS`). Los clientes ya usan el endpoint real. Para usar el backend real basta con poner la variable a `false`; la UI no cambia. **El listado (`GET /budgets`) y el detalle (`GET /budgets/:id`) también se sirven con mock.** **Hoy el formulario no guarda el presupuesto**: todos los cálculos y validaciones ocurren en el navegador. El guardado, el envío y el PDF llegarán en una spec futura (ver la [sección 10](#10-responsabilidades-frontend-vs-backend)).
 
 **Resumen en una frase:** un comercial elige un cliente, añade productos del catálogo como líneas editables (cantidad, precio y descuentos), aplica un descuento general y obtiene la base, el IVA y el total. El sistema marca como error, y bloqueará el envío de, cualquier línea cuyo precio neto unitario quede por debajo del precio mínimo o cuya cantidad supere el stock.
 
@@ -54,6 +55,9 @@ Este documento es la referencia para el equipo de backend y para su agente. Desc
 | Término                          | Definición                                                                                                                                                                                                                     |
 | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | **Presupuesto**                  | Oferta económica que un comercial prepara para un cliente. Tiene una cabecera (cliente, fechas, contacto), líneas, un descuento general y un resumen. Hoy solo vive en el navegador.                                           |
+| **Nº presupuesto** (`number`)    | Identificador legible del presupuesto, con formato `PRE-AAAA-NNNN` (por ejemplo `PRE-2026-0001`). Lo genera el backend; el mock lo simula.                                                                                     |
+| **Estado** (`status`)            | `in_progress` («En curso») o `finished` («Finalizado»).                                                                                                                                                                        |
+| **Comercial del presupuesto**    | Usuario comercial titular del presupuesto (`commercial.fullName`).                                                                                                                                                             |
 | **Catálogo**                     | Productos que se pueden presupuestar, con sus precios del ERP. Se sirve desde `GET /budgets/catalog`.                                                                                                                          |
 | **Línea**                        | Un producto del catálogo dentro del presupuesto, con cantidad, precio y descuentos propios. **Un producto aparece como máximo una vez** (RN-08).                                                                               |
 | **Tarifa** (`prices.rate`)       | Precio de lista del ERP. Es el precio inicial de cada línea.                                                                                                                                                                   |
@@ -86,16 +90,30 @@ Este documento es la referencia para el equipo de backend y para su agente. Desc
 
 | Ruta / operación                  | Sesión | Roles                 | Protección en frontend            | Protección esperada en backend |
 | --------------------------------- | ------ | --------------------- | --------------------------------- | ------------------------------ |
+| `/budgets`                        | Sí     | `admin`, `commercial` | Middleware `auth.global` + `role` | —                              |
 | `/budgets/new`                    | Sí     | `admin`, `commercial` | Middleware `auth.global` + `role` | —                              |
+| `GET /budgets`                    | Sí     | `admin`, `commercial` | `$api` inyecta el Bearer          | Bearer + rol → `401` / `403`   |
+| `GET /budgets/:id`                | Sí     | `admin`, `commercial` | `$api` inyecta el Bearer          | Bearer + rol → `401` / `403`   |
 | `GET /prospecting-maps/clients`   | Sí     | `admin`, `commercial` | `$api` inyecta el Bearer          | Ya existe                      |
 | `GET /budgets/catalog`            | Sí     | `admin`, `commercial` | `$api` inyecta el Bearer          | Bearer + rol → `401` / `403`   |
 | `GET /budgets/catalog/categories` | Sí     | `admin`, `commercial` | `$api` inyecta el Bearer          | Bearer + rol → `401` / `403`   |
+
+Todos los roles con acceso ven todos los presupuestos: el listado no se filtra por usuario.
 
 Sin sesión, la UI redirige a `/login`. Con un rol no permitido, redirige a `/`.
 
 ---
 
 ## 4. Flujo de la pantalla
+
+### Listado de presupuestos (`/budgets`)
+
+1. La entrada «Presupuestos» del menú abre `/budgets`. La cabecera tiene el botón **«Nuevo presupuesto»**, que lleva a `/budgets/new`.
+2. La tabla muestra Nº presupuesto, Cliente, Fecha, Fecha validez, Comercial y Estado, con 10 filas por página y orden por fecha descendente.
+3. El buscador filtra por número de presupuesto o nombre de cliente, y el select filtra por estado. Cualquier cambio vuelve a la página 1.
+4. Al pulsar una fila, la tabla muestra carga, se pide `GET /budgets/:id`, se genera el PDF y se abre la vista previa. Desde ella se puede descargar el PDF.
+
+### Formulario (`/budgets/new`)
 
 ```
 ┌──────────────────────────── Cabecera ────────────────────────────┐
@@ -223,6 +241,66 @@ Devuelve todas las categorías, sin paginar. Con ellas se rellena el select «To
 ]
 ```
 
+### 5.5 `GET /budgets` (nuevo)
+
+Listado paginado de presupuestos, **10 por página**, ordenado por `date` descendente (y `number` descendente si empatan).
+
+| Param    | Tipo                          | Obligatorio | Descripción                                                                                               |
+| -------- | ----------------------------- | ----------- | --------------------------------------------------------------------------------------------------------- |
+| `page`   | `number`                      | No (1)      | Página, base 1                                                                                            |
+| `limit`  | `number`                      | No (10)     | Elementos por página                                                                                      |
+| `search` | `string`                      | No          | Coincidencia parcial, sin distinguir mayúsculas, sobre `number` y `clientName`. No se envía si está vacío |
+| `status` | `'in_progress' \| 'finished'` | No          | No se envía con «Todos los estados»                                                                       |
+
+```json
+{
+  "pagination": { "total": 25, "page": 1, "limit": 10 },
+  "items": [
+    {
+      "id": "25",
+      "number": "PRE-2026-0025",
+      "clientName": null,
+      "date": "2026-10-25",
+      "validUntil": "2026-11-01",
+      "commercial": { "id": "c1", "fullName": "Laura Martínez" },
+      "status": "in_progress"
+    }
+  ]
+}
+```
+
+### 5.6 `GET /budgets/:id` (nuevo)
+
+Detalle del presupuesto: la cabecera del listado más las líneas y el descuento general. Se pide solo al abrir la vista previa. Las líneas son una instantánea guardada: no traen `prices` ni `stock`.
+
+```json
+{
+  "id": "2",
+  "number": "PRE-2026-0002",
+  "clientName": "Bar La Plaza",
+  "date": "2026-10-02",
+  "validUntil": "2026-10-09",
+  "commercial": { "id": "c2", "fullName": "Carlos Ruiz" },
+  "status": "in_progress",
+  "attention": "Departamento de compras",
+  "lines": [
+    {
+      "productId": "7",
+      "description": "Queso Manchego Curado",
+      "packaging": "cuña aprox. 1kg",
+      "quantity": 2,
+      "price": 22,
+      "erpDiscountPercent": 0,
+      "discountPercent": 0,
+      "discountAmount": 0
+    }
+  ],
+  "generalDiscount": { "percent": 0, "amount": 0 }
+}
+```
+
+Con un id desconocido responde `404` con `errorCode: "budget.notFound"` («El presupuesto no existe»).
+
 ### 5.4 Contrato común de errores
 
 Es el mismo de todo el proyecto (`app/modules/shared/infra/Error.ts`):
@@ -308,6 +386,51 @@ type ClientsDto = {
 }
 ```
 
+**Listado y detalle (spec 08)**, en `infra/dto/BudgetsDto.ts` y `infra/queries/BudgetsQuery.ts`:
+
+```ts
+type BudgetStatusDto = 'in_progress' | 'finished'
+
+type BudgetListItemDto = {
+  id: string
+  number: string // 'PRE-2026-0001'
+  clientName: string | null // null = «Pendiente de alta»
+  date: string // 'YYYY-MM-DD'
+  validUntil: string // 'YYYY-MM-DD'
+  commercial: { id: string; fullName: string }
+  status: BudgetStatusDto
+}
+
+type BudgetsDto = {
+  pagination: { total: number; page: number; limit: number }
+  items: BudgetListItemDto[]
+}
+
+type BudgetDetailLineDto = {
+  productId: string
+  description: string
+  packaging: string | null
+  quantity: number
+  price: number
+  erpDiscountPercent: number
+  discountPercent: number
+  discountAmount: number
+}
+
+type BudgetDetailDto = BudgetListItemDto & {
+  attention: string | null
+  lines: BudgetDetailLineDto[]
+  generalDiscount: { percent: number; amount: number }
+}
+
+type BudgetsQuery = {
+  page?: number
+  limit?: number
+  search?: string
+  status?: BudgetStatusDto
+}
+```
+
 ### 6.2 Modelo de dominio del presupuesto (frontend)
 
 Ficheros en `app/modules/budgets/domain/`. Hoy no viaja al backend, pero es la referencia para diseñar el futuro endpoint de guardado.
@@ -360,16 +483,41 @@ type BudgetSummary = {
 const BUDGET_VAT_RATE = 0.21
 ```
 
+**Dominio del listado (spec 08)**, en `domain/Budget.ts`:
+
+```ts
+type BudgetStatus = 'in_progress' | 'finished'
+type BudgetListItem = {
+  id
+  number
+  clientName: string | null
+  date
+  validUntil
+  commercial
+  status
+}
+type Budgets = { budgets: BudgetListItem[]; pagination: { total; page; limit } }
+type BudgetDetailLine = Omit<BudgetDetailLineDto, 'packaging'> & { packaging: string } // null → ''
+type BudgetDetail = BudgetListItem & {
+  attention: string | null
+  lines: BudgetDetailLine[]
+  generalDiscount: BudgetGeneralDiscount
+}
+```
+
+`BudgetDocument` (el documento que se exporta a PDF) gana `number: string | null` y `commercialName: string | null`. Desde el formulario valen `null`.
+
 Funciones puras, sin dependencias de Nuxt, en `domain/BudgetLine.ts` y `domain/budgetCalculations.ts`:
 
-| Función                                  | Qué hace                                                                        |
-| ---------------------------------------- | ------------------------------------------------------------------------------- |
-| `buildBudgetLine(product)`               | Crea la línea con los valores iniciales (RN-09)                                 |
-| `resolvePriceSource(price, rate)`        | `'rate'` si el precio es igual a la tarifa en céntimos; si no, `'free'` (RN-12) |
-| `exceedsStock(line)`                     | `quantity > stock` (RN-17)                                                      |
-| `calculateLineSubtotal(line)`            | Subtotal de la línea (RN-13)                                                    |
-| `calculateBudgetSummary(lines, general)` | Resumen completo, con los conjuntos de líneas en error                          |
-| `toCents(value)`                         | `Math.round(value × 100)`, usado en todas las comparaciones                     |
+| Función                                    | Qué hace                                                                        |
+| ------------------------------------------ | ------------------------------------------------------------------------------- |
+| `buildBudgetLine(product)`                 | Crea la línea con los valores iniciales (RN-09)                                 |
+| `resolvePriceSource(price, rate)`          | `'rate'` si el precio es igual a la tarifa en céntimos; si no, `'free'` (RN-12) |
+| `exceedsStock(line)`                       | `quantity > stock` (RN-17)                                                      |
+| `calculateLineSubtotal(line)`              | Subtotal de la línea (RN-13)                                                    |
+| `calculateBudgetTotals(subtotal, general)` | Descuento general, base, IVA y total (RN-14 y RN-20)                            |
+| `calculateBudgetSummary(lines, general)`   | Resumen completo, con los conjuntos de líneas en error                          |
+| `toCents(value)`                           | `Math.round(value × 100)`, usado en todas las comparaciones                     |
 
 ---
 
@@ -426,6 +574,15 @@ Funciones puras, sin dependencias de Nuxt, en `domain/BudgetLine.ts` y `domain/b
 | **RN-20** | `taxableBase = linesSubtotal − generalDiscount`<br>`vat = taxableBase × 0.21` (**IVA fijo del 21 %**, como en el diseño)<br>`total = taxableBase + vat`                                                                                                                                       |
 | **RN-21** | **Redondeo:** los cálculos se hacen sin redondear y los importes se redondean a 2 decimales **solo al mostrarlos** (formato es-ES y €, por ejemplo «1.234,50 €»). Así se reproducen los diseños, pero la suma mostrada puede no cuadrar por 1 céntimo (sección 8.3 y la pregunta abierta P2). |
 | **RN-22** | La fila «Dto. general» solo se muestra si el descuento general es mayor que 0, y en negativo (por ejemplo «−20,27 €»).                                                                                                                                                                        |
+
+### 7.7 Listado
+
+| Id        | Regla                                                                                                                                                                                              |
+| --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **RN-23** | La búsqueda (debounce de 300 ms) filtra por número de presupuesto o cliente. El select filtra por estado. Cualquier cambio de filtro vuelve a la página 1. Se muestran 10 presupuestos por página. |
+| **RN-24** | El estado «En curso» se pinta en verde (`success`) y «Finalizado» en gris (`neutral`), ambos `subtle`.                                                                                             |
+| **RN-25** | El PDF del listado se construye con el detalle y recalcula el resumen con RN-13, RN-14 y RN-20. **No** se revalida el mínimo: el presupuesto ya está hecho.                                        |
+| **RN-26** | El PDF añade las filas «Nº presupuesto» y «Comercial», que solo aparecen si tienen valor. El nombre de fichero antepone el número en slug: `presupuesto-pre-2026-0001-{cliente}-{fecha}.pdf`.      |
 
 ---
 
@@ -508,6 +665,9 @@ Con todo el catálogo solo fallan las líneas cuyo margen sobre el mínimo es me
 | Fallo de `/budgets/catalog`, `/categories` o `/clients` | Toast de error con el `errorCode` traducido. Lo ya cargado se conserva                              |
 | Respuesta obsoleta (filtro cambiado mientras cargaba)   | Se descarta                                                                                         |
 | Errores de negocio (RN-16, RN-17)                       | Ver RN-18                                                                                           |
+| Listado sin resultados                                  | «No hay presupuestos que coincidan con la búsqueda»                                                 |
+| Cargando la vista previa de un presupuesto              | La tabla del listado pasa a estado de carga y se ignoran más clics                                  |
+| Falla `GET /budgets/:id` o la generación del PDF        | Toast de error (`budget.notFound` → «El presupuesto no existe»); el modal no se abre                |
 
 ---
 
@@ -520,6 +680,9 @@ Con todo el catálogo solo fallan las líneas cuyo margen sobre el mínimo es me
 | Servir clientes paginados con búsqueda por `name`                       |          |   ✅    |
 | Servir catálogo paginado, filtrado y **ordenado** (promociones primero) |          |   ✅    |
 | Servir categorías                                                       |          |   ✅    |
+| Paginar, filtrar y ordenar el listado de presupuestos (spec 08)         |          |   ✅    |
+| Servir el detalle del presupuesto                                       |          |   ✅    |
+| Numerar los presupuestos (`PRE-AAAA-NNNN`)                              |          |   ✅    |
 | Datos de precios coherentes (`min ≤ mode ≤ max ≤ rate`)                 |          |   ✅    |
 | Evitar productos duplicados en el presupuesto                           |    ✅    |         |
 | Validar los rangos de entrada (RN-10)                                   |    ✅    |         |
@@ -542,6 +705,7 @@ Con todo el catálogo solo fallan las líneas cuyo margen sobre el mínimo es me
 | Activación     | `NUXT_PUBLIC_USE_BUDGET_MOCKS=true` (por defecto)                                                    | `false`                                   |
 | Catálogo       | `app/modules/budgets/infra/mock/budgetCatalogMock.ts`: 21 productos, 600 ms de latencia              | `GET /budgets/catalog`                    |
 | Categorías     | 8 categorías fijas en el mock                                                                        | `GET /budgets/catalog/categories`         |
+| Listado        | `app/modules/budgets/infra/mock/budgetsMock.ts`: 25 presupuestos, 600 ms de latencia                 | `GET /budgets` y `GET /budgets/:id`       |
 | Clientes       | **Siempre reales**                                                                                   | `GET /prospecting-maps/clients`           |
 | Filtro y orden | El mock filtra sin distinguir mayúsculas (sí distingue acentos) y ordena por promoción y descripción | Igual, ideal que tampoco distinga acentos |
 | Retirada       | Hay `// TODO` en el mock, en `budgetCatalogRepository.ts` y en `nuxt.config.ts`                      | Borrar el mock y la flag                  |
@@ -560,6 +724,8 @@ Con todo el catálogo solo fallan las líneas cuyo margen sobre el mínimo es me
 | P6  | **Precisión de precios:** ¿siempre 2 decimales, o el ERP puede dar más (precios por kg)?                                                                                                                                    | Se compara en céntimos                     |
 | P7  | **Cliente pendiente de alta:** ¿cómo se guarda y quién lo da de alta después?                                                                                                                                               | Opción local, sin alta                     |
 | P8  | **¿El máximo es un límite?** Hoy solo es una referencia y se puede vender por encima.                                                                                                                                       | Sin validación de máximo                   |
+| P9  | **¿Quién y cuándo asigna el número de presupuesto?**                                                                                                                                                                        | El mock lo simula                          |
+| P10 | **¿Qué hace pasar un presupuesto a Finalizado?**                                                                                                                                                                            | Solo se muestra; la UI no lo cambia        |
 
 ---
 
@@ -578,14 +744,15 @@ El resto de los 21 productos y las 8 categorías (Aceites, Embutidos, Quesos, Co
 
 ### B. Ficheros fuente y specs
 
-| Ámbito                 | Ruta                                                                                                         |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------ |
-| Specs                  | `specs/05-generar-presupuesto-cabecera-y-catalogo.md`, `specs/06-lineas-presupuesto-descuentos-y-resumen.md` |
-| Contrato de endpoints  | `docs/budgets-endpoints.md`                                                                                  |
-| DTOs y queries         | `app/modules/budgets/infra/dto/`, `app/modules/budgets/infra/queries/`                                       |
-| Rutas de la API        | `app/modules/budgets/infra/budgetsApiPaths.ts`                                                               |
-| Repositorio            | `app/modules/budgets/infra/budgetCatalogRepository.ts`                                                       |
-| Reglas de cálculo      | `app/modules/budgets/domain/budgetCalculations.ts`, `app/modules/budgets/domain/BudgetLine.ts`               |
-| Estado del presupuesto | `app/modules/budgets/ui/composables/useBudgetLines.ts`                                                       |
-| Textos (i18n)          | `app/modules/budgets/ui/budgets.es.ts`                                                                       |
-| Página                 | `app/pages/(dashboard)/budgets/new.vue`                                                                      |
+| Ámbito                 | Ruta                                                                                                                                                                                  |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Specs                  | `specs/05-generar-presupuesto-cabecera-y-catalogo.md`, `specs/06-lineas-presupuesto-descuentos-y-resumen.md`, `specs/08-listado-presupuestos.md`                                      |
+| Contrato de endpoints  | `docs/budgets-endpoints.md`                                                                                                                                                           |
+| DTOs y queries         | `app/modules/budgets/infra/dto/`, `app/modules/budgets/infra/queries/`                                                                                                                |
+| Rutas de la API        | `app/modules/budgets/infra/budgetsApiPaths.ts`                                                                                                                                        |
+| Repositorio            | `app/modules/budgets/infra/budgetCatalogRepository.ts`                                                                                                                                |
+| Reglas de cálculo      | `app/modules/budgets/domain/budgetCalculations.ts`, `app/modules/budgets/domain/BudgetLine.ts`                                                                                        |
+| Estado del presupuesto | `app/modules/budgets/ui/composables/useBudgetLines.ts`                                                                                                                                |
+| Textos (i18n)          | `app/modules/budgets/ui/budgets.es.ts`                                                                                                                                                |
+| Página                 | `app/pages/(dashboard)/budgets/new.vue`, `app/pages/(dashboard)/budgets/index.vue`                                                                                                    |
+| Listado (spec 08)      | `domain/Budget.ts`, `infra/budgetsRepository.ts`, `infra/mock/budgetsMock.ts`, `ui/components/BudgetsTable.vue`, `ui/composables/useBudgets.ts`, `ui/composables/useBudgetPreview.ts` |
