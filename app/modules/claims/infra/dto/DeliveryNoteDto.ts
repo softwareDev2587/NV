@@ -1,11 +1,12 @@
 export type DeliveryNoteProductDto = {
-  id: string
+  id: string // UUID
   name: string
   reference: string
-  units: number
+  units: number // admite decimales
 }
 
 export type DeliveryNoteDto = {
-  deliveryNoteNumber: string
+  deliveryNoteSeries: string // normalizada
+  deliveryNoteNumber: string // normalizado, sin ceros a la izquierda
   products: DeliveryNoteProductDto[]
 }

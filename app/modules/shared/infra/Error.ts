@@ -3,6 +3,7 @@ export type Error = {
   timestamp: string
   path: string
   method: string
-  message: string
+  message: string | string[]
   errorCode: string
+  errors?: Record<string, string[]>
 }
