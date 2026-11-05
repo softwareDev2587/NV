@@ -1,4 +1,5 @@
 import type { IncidentDetailDto } from '../infra/dto/IncidentDetailDto'
+import { buildIncidentComment, type IncidentComment } from './IncidentComment'
 import { buildIncidentPhoto, type IncidentPhoto } from './IncidentPhoto'
 import type { IncidentStatus } from './IncidentStatus'
 
@@ -18,6 +19,7 @@ export type IncidentDetail = {
   incidentReason: string
   description: string
   photos: IncidentPhoto[]
+  comments: IncidentComment[]
   client: {
     idClient: number
     name: string | null
@@ -50,6 +52,7 @@ export const buildIncidentDetail = (dto: IncidentDetailDto): IncidentDetail => {
     incidentReason: dto.incidentReason,
     description: dto.description,
     photos: dto.photos.map((photo) => buildIncidentPhoto(photo)),
+    comments: dto.comments.map((comment) => buildIncidentComment(comment)),
     client: {
       idClient: dto.client.idClient,
       name: dto.client.name,

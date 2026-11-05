@@ -41,6 +41,24 @@
               <IncidentDetailProduct :product="incident.product" />
               <USeparator />
               <IncidentDetailInfo :incident="incident" />
+              <USeparator />
+              <div
+                class="grid gap-6"
+                :class="
+                  incident.photos.length ? 'md:grid-cols-[minmax(0,15rem)_minmax(0,1fr)]' : ''
+                "
+              >
+                <IncidentDetailPhotos v-if="incident.photos.length" :photos="incident.photos" />
+                <IncidentDetailComments
+                  :comments="incident.comments"
+                  :can-comment="canComment"
+                  :current-user-id="currentUserId"
+                  :saving="savingComment"
+                  :on-add="addComment"
+                  :on-update="updateComment"
+                  :on-delete="deleteComment"
+                />
+              </div>
             </div>
 
             <div class="space-y-6">
@@ -76,8 +94,20 @@ useHead({
   title: t('claims.incidents.page.detailTitle')
 })
 
-const { incident, loading, saving, canUpdateStatus, fetchIncident, updateStatus } =
-  useIncidentDetail()
+const {
+  incident,
+  loading,
+  saving,
+  savingComment,
+  canUpdateStatus,
+  canComment,
+  currentUserId,
+  fetchIncident,
+  updateStatus,
+  addComment,
+  updateComment,
+  deleteComment
+} = useIncidentDetail()
 
 const goBack = () => {
   router.back()
