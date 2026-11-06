@@ -27,6 +27,23 @@
         </UFormField>
       </div>
 
+      <UCollapsible class="mt-3">
+        <UButton
+          type="button"
+          color="neutral"
+          variant="link"
+          size="sm"
+          icon="i-lucide-circle-help"
+          trailing-icon="i-lucide-chevron-down"
+          class="px-0"
+        >
+          {{ $t('claims.step1.helpCta') }}
+        </UButton>
+        <template #content>
+          <p class="text-muted pt-2 text-sm">{{ $t('claims.step1.helpText') }}</p>
+        </template>
+      </UCollapsible>
+
       <UButton
         type="submit"
         size="lg"

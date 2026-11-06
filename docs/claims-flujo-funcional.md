@@ -143,7 +143,7 @@ sequenceDiagram
 
 ### 5.1 Paso 1 — Verificar el albarán
 
-- **UI:** dos inputs, «Serie \*» y «Número \*». La serie se pasa a **mayúsculas mientras se escribe**. `Siguiente` se habilita solo si la serie (con `.trim()`) tiene contenido y el número (con `.trim()`) cumple `/^\d+$/`.
+- **UI:** dos inputs, «Serie \*» y «Número \*». La serie se pasa a **mayúsculas mientras se escribe**. Bajo los campos, un desplegable «¿Qué son la serie y el número?» explica el formato (la serie combina letras y cifras; el número solo dígitos). `Siguiente` se habilita solo si la serie (con `.trim()`) tiene contenido y el número (con `.trim()`) cumple `/^\d+$/`.
 - **Llamada:** `GET /claims/delivery-notes/verify?deliveryNoteSeries=...&deliveryNoteNumber=...` (ambos recortados).
 - **Éxito (`200`):** la respuesta trae la serie y el número **normalizados** (el número, sin ceros a la izquierda) y `products[]` (`id` UUID, `name`, `reference`, `units` con decimales). Los nombres pueden traer espacios al final; el frontend los recorta.
 - **Albarán inexistente:** `404 DELIVERY_NOTE_NOT_FOUND` → card roja «No encontramos ningún albarán con esa serie y número» con teléfono y email. Es el **único** error con tratamiento propio. Editar la serie o el número la limpia.
@@ -249,9 +249,9 @@ Semántica del listado (detalle exacto en el contrato privado):
 | Filtro `status`   | Igualdad exacta con uno de los 4 estados; «Todos» = parámetro ausente.                                                                                                                    |
 | Combinación       | Filtros combinables con **AND**. Cambiar cualquier filtro resetea a `page = 1` (debounce de 300 ms en cliente).                                                                           |
 | Orden             | `createdAt` **descendente**.                                                                                                                                                              |
-| Navegación        | Clic en cualquier fila (o el chevron) abre `/incidents/{id}`.                                                                                                                             |
+| Navegación        | Clic en cualquier fila abre `/incidents/{id}`. El N.º de incidencia es además un enlace real (nueva pestaña, teclado); el clic sobre él no dispara la navegación de la fila.                |
 
-Columnas de la tabla, en orden: **N.º de incidencia, ID Cliente, Nombre comercial, Razón social, CIF, Teléfono, Fecha de incidencia y Estado**. El teléfono es enlace `tel:`. Nombre comercial, razón social, CIF y teléfono pueden llegar a `null` (datos actuales de la ficha ERP) y se pintan como `-`; el avatar usa `name ?? businessName ?? ''` como texto alternativo. El estado se muestra como tag con color por estado.
+Columnas de la tabla, en orden: **N.º de incidencia, Cliente, Teléfono, Fecha de incidencia y Estado**. La columna Cliente muestra el nombre comercial (avatar incluido) y debajo, atenuados, el ID de cliente, la razón social y el CIF; si falta el nombre comercial usa la razón social y, si tampoco hay, `-`. El teléfono es enlace `tel:` (o `-` si es `null`). El estado se muestra como tag con color por estado y las filas **pendientes** llevan un fondo de aviso suave para distinguirlas de un vistazo. El filtro **«Solo pendientes»** es un atajo del filtro `status`: lo activa o lo devuelve a «Todos». La paginación solo aparece si `total > limit`. El listado no devuelve albarán, producto ni motivo (solo están en el detalle) y no admite orden; añadirlos exige ampliar el contrato con backend.
 
 ### 6.2 Detalle `/incidents/[id]`
 

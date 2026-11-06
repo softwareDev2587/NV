@@ -4,7 +4,7 @@
       v-model="client"
       icon="i-lucide-search"
       :placeholder="t('claims.incidents.filters.clientPlaceholder')"
-      class="w-72"
+      class="w-full max-w-sm"
     />
     <USelect
       v-model="status"
@@ -12,6 +12,15 @@
       :placeholder="t('claims.incidents.filters.allStatuses')"
       value-key="value"
       class="w-48"
+    />
+    <UButton
+      :label="t('claims.incidents.filters.onlyPending')"
+      icon="i-lucide-clock"
+      size="md"
+      :color="onlyPending ? 'primary' : 'neutral'"
+      :variant="onlyPending ? 'subtle' : 'outline'"
+      :aria-pressed="onlyPending"
+      @click="togglePending"
     />
   </div>
 
@@ -21,10 +30,11 @@
     :data="incidents"
     :columns="columns"
     class="w-full"
+    :meta="{ class: { tr: (row) => (row.original.status === 'pending' ? 'bg-warning/5' : '') } }"
     @select="onSelect"
   />
 
-  <div class="flex justify-end">
+  <div v-if="total > limit" class="flex justify-end">
     <UPagination
       v-model="currentPage"
       :page-count="limit"
@@ -58,6 +68,7 @@ const emit = defineEmits<{
 
 const { t } = useI18n()
 const UAvatar = resolveComponent('UAvatar')
+const NuxtLink = resolveComponent('NuxtLink')
 
 const currentPage = computed({
   get: () => props.page,
@@ -72,46 +83,55 @@ const statusOptions = computed(() => [
   { label: t('claims.incidents.statuses.closed'), value: 'closed' }
 ])
 
-const goToDetail = (incident: Incident) => {
-  navigateTo(`/incidents/${incident.id}`)
+const onlyPending = computed(() => status.value === 'pending')
+
+const togglePending = () => {
+  status.value = onlyPending.value ? 'all' : 'pending'
 }
 
-const onSelect = (_event: Event, row: TableRow<Incident>) => {
-  goToDetail(row.original)
+const detailPath = (incident: Incident) => `/incidents/${incident.id}`
+
+const onSelect = (event: Event, row: TableRow<Incident>) => {
+  // El enlace del número gestiona su propia navegación (nueva pestaña, teclado)
+  if ((event.target as HTMLElement | null)?.closest('a')) return
+  navigateTo(detailPath(row.original))
 }
 
 const columns = computed<TableColumn<Incident>[]>(() => [
   {
     accessorKey: 'incidentNumber',
     header: t('claims.incidents.table.incidentNumber'),
-    cell: ({ row }) => h('span', { class: 'font-medium' }, row.original.incidentNumber)
+    cell: ({ row }) =>
+      h(
+        NuxtLink,
+        {
+          to: detailPath(row.original),
+          class: 'font-medium text-highlighted hover:underline'
+        },
+        () => row.original.incidentNumber
+      )
   },
   {
-    accessorKey: 'client.idClient',
-    header: t('claims.incidents.table.idClient')
-  },
-  {
-    accessorKey: 'client.name',
-    header: t('claims.incidents.table.name'),
+    id: 'client',
+    header: t('claims.incidents.table.client'),
     cell: ({ row }) => {
+      const { name, businessName, cif, idClient } = row.original.client
+      const detail = [businessName, cif].filter(Boolean).join(' · ')
+
       return h('div', { class: 'flex items-center gap-3' }, [
-        h(UAvatar, {
-          alt: row.original.client.name ?? row.original.client.businessName ?? '',
-          size: 'sm'
-        }),
-        h('span', { class: 'font-medium' }, row.original.client.name ?? '-')
+        h(UAvatar, { alt: name ?? businessName ?? '', size: 'sm' }),
+        h('div', { class: 'min-w-0' }, [
+          h('p', { class: 'font-medium text-highlighted truncate' }, name ?? businessName ?? '-'),
+          h(
+            'p',
+            { class: 'text-xs text-muted truncate' },
+            [t('claims.incidents.table.idClientValue', { id: idClient }), detail]
+              .filter(Boolean)
+              .join(' · ')
+          )
+        ])
       ])
     }
-  },
-  {
-    accessorKey: 'client.businessName',
-    header: t('claims.incidents.table.businessName'),
-    cell: ({ row }) => row.original.client.businessName ?? '-'
-  },
-  {
-    accessorKey: 'client.cif',
-    header: t('claims.incidents.table.cif'),
-    cell: ({ row }) => row.original.client.cif ?? '-'
   },
   {
     accessorKey: 'client.phone',
@@ -121,14 +141,7 @@ const columns = computed<TableColumn<Incident>[]>(() => [
 
       if (!phone) return h('span', {}, '-')
 
-      return h(
-        'a',
-        {
-          href: `tel:${phone}`,
-          class: 'hover:underline'
-        },
-        phone
-      )
+      return h('a', { href: `tel:${phone}`, class: 'hover:underline' }, phone)
     }
   },
   {

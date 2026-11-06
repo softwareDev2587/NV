@@ -3,7 +3,7 @@
     <header class="border-default border-b">
       <div class="relative mx-auto flex h-16 w-full max-w-2xl items-center justify-center px-4">
         <CompanyLogo />
-        <UColorModeButton class="absolute right-4" />
+        <UColorModeSwitch size="sm" class="absolute right-4" />
       </div>
     </header>
 

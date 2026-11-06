@@ -22,6 +22,8 @@
             : t('claims.incidents.detail.status.unchanged')
         "
         :disabled="!isDirty"
+        :color="isDirty ? 'primary' : 'neutral'"
+        :variant="isDirty ? 'solid' : 'soft'"
         :loading="saving"
         class="mt-3"
         @click="emit('save', selectedStatus)"
