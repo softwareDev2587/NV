@@ -89,6 +89,11 @@ const columns = computed<TableColumn<Product>[]>(() => [
     cell: ({ row }) => h('span', displayText(row.original.formatTPV))
   },
   {
+    accessorKey: 'family',
+    header: t('productsTable.family'),
+    cell: ({ row }) => h('span', row.original.family?.name ?? t('productsTable.noFamily'))
+  },
+  {
     accessorKey: 'idSupplier',
     header: t('productsTable.idSupplier'),
     cell: ({ row }) => h('span', displayNumber(row.original.idSupplier))

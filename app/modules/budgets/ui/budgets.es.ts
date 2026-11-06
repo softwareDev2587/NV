@@ -8,10 +8,11 @@ export default {
       subtitle: 'Presupuestos',
       newBudget: 'Nuevo presupuesto',
       searchPlaceholder: 'Buscar por nº de presupuesto o cliente',
+      openingPreview: 'Generando vista previa…',
       status: {
         all: 'Todos los estados',
-        in_progress: 'En curso',
-        finished: 'Finalizado'
+        in_progress: 'En vigor',
+        finished: 'Caducado'
       },
       columns: {
         number: 'Nº presupuesto',
@@ -47,6 +48,7 @@ export default {
       title: 'Catálogo',
       searchPlaceholder: 'Buscar producto...',
       allCategories: 'Todas las categorías',
+      noCategory: 'Sin categoría',
       empty: 'No hay productos que coincidan con la búsqueda',
       add: 'Añadir al presupuesto',
       added: 'Añadido al presupuesto'

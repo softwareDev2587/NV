@@ -12,11 +12,13 @@ export const useBudgetPreview = () => {
 
   const previewBlob = ref<Blob | null>(null)
   const previewLoading = ref(false)
+  const loadingBudgetId = ref<string | null>(null)
   const previewDocument = ref<BudgetDocument | null>(null)
 
   const openPreview = async (budgetId: string) => {
     if (previewLoading.value) return
     previewLoading.value = true
+    loadingBudgetId.value = budgetId
     try {
       const detail = await repository.getBudget(budgetId)
       const document = buildBudgetDocumentFromDetail(detail, t('budgets.header.pendingTag'))
@@ -30,6 +32,7 @@ export const useBudgetPreview = () => {
       showError(error.data?.errorCode || '')
     } finally {
       previewLoading.value = false
+      loadingBudgetId.value = null
     }
   }
 
@@ -40,6 +43,7 @@ export const useBudgetPreview = () => {
   return {
     previewBlob,
     previewLoading,
+    loadingBudgetId,
     downloading: computed(() => loadingAction.value === 'download'),
     openPreview,
     downloadPreview

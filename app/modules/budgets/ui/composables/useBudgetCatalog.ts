@@ -14,7 +14,8 @@ export const useBudgetCatalog = () => {
   const repository = budgetCatalogRepository()
   const description = ref('')
   const categoryId = ref(ALL_CATEGORIES)
-  const categories = ref<BudgetCategory[]>([])
+  // Las familias solo cambian con la importación del ERP: se piden una vez por sesión
+  const categories = useState<BudgetCategory[]>('budget-catalog-categories', () => [])
 
   const buildQuery = (page: number, limit: number): BudgetCatalogQuery => {
     const query: BudgetCatalogQuery = { page, limit }
@@ -38,6 +39,8 @@ export const useBudgetCatalog = () => {
   }, CATALOG_PAGE_LIMIT)
 
   const fetchCategories = async () => {
+    if (categories.value.length) return
+
     try {
       categories.value = await repository.getCategories()
     } catch (err) {

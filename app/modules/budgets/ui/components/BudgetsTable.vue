@@ -15,14 +15,18 @@
     />
   </div>
 
+  <p v-if="openingId" class="sr-only" role="status">{{ t('budgets.list.openingPreview') }}</p>
+
   <UTable
     size="sm"
     :loading="loading"
     :data="budgets"
     :columns="columns"
+    :meta="tableMeta"
+    :aria-busy="!!openingId"
     class="w-full"
     :ui="{ tr: 'cursor-pointer hover:bg-elevated/50' }"
-    @select="(_event, row) => emit('select', row.original)"
+    @select="onSelect"
   >
     <template #empty>
       {{ t('budgets.list.empty') }}
@@ -51,6 +55,8 @@ const props = defineProps<{
   page: number
   limit: number
   total: number
+  // Presupuesto cuyo PDF se está generando: bloquea el resto de clics
+  openingId?: string | null
 }>()
 
 const inputSearch = defineModel<string>('q')
@@ -63,6 +69,24 @@ const emit = defineEmits<{
 
 const { t } = useI18n()
 const UBadge = resolveComponent('UBadge')
+const UIcon = resolveComponent('UIcon')
+
+const onSelect = (_event: Event, row: { original: BudgetListItem }) => {
+  if (props.openingId) return
+  emit('select', row.original)
+}
+
+// Mientras se genera un PDF ninguna fila es clicable; la que se abre queda atenuada.
+const tableMeta = computed(() => ({
+  class: {
+    tr: (row: { original: BudgetListItem }) => {
+      if (!props.openingId) return ''
+      return row.original.id === props.openingId
+        ? 'pointer-events-none opacity-60'
+        : 'pointer-events-none cursor-wait'
+    }
+  }
+}))
 
 const currentPage = computed({
   get: () => props.page,
@@ -84,7 +108,13 @@ const columns = computed<TableColumn<BudgetListItem>[]>(() => [
   {
     accessorKey: 'number',
     header: t('budgets.list.columns.number'),
-    cell: ({ row }) => h('span', { class: 'font-bold' }, row.original.number)
+    cell: ({ row }) =>
+      h('span', { class: 'flex items-center gap-2 font-bold' }, [
+        row.original.id === props.openingId
+          ? h(UIcon, { name: 'i-lucide-loader-circle', class: 'size-4 animate-spin' })
+          : null,
+        row.original.number
+      ])
   },
   {
     accessorKey: 'clientName',

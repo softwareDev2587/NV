@@ -1,20 +1,10 @@
 // TODO: eliminar este mock (y la flag runtimeConfig.public.useBudgetMocks) cuando el backend
-// exponga GET /budgets/catalog y GET /budgets/catalog/categories.
-import type { BudgetCatalogDto, BudgetCatalogProductDto, BudgetCategoryDto } from '../dto'
+// exponga GET /budgets/catalog. Sus categorías ('oils'...) no coinciden con las familias reales
+// (UUID): con mocks activos, filtrar por una familia real devuelve una lista vacía.
+import type { BudgetCatalogDto, BudgetCatalogProductDto } from '../dto'
 import type { BudgetCatalogQuery } from '../queries'
 
 const MOCK_DELAY_MS = 600
-
-const CATEGORIES: BudgetCategoryDto[] = [
-  { id: 'oils', name: 'Aceites' },
-  { id: 'cured-meats', name: 'Embutidos' },
-  { id: 'cheeses', name: 'Quesos' },
-  { id: 'preserves', name: 'Conservas' },
-  { id: 'wines', name: 'Vinos' },
-  { id: 'sweets', name: 'Dulces' },
-  { id: 'nuts', name: 'Frutos Secos' },
-  { id: 'condiments', name: 'Condimentos' }
-]
 
 // [descripción, formato/empaquetado, categoría, promo, stock, ERP %, tarifa, máx, mín, moda]
 export type SeedRow = [
@@ -153,10 +143,5 @@ export const budgetCatalogMock = {
         .slice(start, start + limit)
         .map((product) => ({ ...product, prices: { ...product.prices } }))
     }
-  },
-
-  getCategories: async (): Promise<BudgetCategoryDto[]> => {
-    await wait(MOCK_DELAY_MS)
-    return CATEGORIES.map((category) => ({ ...category }))
   }
 }

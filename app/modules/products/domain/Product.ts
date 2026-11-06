@@ -1,4 +1,5 @@
 import type { ProductDto } from '../infra/dto'
+import { buildProductFamily, type ProductFamily } from './ProductFamily'
 
 export type Product = {
   id: string
@@ -11,6 +12,7 @@ export type Product = {
   idIva: number | null
   stCant: number | null
   stCantKg: number | null
+  family: ProductFamily | null
   createdAt: string
   updatedAt: string
 }
@@ -27,6 +29,7 @@ export const buildProduct = (dto: ProductDto): Product => {
     idIva: dto.idIva,
     stCant: dto.stCant,
     stCantKg: dto.stCantKg,
+    family: dto.family ? buildProductFamily(dto.family) : null,
     createdAt: dto.createdAt,
     updatedAt: dto.updatedAt
   }

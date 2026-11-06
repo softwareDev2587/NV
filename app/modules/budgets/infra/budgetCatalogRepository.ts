@@ -1,10 +1,6 @@
-import {
-  buildBudgetCatalog,
-  buildBudgetCategory,
-  type BudgetCatalog,
-  type BudgetCategory
-} from '../domain'
-import type { BudgetCatalogDto, BudgetCategoryDto } from './dto'
+import { productsRepository } from '~/modules/products/infra'
+import { buildBudgetCatalog, type BudgetCatalog, type BudgetCategory } from '../domain'
+import type { BudgetCatalogDto } from './dto'
 import type { BudgetCatalogQuery } from './queries'
 import { BUDGETS_API_PATHS } from './budgetsApiPaths'
 import { budgetCatalogMock } from './mock/budgetCatalogMock'
@@ -26,14 +22,11 @@ export const budgetCatalogRepository = () => {
     return buildBudgetCatalog(response)
   }
 
+  // Las categorías son las familias de producto del ERP (siempre reales, también con mocks)
   const getCategories = async (): Promise<BudgetCategory[]> => {
-    const response = useMocks
-      ? await budgetCatalogMock.getCategories()
-      : await $api<BudgetCategoryDto[]>(BUDGETS_API_PATHS.categories, {
-          method: 'GET'
-        })
+    const families = await productsRepository().getFamilies()
 
-    return response.map(buildBudgetCategory)
+    return families.map((family) => ({ id: family.id, name: family.name }))
   }
 
   return {

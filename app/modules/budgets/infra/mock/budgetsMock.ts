@@ -89,7 +89,7 @@ const buildBudget = (index: number): BudgetDetailDto => {
     date,
     validUntil: addDays(date, 7),
     commercial: COMMERCIALS[index % COMMERCIALS.length]!,
-    // Aproximadamente 2/3 «En curso».
+    // Aproximadamente 2/3 «En vigor».
     status: index % 3 === 2 ? 'finished' : 'in_progress',
     attention: number % 2 === 0 ? 'Departamento de compras' : null,
     lines: buildLines(index),
