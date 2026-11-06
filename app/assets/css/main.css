@@ -40,3 +40,8 @@
   --color-coter-900: #142b13;
   --color-coter-950: #0c1a0b;
 }
+
+/* En claro, el blanco sobre copri-500 da 3,7:1; copri-600 supera 4,5:1 */
+:root:not(.dark) {
+  --ui-primary: var(--color-copri-600);
+}

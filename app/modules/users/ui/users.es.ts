@@ -50,6 +50,8 @@ export default {
     read_only: 'Solo lectura'
   },
   usersTable: {
+    editUser: 'Editar a {name}',
+    editPassword: 'Cambiar la contraseña de {name}',
     fullName: 'Nombre',
     email: 'Email',
     role: 'Rol',

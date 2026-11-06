@@ -4,7 +4,7 @@
     :class="{ 'opacity-60': added }"
   >
     <div class="min-w-0 flex-1">
-      <p class="truncate text-sm font-medium" :title="product.description">
+      <p class="line-clamp-2 text-sm font-medium" :title="product.description">
         {{ product.description }}
       </p>
       <p class="text-muted truncate text-xs">{{ product.format }}</p>

@@ -31,3 +31,6 @@ AGENTS.md
 .entire
 claude.md
 # .planning tracked for project documentation
+
+# Playwright MCP (capturas y logs locales)
+.playwright-mcp/

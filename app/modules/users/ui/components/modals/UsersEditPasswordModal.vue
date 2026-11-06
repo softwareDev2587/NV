@@ -11,12 +11,15 @@
             :label="t('changePassword.form.cancelCta')"
             color="neutral"
             variant="ghost"
+            size="lg"
             @click="onCancel"
           />
           <UButton
             type="submit"
             :label="t('changePassword.form.submitCta')"
             color="primary"
+            size="lg"
+            icon="i-lucide-key-round"
             :loading="loading"
             @click="onSubmit"
           />

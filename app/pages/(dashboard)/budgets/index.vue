@@ -6,7 +6,8 @@
           <template #right>
             <UButton
               color="primary"
-              size="sm"
+              size="lg"
+              icon="i-lucide-plus"
               :label="t('budgets.list.newBudget')"
               @click="navigateTo('/budgets/new')"
             />

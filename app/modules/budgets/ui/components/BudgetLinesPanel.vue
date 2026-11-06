@@ -2,9 +2,14 @@
   <UCard :ui="{ root: 'h-full min-w-0', body: 'flex flex-col gap-4' }">
     <h2 class="font-semibold">{{ t('budgets.lines.title') }}</h2>
 
-    <p v-if="!lines.length" class="text-muted py-10 text-center text-sm">
-      {{ t('budgets.lines.empty') }}
-    </p>
+    <div
+      v-if="!lines.length"
+      class="flex flex-1 flex-col items-center justify-center gap-2 py-10 text-center"
+    >
+      <UIcon name="i-lucide-shopping-basket" class="text-muted size-8" />
+      <p class="text-sm font-medium text-highlighted">{{ t('budgets.lines.empty') }}</p>
+      <p class="text-muted max-w-sm text-sm">{{ t('budgets.lines.emptyHint') }}</p>
+    </div>
 
     <template v-else>
       <BudgetLinesTable

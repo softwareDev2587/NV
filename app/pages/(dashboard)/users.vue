@@ -6,7 +6,8 @@
           <template #right>
             <UButton
               color="primary"
-              size="sm"
+              size="lg"
+              icon="i-lucide-user-plus"
               :label="t('usersPage.addUser')"
               @click="addUserModalIsOpen = true"
             />

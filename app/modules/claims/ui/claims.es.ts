@@ -18,6 +18,9 @@ export default {
       seriesPlaceholder: 'Ej. PS26',
       numberLabel: 'Número *',
       numberPlaceholder: 'Ej. 3074',
+      helpCta: '¿Qué son la serie y el número?',
+      helpText:
+        'La serie combina letras y cifras (por ejemplo, PS26) y el número solo lleva dígitos. Escribe cada uno en su campo tal y como figuran en tu albarán. Si no los encuentras, llámanos y te ayudamos.',
       submitCta: 'Siguiente',
       demoHint:
         'Demo: el número 99999 simula que el albarán no existe y el 11111, que no tiene productos.',
@@ -162,6 +165,8 @@ export default {
       },
       table: {
         incidentNumber: 'N.º de incidencia',
+        client: 'Cliente',
+        idClientValue: 'ID {id}',
         idClient: 'ID Cliente',
         name: 'Nombre comercial',
         businessName: 'Razón social',
@@ -172,7 +177,8 @@ export default {
       },
       filters: {
         clientPlaceholder: 'Buscar por ID, nombre, razón social o CIF...',
-        allStatuses: 'Todos los estados'
+        allStatuses: 'Todos los estados',
+        onlyPending: 'Solo pendientes'
       },
       statuses: {
         pending: 'Pendiente',

@@ -9,7 +9,7 @@
           {{ $t(kpi.labelKey) }}
         </p>
       </div>
-      <UIcon :name="kpi.iconName" class="text-4xl" :class="kpi.iconColor" />
+      <UIcon :name="kpi.iconName" class="text-3xl" :class="kpi.iconColor" />
     </div>
   </UCard>
 </template>

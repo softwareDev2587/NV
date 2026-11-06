@@ -74,7 +74,7 @@ const items = computed<NavigationMenuItem[][]>(() => {
       },
       {
         label: t('sideBar.budget'),
-        icon: 'i-lucide-message-square',
+        icon: 'i-lucide-file-text',
         to: '/budgets',
         active: route.path.startsWith('/budgets')
       }

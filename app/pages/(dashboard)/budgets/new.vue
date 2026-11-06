@@ -13,7 +13,7 @@
           :valid-until="validUntil"
         />
 
-        <div class="grid grid-cols-1 gap-4 lg:grid-cols-[18rem_minmax(0,1fr)]">
+        <div class="grid grid-cols-1 gap-4 lg:grid-cols-[21rem_minmax(0,1fr)]">
           <BudgetCatalog :added-product-ids="addedProductIds" @add="addProduct" />
           <BudgetLinesPanel
             :lines="lines"
