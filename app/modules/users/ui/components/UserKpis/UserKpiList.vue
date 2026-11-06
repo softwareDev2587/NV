@@ -16,25 +16,25 @@ const kpis = computed(() => [
     total: props.kpis.all,
     iconName: 'i-lucide-users',
     labelKey: 'usersKpis.all',
-    iconColor: 'text-primary-500'
+    iconColor: 'text-muted'
   },
   {
     total: props.kpis.active,
     iconName: 'i-lucide-circle-check',
     labelKey: 'usersKpis.active',
-    iconColor: 'text-green-500'
+    iconColor: 'text-success'
   },
   {
     total: props.kpis.admin,
-    iconName: 'i-lucide-users',
+    iconName: 'i-lucide-shield-check',
     labelKey: 'usersKpis.admin',
-    iconColor: 'text-blue-500'
+    iconColor: 'text-muted'
   },
   {
     total: props.kpis.commercial,
     iconName: 'i-lucide-briefcase',
     labelKey: 'usersKpis.commercial',
-    iconColor: 'text-yellow-500'
+    iconColor: 'text-muted'
   }
 ])
 </script>

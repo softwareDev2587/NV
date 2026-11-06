@@ -24,7 +24,7 @@
 
   <UTable size="sm" :loading="loading" :data="users" :columns="columns" class="w-full" />
 
-  <div class="flex justify-end">
+  <div v-if="total > limit" class="flex justify-end">
     <UPagination
       v-model="currentPage"
       :page-count="limit"
@@ -176,14 +176,18 @@ const columns = computed<TableColumn<User>[]>(() => [
       return h('div', { class: 'flex items-center gap-1' }, [
         h(UButton, {
           icon: 'i-lucide-pencil',
-          size: 'sm',
+          size: 'md',
+          'aria-label': t('usersTable.editUser', { name: row.original.fullName }),
+          title: t('usersTable.editUser', { name: row.original.fullName }),
           color: 'neutral',
           variant: 'ghost',
           onClick: () => emit('edit:user', row.original)
         }),
         h(UButton, {
           icon: 'i-lucide-key-round',
-          size: 'sm',
+          size: 'md',
+          'aria-label': t('usersTable.editPassword', { name: row.original.fullName }),
+          title: t('usersTable.editPassword', { name: row.original.fullName }),
           color: 'neutral',
           variant: 'ghost',
           onClick: () => emit('edit:password', row.original)

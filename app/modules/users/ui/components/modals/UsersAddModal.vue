@@ -1,5 +1,5 @@
 <template>
-  <UModal v-model:open="isOpen" :title="t('createUser.title')">
+  <UModal v-model:open="isOpen" :title="t('createUser.title')" :ui="{ content: 'sm:max-w-2xl' }">
     <template #body>
       <UForm :schema="schema" :state="state" class="space-y-4" @submit="onSubmit">
         <div class="grid grid-cols-2 gap-4">
@@ -50,12 +50,15 @@
             :label="t('createUser.form.cancelCta')"
             color="neutral"
             variant="ghost"
+            size="lg"
             @click="onCancel"
           />
           <UButton
             type="submit"
             :label="t('createUser.form.submitCta')"
             color="primary"
+            size="lg"
+            icon="i-lucide-user-plus"
             :loading="loading"
           />
         </div>
