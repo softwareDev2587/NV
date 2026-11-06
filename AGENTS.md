@@ -164,6 +164,10 @@ La protección de rutas se declara en la página con `definePageMeta({ middlewar
 
 Todos los textos de UI van en el archivo `ui/[nombre].es.ts` del módulo, nunca literales en componentes nuevos.
 
+### 7. Notificaciones (toasts)
+
+Las notificaciones aparecen abajo a la derecha y desaparecen solas a los **1,5 s**. La duración es global y se define en `app/app.vue` (`<UApp :toaster="{ duration: 1500 }">`); no pongas `duration` en cada `toast.add` salvo que un caso concreto necesite más tiempo (p. ej. un error largo).
+
 ---
 
 ## Flujo de Trabajo para Nuevas Funcionalidades
