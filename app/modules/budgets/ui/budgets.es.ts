@@ -62,6 +62,7 @@ export default {
     lines: {
       title: 'Líneas del presupuesto',
       empty: 'Añade productos desde el catálogo para empezar',
+      emptyHint: 'El precio mínimo de cada producto limita el descuento que puedes aplicar.',
       columns: {
         product: 'Producto',
         quantity: 'Cant.',

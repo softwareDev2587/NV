@@ -138,10 +138,11 @@ Sin sesión, la UI redirige a `/login`. Con un rol no permitido, redirige a `/`.
 1. **Cabecera.**
    - El comercial elige un cliente. Por defecto está «Pendiente de alta (a mi nombre)».
    - Elige el **comercial** responsable. Si el usuario logueado es comercial viene preseleccionado; si es admin, vacío.
-   - Puede cambiar la fecha; «Válido hasta» se recalcula solo.
+   - Puede cambiar la fecha; «Válido hasta» se recalcula solo y se muestra como texto de solo lectura (no es editable).
    - Opcionalmente indica un contacto.
-2. **Catálogo.** Busca por nombre y filtra por categoría (familia de producto del ERP: «Todas las categorías», cada familia y «Sin categoría» al final). El catálogo no tiene ojo de precios: los precios se consultan desde el ojo de cada línea. El `+` añade el producto como línea.
-3. **Líneas.** Edita la cantidad, el precio, el Dto ERP %, el Dto % y el Dto €.
+   - Los cinco campos van en una sola línea a partir de 1360 px de ancho; por debajo se reparten en dos columnas.
+2. **Catálogo.** Busca por nombre y filtra por categoría (familia de producto del ERP: «Todas las categorías», cada familia y «Sin categoría» al final). El catálogo no tiene ojo de precios: los precios se consultan desde el ojo de cada línea. El `+` añade el producto como línea. Los nombres largos se parten en dos líneas en lugar de truncarse.
+3. **Líneas.** Sin líneas, el panel indica cómo empezar y recuerda que el precio mínimo limita el descuento. Edita la cantidad, el precio, el Dto ERP %, el Dto % y el Dto €.
    - El ojo de la línea aplica Tarifa, Máx, Mín o Moda con un clic.
    - La papelera elimina la línea.
 4. **Descuento general.** Introduce un % o un importe en €, o ambos.
