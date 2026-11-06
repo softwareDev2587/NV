@@ -1,349 +1,140 @@
-# Nuxt 4 Template
+# Nicolás y Valero — Frontend
 
-Una plantilla moderna y completa de Nuxt 4 con autenticación JWT, Nuxt UI, internacionalización y más. Ideal para iniciar proyectos empresariales con las mejores prácticas.
+Aplicación web (Nuxt 4) de gestión comercial para Nicolás y Valero. Incluye un panel privado para el equipo (clientes, productos, presupuestos, incidencias, prospección en mapas, gestión comercial y usuarios) y un flujo público de reclamaciones para clientes.
 
-## ✨ Características
+El backend es externo (API REST con JWT). Este repositorio es solo el frontend.
 
-- ✅ **Nuxt 4** - Última versión con todas las características modernas
-- ✅ **Autenticación JWT** - Sistema completo con backend externo usando `nuxt-auth-utils`
-- ✅ **Nuxt UI** - Framework de componentes UI con Tailwind CSS 4
-- ✅ **i18n** - Internacionalización con soporte multiidioma (Español por defecto)
-- ✅ **Pinia** - Gestión de estado moderna y eficiente
-- ✅ **TypeScript** - Tipado fuerte para mayor seguridad
-- ✅ **ESLint + Prettier** - Linting y formateo de código configurado
-- ✅ **Rutas Protegidas** - Middleware de autenticación global
-- ✅ **API Plugin** - Inyección automática de tokens JWT
-- ✅ **Layouts** - Dashboard y default layouts incluidos
+## 🚀 Stack tecnológico
 
-## 🚀 Stack Tecnológico
+- **Nuxt 4** + **Vue 3** + **TypeScript**
+- **Nuxt UI 4** + **Tailwind CSS 4** (componentes e iconos Lucide)
+- **nuxt-auth-utils** — sesión con cookie cifrada y tokens JWT (access + refresh)
+- **@nuxtjs/i18n** — textos en español (`es`), un archivo `*.es.ts` por módulo
+- **Zod** — validación de formularios
+- **pdfmake** — generación del PDF de presupuestos en el navegador
+- **vue3-google-map** — mapa de prospección
+- **Vercel AI SDK (`ai`, `@ai-sdk/google`)** — chat y análisis de reseñas con Gemini, servido desde `server/api/ai`
+- **ESLint + Prettier**
+- **pnpm** como gestor de paquetes
 
-### Core
+## 🧭 Funcionalidades
 
-- **Nuxt 4** - Framework Vue meta-framework
-- **Vue 3** - Framework progresivo de JavaScript
-- **TypeScript** - Superset tipado de JavaScript
+| Módulo            | Ruta                           | Roles                 | Descripción                                                                                                                                     |
+| ----------------- | ------------------------------ | --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| Auth              | `/login`                       | público               | Login con backend externo, refresh de token automático                                                                                          |
+| Reclamaciones     | `/claims`                      | público               | Flujo en 4 pasos: verificar albarán, elegir productos, motivo/unidades/fotos, envío y confirmación                                              |
+| Incidencias       | `/incidents`, `/incidents/:id` | `admin`, `commercial` | Listado paginado con filtros, detalle con fotos, datos del cliente, cambio de estado y **comentarios internos** (crear, editar y borrar)        |
+| Presupuestos      | `/budgets`, `/budgets/new`     | `admin`, `commercial` | Listado paginado con vista previa PDF; generador con cliente, comercial, catálogo, líneas editables, descuentos, resumen, PDF y envío por email |
+| Productos         | `/products`                    | `admin`, `commercial` | Listado de productos                                                                                                                            |
+| Clientes          | `/clients`                     | `admin`, `commercial` | Listado de clientes                                                                                                                             |
+| Mapas             | `/maps`                        | autenticado           | Prospección de locales cercanos, ficha, reseñas analizadas con IA, lista negra (`/maps/blacklist`)                                              |
+| Gestión comercial | `/commercial-management`       | `commercial`          | Seguimiento de locales asignados e historial de interacciones                                                                                   |
+| Usuarios          | `/users`                       | `admin`               | Alta, edición y cambio de contraseña                                                                                                            |
 
-### UI & Styling
+Los roles existentes son `admin`, `commercial`, `read_only` y `coordinator`. Las rutas se protegen con `auth.global.ts` (sesión) y `role.ts` (`definePageMeta({ allowedRoles })`).
 
-- **Nuxt UI** - Biblioteca de componentes
-- **Tailwind CSS 4** - Framework CSS utility-first
-- **Nuxt Icon** - Iconos optimizados
-- **Nuxt Image** - Optimización de imágenes
+## 📋 Requisitos previos
 
-### Estado & Autenticación
-
-- **Pinia** - Store pattern para Vue
-- **nuxt-auth-utils** - Utilidades de autenticación para Nuxt
-
-### Internacionalización
-
-- **@nuxtjs/i18n** - Soporte multiidioma
-
-### Desarrollo
-
-- **ESLint** - Linter de JavaScript/TypeScript
-- **Prettier** - Formateador de código
-- **Zod** - Validación de esquemas TypeScript-first
-
-## 📋 Requisitos Previos
-
-- **Node.js** 18.x o superior
-- **pnpm** 9.x o superior (recomendado)
-- Backend externo para autenticación (ver [AUTH_README.md](./AUTH_README.md))
+- **Node.js** 18 o superior
+- **pnpm** (ver `packageManager` en `package.json`)
+- Un backend accesible con la API de Nicolás y Valero (o activar los mocks, ver más abajo)
 
 ## 🔧 Instalación
 
-### 1. Clonar el repositorio
-
 ```bash
-git clone <tu-repositorio>
-cd nuxt-4-template
-```
-
-### 2. Instalar dependencias
-
-```bash
-# Con pnpm (recomendado)
 pnpm install
-
-# O con npm
-npm install
-
-# O con yarn
-yarn install
-```
-
-### 3. Configurar variables de entorno
-
-Copia el archivo `.env.example` a `.env.local`:
-
-```bash
 cp .env.example .env.local
-```
-
-Edita `.env.local` con tus configuraciones:
-
-```bash
-# URL base de tu backend
-NUXT_PUBLIC_API_BASE=https://tu-backend.com/api
-
-# Password para encriptar sesiones (mínimo 32 caracteres)
-NUXT_APP_SECRET=genera-uno-con-openssl-rand-base64-32
-```
-
-> ⚠️ **Importante**: Para una configuración detallada del sistema de autenticación, consulta el archivo [AUTH_README.md](./AUTH_README.md)
-
-### 4. Iniciar el servidor de desarrollo
-
-```bash
 pnpm dev
 ```
 
-La aplicación estará disponible en `http://localhost:3000`
+La aplicación queda en `http://localhost:3000`. El script `dev` carga `.env.local` (`nuxt dev --dotenv .env.local`).
 
-## 📁 Estructura del Proyecto
+### Variables de entorno
+
+| Variable                            | Descripción                                                                                          |
+| ----------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `NUXT_PUBLIC_API_BASE`              | URL base del backend                                                                                 |
+| `NUXT_APP_SECRET`                   | Contraseña de cifrado de sesión (mín. 32 caracteres; `openssl rand -base64 32`)                      |
+| `NUXT_GOOGLE_GENERATIVE_AI_API_KEY` | API key de Gemini para `server/api/ai/*`. Sin ella el handler de chat lanza error al iniciarse       |
+| `NUXT_PUBLIC_GOOGLE_MAPS_API_KEY`   | API key de Google Maps para la prospección (`/maps`)                                                 |
+| `NUXT_PUBLIC_USE_CLAIM_MOCKS`       | `true` sirve reclamaciones e incidencias (incluidos comentarios) desde mocks locales                 |
+| `NUXT_PUBLIC_USE_BUDGET_MOCKS`      | `true` sirve catálogo, categorías y listado/detalle de presupuestos desde mocks (por defecto `true`) |
+
+### Mocks
+
+Mientras el backend no expone algunos endpoints, el frontend usa mocks conmutables por variable de entorno. Viven en `infra/mock/` de cada módulo (`claims`, `budgets`) y se eligen dentro del repositorio, de modo que la UI no cambia al pasar al backend real. Hoy el formulario de presupuestos **no persiste** el presupuesto (`POST /budgets` pendiente).
+
+## 📁 Arquitectura
+
+Cada funcionalidad vive en `app/modules/<modulo>/` con tres capas: `domain/` (tipos y mappers), `infra/` (DTOs, commands, queries, paths, repositorios, mocks) y `ui/` (componentes, composables y textos i18n). Las páginas en `app/pages/` solo componen componentes de los módulos.
 
 ```
-nuxt-4-template/
-├── app/
-│   ├── app.config.ts          # Configuración de la aplicación (colores, UI)
-│   ├── app.vue                # Componente raíz de la aplicación
-│   ├── assets/                # Assets estáticos (CSS, imágenes)
-│   ├── components/
-│   │   ├── auth/              # Componentes de autenticación
-│   │   │   └── LoginForm.vue  # Formulario de login
-│   │   ├── company/           # Componentes de empresa
-│   │   │   └── Logo.client.vue # Logo (solo cliente)
-│   │   └── dashboard/         # Componentes del dashboard
-│   │       ├── SideBar.vue
-│   │       └── SubMenu.vue
-│   ├── composables/
-│   │   └── useAuth.ts         # Composable de autenticación
-│   ├── layouts/
-│   │   ├── dashboard.vue      # Layout del dashboard
-│   │   └── default.vue        # Layout por defecto
-│   ├── middleware/
-│   │   └── auth.global.ts     # Middleware global de autenticación
-│   ├── pages/
-│   │   ├── (auth)/
-│   │   │   └── login.vue      # Página de login
-│   │   └── (dashboard)/
-│   │       └── index.vue      # Página principal del dashboard
-│   ├── plugins/
-│   │   └── api.ts             # Plugin API con inyección de tokens
-│   ├── stores/
-│   │   └── useTestStore.ts    # Store de ejemplo con Pinia
-│   └── types/
-│       ├── api.d.ts           # Tipos para la API
-│       └── auth.d.ts          # Tipos de autenticación
-├── server/
-│   └── api/
-│       ├── auth/
-│       │   ├── logout.post.ts # Endpoint de logout
-│       │   └── session.post.ts # Endpoint de sesión
-│       └── fetch-me.get.ts    # Endpoint de ejemplo
-├── i18n/
-│   ├── index.ts               # Configuración de i18n
-│   └── locales/
-│       └── es.ts              # Traducciones en español
-├── public/                    # Archivos públicos estáticos
-├── nuxt.config.ts             # Configuración de Nuxt
-├── tsconfig.json              # Configuración de TypeScript
-├── eslint.config.mjs          # Configuración de ESLint
-├── .prettierrc                # Configuración de Prettier
-├── package.json               # Dependencias y scripts
-├── AUTH_README.md             # Documentación detallada de autenticación
-└── README.md                  # Este archivo
+app/
+├── layouts/          # auth, claim (público) y dashboard
+├── middleware/       # auth.global.ts (sesión) y role.ts (roles)
+├── modules/          # ai, auth, budgets, claims, clients, commercial-management,
+│                     # maps, products, shared, users
+├── pages/            # (auth)/, (dashboard)/, (public)/
+└── plugins/api.ts    # $api: inyecta el JWT y gestiona 401/refresh
+server/
+├── api/auth/         # session, refresh
+├── api/ai/           # chat y review-analyzer (Gemini)
+└── ai/prompts/
+docs/                 # contratos de backend y documentos funcionales
+specs/                # especificaciones numeradas (01 a 12) de cada funcionalidad
+i18n/                 # configuración de i18n
 ```
 
-## 🎯 Scripts Disponibles
+Las reglas detalladas de la arquitectura (patrones de dominio, repositorios y composables) están en [`AGENTS.md`](./AGENTS.md).
 
-### Desarrollo
+## 📚 Documentación
+
+| Documento                                                                                  | Contenido                                                                                             |
+| ------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------- |
+| [`docs/claims-flujo-funcional.md`](./docs/claims-flujo-funcional.md)                       | Flujo funcional de reclamaciones e incidencias (público y panel), ciclo de vida, comentarios internos |
+| [`docs/claims-endpoints.md`](./docs/claims-endpoints.md)                                   | Contrato de endpoints del flujo público de reclamaciones                                              |
+| [`docs/claims-incidents-endpoints.md`](./docs/claims-incidents-endpoints.md)               | Contrato de endpoints del panel de incidencias                                                        |
+| [`docs/claims-incidents-comments-backend.md`](./docs/claims-incidents-comments-backend.md) | Cambios de contrato para los comentarios internos de incidencias                                      |
+| [`docs/budgets-flujo-funcional.md`](./docs/budgets-flujo-funcional.md)                     | Flujo funcional y reglas de negocio de presupuestos                                                   |
+| [`docs/budgets-endpoints.md`](./docs/budgets-endpoints.md)                                 | Contrato de endpoints de presupuestos y catálogo                                                      |
+
+Si un documento funcional y un contrato de endpoints discrepan en payloads o parámetros, manda el contrato.
+
+### Flujo de trabajo con specs
+
+Cada funcionalidad se define en `specs/NN-nombre.md` y se implementa en una rama `spec-NN-...` con un commit `feat(<modulo>): ... (SPEC NN)`. **Toda spec debe incluir un paso y un criterio de aceptación para actualizar el documento `docs/*-flujo-funcional.md` que corresponda.**
+
+## 🎯 Scripts
 
 ```bash
-# Iniciar servidor de desarrollo
-pnpm dev              # Con variables de .env.local
-
-# Construir para producción
-pnpm build
-
-# Generar sitio estático
-pnpm generate
-
-# Vista previa de producción
-pnpm preview
-```
-
-### Calidad de Código
-
-```bash
-# Ejecutar linter
-pnpm lint
-
-# Ejecutar linter y corregir automáticamente
-pnpm lint:fix
-
-# Revisar formato de código
-pnpm format
-
-# Formatear código automáticamente
-pnpm format:fix
+pnpm dev          # servidor de desarrollo (usa .env.local)
+pnpm build        # build de producción (.output/)
+pnpm generate     # sitio estático
+pnpm preview      # vista previa del build
+pnpm lint         # ESLint
+pnpm lint:fix     # ESLint con autocorrección
+pnpm format       # comprobar formato con Prettier
+pnpm format:fix   # formatear con Prettier
 ```
 
 ## 🔐 Autenticación
 
-Este proyecto incluye un sistema completo de autenticación JWT con backend externo.
-
-### Características principales:
-
-- ✅ Login/Logout con backend externo
-- ✅ Tokens JWT (access + refresh)
-- ✅ Sesiones seguras con cookies HTTP-only encriptadas
-- ✅ Middleware global de protección de rutas
-- ✅ Plugin API con inyección automática de tokens
-- ✅ Manejo automático de errores 401
-- ✅ Composable `useAuth()` para acceso fácil
-
-### Uso básico:
+Login contra el backend externo, sesión en cookie HTTP-only cifrada y refresh automático (`server/api/auth/refresh.post.ts`). El plugin `$api` añade el token a cada petición.
 
 ```typescript
-// En cualquier componente o página
-const { user, loggedIn, login, logout } = useAuth()
+const { user, loggedIn, isAdmin, isCommercial, hasRole, login, logout } = useAuth()
 
-// Login
-await login({ email: 'usuario@ejemplo.com', password: 'password' })
-
-// Logout
-await logout()
-
-// Verificar autenticación
-if (loggedIn.value) {
-  console.log('Usuario autenticado:', user.value)
-}
+const { $api } = useNuxtApp() // el token se añade automáticamente
 ```
 
-### Hacer peticiones a la API:
+En el código de módulos, las llamadas HTTP van siempre dentro de un repositorio (`infra/`), nunca directamente desde componentes.
 
-```typescript
-const { $api } = useNuxtApp()
+## 🚢 Despliegue
 
-// El token se añade automáticamente
-const data = await $api('/usuarios')
-```
-
-> 📖 **Documentación completa**: Ver [AUTH_README.md](./AUTH_README.md) para configuración detallada del backend, endpoints requeridos, personalización y más.
-
-## 🎨 Personalización
-
-### Colores del tema
-
-Edita `app/app.config.ts` para cambiar los colores primarios y secundarios:
-
-```typescript
-export default defineAppConfig({
-  ui: {
-    colors: {
-      primary: 'tu-color-primario',
-      secondary: 'tu-color-secundario'
-    }
-  }
-})
-```
-
-### Agregar nuevos idiomas
-
-1. Crea un nuevo archivo en `i18n/locales/` (ej: `en.ts`)
-2. Agrega el locale en `i18n/index.ts`:
-
-```typescript
-export const i18n = {
-  defaultLocale: 'es',
-  locales: [
-    {
-      code: 'es',
-      file: 'es.ts',
-      name: 'Español',
-      language: 'es-ES'
-    },
-    {
-      code: 'en',
-      file: 'en.ts',
-      name: 'English',
-      language: 'en-US'
-    }
-  ]
-}
-```
-
-### Configurar la API base
-
-La URL base de tu API se configura en `.env.local`:
+Configura `NUXT_PUBLIC_API_BASE`, `NUXT_APP_SECRET`, `NUXT_GOOGLE_GENERATIVE_AI_API_KEY` y `NUXT_PUBLIC_GOOGLE_MAPS_API_KEY` en el entorno de producción, y desactiva los mocks (`NUXT_PUBLIC_USE_CLAIM_MOCKS=false`, `NUXT_PUBLIC_USE_BUDGET_MOCKS=false`) cuando el backend exponga los endpoints correspondientes. HTTPS es obligatorio para las cookies seguras.
 
 ```bash
-NUXT_PUBLIC_API_BASE=https://tu-backend.com/api
-```
-
-Y se accede en el código mediante:
-
-```typescript
-const config = useRuntimeConfig()
-const apiBase = config.public.apiBase
-```
-
-## 🚢 Deployment
-
-### Variables de entorno requeridas
-
-Asegúrate de configurar estas variables en tu servidor de producción:
-
-```bash
-NUXT_PUBLIC_API_BASE=https://tu-backend-produccion.com/api
-NUXT_APP_SECRET=genera-uno-con-openssl-rand-base64-32
-```
-
-### Construcción
-
-```bash
-# Construir la aplicación
 pnpm build
-
-# Los archivos de producción estarán en .output/
 ```
 
-### Proveedores soportados
-
-Nuxt 4 soporta múltiples proveedores de hosting:
-
-- Vercel
-- Netlify
-- Cloudflare Pages
-- AWS
-- Digital Ocean
-- Y muchos más...
-
-> 📚 Ver [documentación oficial de deployment de Nuxt](https://nuxt.com/docs/getting-started/deployment)
-
-## 📝 Notas Importantes
-
-- 🔒 **Seguridad**: Nunca commits el archivo `.env.local` ni compartas tus claves secretas
-- 🔑 **Session Password**: Debe tener al menos 32 caracteres para producción
-- 🌐 **HTTPS**: Requerido en producción para cookies seguras
-- 📱 **Backend**: Este template requiere un backend externo para autenticación (ver AUTH_README.md)
-
-## 🤝 Contribuir
-
-Si deseas mejorar este template:
-
-1. Fork el proyecto
-2. Crea una rama para tu feature (`git checkout -b feature/AmazingFeature`)
-3. Commit tus cambios (`git commit -m 'Add some AmazingFeature'`)
-4. Push a la rama (`git push origin feature/AmazingFeature`)
-5. Abre un Pull Request
-
-## 📄 Licencia
-
-Este proyecto es de código abierto y está disponible bajo la licencia MIT.
-
----
-
-**Hecho con ❤️ usando Nuxt 4**
+> No subas `.env.local` al repositorio ni compartas las claves.
