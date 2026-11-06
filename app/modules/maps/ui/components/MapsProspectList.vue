@@ -29,41 +29,41 @@
                 v-if="getPinStatus(prospect) === 'my-client'"
                 class="flex items-center gap-0.5 text-xs font-semibold whitespace-nowrap text-blue-500"
               >
-                <UIcon name="i-heroicons-check-badge" class="w-3.5 h-3.5" />
+                <UIcon name="i-lucide-badge-check" class="w-3.5 h-3.5" />
                 {{ $t('mapsPage.client.myClient') }}
               </span>
               <span
                 v-else-if="getPinStatus(prospect) === 'client'"
                 class="flex items-center gap-0.5 text-xs font-semibold whitespace-nowrap text-green-500"
               >
-                <UIcon name="i-heroicons-check-badge" class="w-3.5 h-3.5" />
+                <UIcon name="i-lucide-badge-check" class="w-3.5 h-3.5" />
                 {{ $t('mapsPage.client.isClient') }}
               </span>
               <span
                 v-else-if="getPinStatus(prospect) === 'assigned-to-me'"
                 class="flex items-center gap-0.5 text-xs font-semibold whitespace-nowrap text-coter-500"
               >
-                <UIcon name="i-heroicons-user-circle" class="w-3.5 h-3.5" />
+                <UIcon name="i-lucide-circle-user" class="w-3.5 h-3.5" />
                 {{ $t('mapsPage.commercial.assignedToMe') }}
               </span>
               <span
                 v-else-if="getPinStatus(prospect) === 'assigned-to-other'"
                 class="flex items-center gap-0.5 text-xs font-semibold whitespace-nowrap text-primary-500"
               >
-                <UIcon name="i-heroicons-user-circle" class="w-3.5 h-3.5" />
+                <UIcon name="i-lucide-circle-user" class="w-3.5 h-3.5" />
                 {{ $t('mapsPage.commercial.assignedToOther') }}
               </span>
               <span
                 v-else
                 class="flex items-center gap-0.5 text-xs font-semibold whitespace-nowrap text-cosec-300"
               >
-                <UIcon name="i-heroicons-user-group-20-solid" class="w-3.5 h-3.5" />
+                <UIcon name="i-lucide-users" class="w-3.5 h-3.5" />
                 {{ $t('mapsPage.commercial.noCommercial') }}
               </span>
             </div>
           </div>
           <p class="text-gray-500 dark:text-gray-400 flex items-center gap-1">
-            <UIcon name="i-heroicons-map-pin" class="size-4 flex-shrink-0" />
+            <UIcon name="i-lucide-map-pin" class="size-4 flex-shrink-0" />
             <span class="truncate">{{ prospect.address }}</span>
           </p>
           <div class="grid grid-cols-2 gap-2">
@@ -72,7 +72,7 @@
             </UBadge>
 
             <div class="flex items-center justify-center gap-1 text-gray-500 dark:text-gray-400">
-              <UIcon name="i-heroicons-map-pin" class="w-4 h-4 flex-shrink-0" />
+              <UIcon name="i-lucide-map-pin" class="w-4 h-4 flex-shrink-0" />
               <span class="text-xs font-medium truncate">
                 {{
                   typeof prospect.distance === 'number'
@@ -85,14 +85,14 @@
 
             <div class="flex items-center justify-center gap-1">
               <UIcon
-                name="i-heroicons-star-20-solid"
-                class="w-4 h-4 text-yellow-500 flex-shrink-0"
+                name="i-lucide-star"
+                class="w-4 h-4 fill-current text-yellow-500 flex-shrink-0"
               />
               <span class="text-sm font-medium">{{ prospect.rating }}</span>
             </div>
 
             <div class="flex items-center justify-center gap-1 text-gray-500 dark:text-gray-400">
-              <UIcon name="i-heroicons-user-circle" class="w-4 h-4 flex-shrink-0" />
+              <UIcon name="i-lucide-circle-user" class="w-4 h-4 flex-shrink-0" />
               <span class="text-xs font-medium truncate">
                 {{ prospect.commercialName || $t('mapsPage.commercial.noCommercial') }}
               </span>
@@ -103,12 +103,12 @@
     </div>
 
     <div v-else-if="hasSearched" class="text-center mt-10">
-      <UIcon name="i-heroicons-face-frown" class="w-10 h-10 mb-2" />
+      <UIcon name="i-lucide-frown" class="w-10 h-10 mb-2" />
       <p>{{ $t('mapsPage.prospection.noResults') }}</p>
     </div>
 
     <div v-else class="text-center mt-10">
-      <UIcon name="i-heroicons-map" class="w-12 h-12 mb-2 opacity-50" />
+      <UIcon name="i-lucide-map" class="w-12 h-12 mb-2 opacity-50" />
       <p>{{ $t('mapsPage.prospection.startSearch') }}</p>
     </div>
   </div>

@@ -5,12 +5,12 @@
         <UInput
           v-model="search"
           :placeholder="t('mapsPage.commercial.searchPlaceholder')"
-          icon="i-heroicons-magnifying-glass"
+          icon="i-lucide-search"
           class="w-full"
         />
 
         <div v-if="loading" class="flex justify-center py-8">
-          <UIcon name="i-heroicons-arrow-path" class="size-6 animate-spin text-gray-400" />
+          <UIcon name="i-lucide-refresh-cw" class="size-6 animate-spin text-gray-400" />
         </div>
 
         <div v-else-if="filtered.length === 0" class="text-center py-8 text-sm text-gray-500">
@@ -31,7 +31,7 @@
                 <p class="text-xs text-gray-500">{{ commercial.email }}</p>
               </div>
             </div>
-            <UIcon name="i-heroicons-chevron-right" class="size-4 text-gray-400" />
+            <UIcon name="i-lucide-chevron-right" class="size-4 text-gray-400" />
           </li>
         </ul>
       </div>

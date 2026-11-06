@@ -14,25 +14,25 @@ const props = defineProps<{
 const kpis = computed(() => [
   {
     total: props.kpis.all,
-    iconName: 'i-heroicons-users',
+    iconName: 'i-lucide-users',
     labelKey: 'usersKpis.all',
     iconColor: 'text-primary-500'
   },
   {
     total: props.kpis.active,
-    iconName: 'i-heroicons-check-circle',
+    iconName: 'i-lucide-circle-check',
     labelKey: 'usersKpis.active',
     iconColor: 'text-green-500'
   },
   {
     total: props.kpis.admin,
-    iconName: 'i-heroicons-user-group',
+    iconName: 'i-lucide-users',
     labelKey: 'usersKpis.admin',
     iconColor: 'text-blue-500'
   },
   {
     total: props.kpis.commercial,
-    iconName: 'i-heroicons-briefcase',
+    iconName: 'i-lucide-briefcase',
     labelKey: 'usersKpis.commercial',
     iconColor: 'text-yellow-500'
   }

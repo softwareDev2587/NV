@@ -2,7 +2,7 @@
   <div class="flex items-center gap-2">
     <UInput
       v-model="inputSearch"
-      icon="i-heroicons-magnifying-glass"
+      icon="i-lucide-search"
       :placeholder="t('mapsPage.blacklist.table.searchPlaceholder')"
       class="flex-1"
     />
@@ -102,14 +102,14 @@ const columns = computed<TableColumn<BlacklistPlace>[]>(() => [
     cell: ({ row }) => {
       return h('div', { class: 'flex items-center gap-1' }, [
         h(UButton, {
-          icon: 'i-heroicons-eye',
+          icon: 'i-lucide-eye',
           size: 'sm',
           color: 'neutral',
           variant: 'ghost',
           onClick: () => emit('view', row.original)
         }),
         h(UButton, {
-          icon: 'i-heroicons-trash',
+          icon: 'i-lucide-trash',
           size: 'sm',
           color: 'error',
           variant: 'ghost',

@@ -5,7 +5,7 @@
         <DashboardSubMenu :title="t('claims.incidents.page.detailTitle')">
           <template #left>
             <UButton
-              icon="i-heroicons-chevron-left-20-solid"
+              icon="i-lucide-chevron-left"
               color="neutral"
               variant="ghost"
               :aria-label="t('claims.common.back')"

@@ -1,7 +1,7 @@
 <template>
   <section v-if="bentoPhotos.length" class="space-y-3">
     <div class="flex items-center gap-2">
-      <UIcon name="i-heroicons-photo" class="h-5 w-5 text-gray-400" />
+      <UIcon name="i-lucide-image" class="h-5 w-5 text-gray-400" />
       <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
         {{ t('mapsPage.gallery.title') }}
       </h3>

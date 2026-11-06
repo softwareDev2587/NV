@@ -2,7 +2,7 @@
   <div class="flex items-center gap-2">
     <UInput
       v-model="inputSearch"
-      icon="i-heroicons-magnifying-glass"
+      icon="i-lucide-search"
       :placeholder="t('commercialManagementTable.filters.searchPlaceholder')"
       class="flex-1"
     />

@@ -2,7 +2,7 @@
   <div class="flex items-center gap-2">
     <UInput
       v-model="inputSearch"
-      icon="i-heroicons-magnifying-glass"
+      icon="i-lucide-search"
       :placeholder="t('usersTable.filters.searchPlaceholder')"
       class="flex-1"
     />
@@ -175,14 +175,14 @@ const columns = computed<TableColumn<User>[]>(() => [
     cell: ({ row }) => {
       return h('div', { class: 'flex items-center gap-1' }, [
         h(UButton, {
-          icon: 'i-heroicons-pencil',
+          icon: 'i-lucide-pencil',
           size: 'sm',
           color: 'neutral',
           variant: 'ghost',
           onClick: () => emit('edit:user', row.original)
         }),
         h(UButton, {
-          icon: 'i-heroicons-key',
+          icon: 'i-lucide-key-round',
           size: 'sm',
           color: 'neutral',
           variant: 'ghost',

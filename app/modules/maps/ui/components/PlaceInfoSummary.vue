@@ -25,7 +25,7 @@
             <div
               class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary-50 text-primary-600 transition-colors group-hover:bg-primary-100 dark:bg-primary-950/50 dark:text-primary-400 dark:group-hover:bg-primary-900/50"
             >
-              <UIcon name="i-heroicons-map-pin" class="h-5 w-5" />
+              <UIcon name="i-lucide-map-pin" class="h-5 w-5" />
             </div>
             <div class="min-w-0 flex-1 space-y-1">
               <p
@@ -58,7 +58,7 @@
           <div
             class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 transition-colors group-hover:bg-emerald-100 dark:bg-emerald-950/50 dark:text-emerald-400 dark:group-hover:bg-emerald-900/50"
           >
-            <UIcon name="i-heroicons-phone" class="h-5 w-5" />
+            <UIcon name="i-lucide-phone" class="h-5 w-5" />
           </div>
           <div class="min-w-0 flex-1 space-y-1">
             <p
@@ -88,7 +88,7 @@
           <div
             class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-600 transition-colors group-hover:bg-amber-100 dark:bg-amber-950/50 dark:text-amber-400 dark:group-hover:bg-amber-900/50"
           >
-            <UIcon name="i-heroicons-star-20-solid" class="h-5 w-5" />
+            <UIcon name="i-lucide-star" class="h-5 w-5 fill-current" />
           </div>
           <div class="min-w-0 flex-1 space-y-1">
             <p
@@ -116,7 +116,7 @@
           <div
             class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-600 transition-colors group-hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:group-hover:bg-slate-700"
           >
-            <UIcon name="i-heroicons-currency-euro" class="h-5 w-5" />
+            <UIcon name="i-lucide-euro" class="h-5 w-5" />
           </div>
           <div class="min-w-0 flex-1 space-y-1">
             <p
@@ -128,7 +128,7 @@
               {{ priceIndicator }}
             </div>
             <div v-else class="flex items-center gap-1.5 text-gray-400 dark:text-gray-500">
-              <UIcon name="i-heroicons-minus-circle" class="h-4 w-4" />
+              <UIcon name="i-lucide-circle-minus" class="h-4 w-4" />
               <span class="text-xs font-medium">{{ t('mapsPage.details.priceUnavailable') }}</span>
             </div>
           </div>

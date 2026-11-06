@@ -4,7 +4,7 @@
       <template #header>
         <DashboardSubMenu class="bg-transparent border-0" :title="''">
           <template #left>
-            <UButton icon="i-heroicons-chevron-left-20-solid" @click="router.back()" />
+            <UButton icon="i-lucide-chevron-left" @click="router.back()" />
           </template>
         </DashboardSubMenu>
       </template>
@@ -39,7 +39,7 @@
               <UCard>
                 <template #header>
                   <div class="flex items-center gap-2">
-                    <UIcon name="i-heroicons-no-symbol" class="size-5 text-error" />
+                    <UIcon name="i-lucide-ban" class="size-5 text-error" />
                     <h3 class="text-lg font-semibold">
                       {{ t('mapsPage.blacklist.detail.title') }}
                     </h3>
@@ -59,7 +59,7 @@
                     color="neutral"
                     variant="soft"
                     size="sm"
-                    icon="i-heroicons-arrow-uturn-left"
+                    icon="i-lucide-undo-2"
                     @click="handleRemoveBlacklist"
                   >
                     {{ t('mapsPage.blacklist.detail.removeButton') }}
@@ -70,7 +70,7 @@
                     color="error"
                     variant="soft"
                     size="sm"
-                    icon="i-heroicons-no-symbol"
+                    icon="i-lucide-ban"
                     @click="showBlacklistConfirm = true"
                   >
                     {{ t('mapsPage.blacklist.detail.addButton') }}

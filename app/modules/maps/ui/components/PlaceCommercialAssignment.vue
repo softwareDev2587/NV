@@ -2,7 +2,7 @@
   <UCard>
     <template #header>
       <div class="flex items-center gap-2">
-        <UIcon name="i-heroicons-user-circle" class="size-5 text-primary" />
+        <UIcon name="i-lucide-circle-user" class="size-5 text-primary" />
         <h3 class="text-lg font-semibold">{{ t('mapsPage.commercial.title') }}</h3>
       </div>
     </template>
@@ -25,7 +25,7 @@
             color="neutral"
             variant="soft"
             size="sm"
-            icon="i-heroicons-arrows-right-left"
+            icon="i-lucide-arrow-left-right"
             @click="$emit('openModal')"
           >
             {{ t('mapsPage.commercial.change') }}
@@ -35,7 +35,7 @@
             color="error"
             variant="soft"
             size="sm"
-            icon="i-heroicons-x-mark"
+            icon="i-lucide-x"
             @click="$emit('unassign')"
           >
             {{ t('mapsPage.commercial.unassign') }}
@@ -49,7 +49,7 @@
           color="error"
           variant="soft"
           size="sm"
-          icon="i-heroicons-x-mark"
+          icon="i-lucide-x"
           @click="$emit('unassign')"
         >
           {{ t('mapsPage.commercial.unassign') }}
@@ -68,7 +68,7 @@
         color="primary"
         variant="soft"
         size="sm"
-        icon="i-heroicons-user-plus"
+        icon="i-lucide-user-plus"
         @click="$emit('openModal')"
       >
         {{ t('mapsPage.commercial.addCommercial') }}
@@ -81,7 +81,7 @@
         color="primary"
         variant="soft"
         size="sm"
-        icon="i-heroicons-user-plus"
+        icon="i-lucide-user-plus"
         @click="$emit('assign')"
       >
         {{ t('mapsPage.commercial.assignMe') }}

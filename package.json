@@ -16,6 +16,7 @@
   "dependencies": {
     "@ai-sdk/google": "^4.0.111",
     "@ai-sdk/vue": "^4.0.162",
+    "@iconify-json/lucide": "^1.2.151",
     "@nuxt/eslint": "1.17.0",
     "@nuxt/icon": "2.6.2",
     "@nuxt/image": "2.2.1",

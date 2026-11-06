@@ -23,7 +23,7 @@
           :class="isSelected || isHovered ? colors.activeBg : colors.bg"
         >
           <UIcon
-            name="i-mdi-silverware"
+            name="i-lucide-utensils"
             class="w-5 h-5 transition-colors"
             :class="isSelected || isHovered ? colors.activeIcon : colors.icon"
           />

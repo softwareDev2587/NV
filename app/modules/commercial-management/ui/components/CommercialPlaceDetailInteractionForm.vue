@@ -57,7 +57,7 @@ const interactionTypes = computed(() => [
   {
     value: 'VISIT',
     label: t('commercialPlaceDetail.interactionTypes.visit'),
-    icon: 'i-heroicons-map-pin',
+    icon: 'i-lucide-map-pin',
     iconColor: 'text-info',
     selectedBorder: 'border-info',
     selectedBg: 'bg-info/5',
@@ -66,7 +66,7 @@ const interactionTypes = computed(() => [
   {
     value: 'CALL',
     label: t('commercialPlaceDetail.interactionTypes.call'),
-    icon: 'i-heroicons-phone',
+    icon: 'i-lucide-phone',
     iconColor: 'text-success',
     selectedBorder: 'border-success',
     selectedBg: 'bg-success/5',
@@ -75,7 +75,7 @@ const interactionTypes = computed(() => [
   {
     value: 'MESSAGE',
     label: t('commercialPlaceDetail.interactionTypes.message'),
-    icon: 'i-heroicons-chat-bubble-left',
+    icon: 'i-lucide-message-square',
     iconColor: 'text-warning',
     selectedBorder: 'border-warning',
     selectedBg: 'bg-warning/5',

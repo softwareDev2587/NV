@@ -4,12 +4,12 @@
       <template #header>
         <DashboardSubMenu :title="t('commercialManagementPage.title')">
           <template #left>
-            <UButton icon="i-heroicons-chevron-left-20-solid" @click="router.back()" />
+            <UButton icon="i-lucide-chevron-left" @click="router.back()" />
           </template>
           <template #right>
             <UButton
               v-if="place"
-              icon="i-heroicons-map"
+              icon="i-lucide-map"
               color="neutral"
               variant="ghost"
               :to="`/maps/${placeId}`"
@@ -22,10 +22,7 @@
 
       <template #body>
         <div v-if="loading" class="flex justify-center py-12">
-          <UIcon
-            name="i-heroicons-arrow-path"
-            class="size-8 animate-spin text-(--ui-text-dimmed)"
-          />
+          <UIcon name="i-lucide-refresh-cw" class="size-8 animate-spin text-(--ui-text-dimmed)" />
         </div>
 
         <div v-else-if="place" class="space-y-6">
@@ -37,7 +34,7 @@
               rel="noopener noreferrer"
               class="text-sm text-primary flex items-center gap-1 mt-1 hover:underline"
             >
-              <UIcon name="i-heroicons-map-pin" class="size-4" />
+              <UIcon name="i-lucide-map-pin" class="size-4" />
               {{ place.address }}
             </a>
           </div>

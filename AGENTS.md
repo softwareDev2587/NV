@@ -164,7 +164,11 @@ La protección de rutas se declara en la página con `definePageMeta({ middlewar
 
 Todos los textos de UI van en el archivo `ui/[nombre].es.ts` del módulo, nunca literales en componentes nuevos.
 
-### 7. Notificaciones (toasts)
+### 7. Iconos
+
+Una sola librería: **Lucide** (`i-lucide-*`), instalada como `@iconify-json/lucide` para que `@nuxt/icon` la sirva en local. No uses `i-heroicons-*`, `i-mdi-*` ni otros sets. Para un icono relleno (p. ej. una estrella) usa el de Lucide con `fill-current`.
+
+### 8. Notificaciones (toasts)
 
 Las notificaciones aparecen abajo a la derecha y desaparecen solas a los **1,5 s**. La duración es global y se define en `app/app.vue` (`<UApp :toaster="{ duration: 1500 }">`); no pongas `duration` en cada `toast.add` salvo que un caso concreto necesite más tiempo (p. ej. un error largo).
 

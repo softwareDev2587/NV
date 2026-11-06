@@ -30,7 +30,7 @@
           <div class="p-2">
             <UButton
               label="Cerrar sesión"
-              icon="i-heroicons-arrow-left-on-rectangle"
+              icon="i-lucide-log-out"
               variant="ghost"
               color="error"
               block
