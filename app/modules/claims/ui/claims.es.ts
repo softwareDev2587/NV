@@ -93,12 +93,11 @@ export default {
         detailTitle: 'Detalle de incidencia'
       },
       detail: {
-        subtitle: 'Consulta la información y el estado de la incidencia.',
         summary: {
-          incidentNumber: 'Número de incidencia',
-          deliveryNoteNumber: 'N.º de albarán',
-          createdAt: 'Fecha de creación',
-          registeredAt: 'Hora de registro'
+          deliveryNoteLabel: 'Albarán',
+          createdAtLabel: 'Fecha de registro',
+          deliveryNoteNumber: 'Albarán {number}',
+          createdAt: '{date}, {time}'
         },
         product: {
           title: 'Producto afectado',
@@ -107,9 +106,9 @@ export default {
           units: '{count} unidad | {count} unidades'
         },
         info: {
-          title: 'Información de la incidencia',
-          reason: 'Razón de la incidencia',
-          description: 'Descripción',
+          title: 'Motivo de la reclamación',
+          description: 'Descripción del cliente',
+          noDescription: 'El cliente no ha añadido descripción.',
           photos: 'Imágenes adjuntas ({count})',
           expandPhoto: 'Ampliar imagen',
           photoUnavailable: 'Vista previa no disponible',
@@ -122,13 +121,15 @@ export default {
           businessName: 'Razón social',
           cif: 'CIF',
           email: 'Email',
-          phone: 'Teléfono'
+          phone: 'Teléfono',
+          copy: 'Copiar {value}',
+          copied: 'Copiado'
         },
         status: {
           title: 'Estado de la incidencia',
-          current: 'Estado actual',
           change: 'Cambiar estado',
           save: 'Guardar estado',
+          unchanged: 'Sin cambios',
           saved: 'Estado actualizado'
         },
         comments: {

@@ -1,22 +1,22 @@
 <template>
   <section>
-    <h3 class="flex items-center gap-2 font-semibold">
+    <h2 class="flex items-center gap-2 font-semibold">
       <UIcon name="i-lucide-image" class="text-primary size-5" />
       {{ t('claims.incidents.detail.info.photos', { count: photos.length }) }}
-    </h3>
+    </h2>
 
-    <ul class="mt-3 space-y-3">
-      <li v-for="(photo, index) in photos" :key="photo.id" class="flex items-center gap-3">
+    <ul class="mt-3 grid grid-cols-[repeat(auto-fill,minmax(9rem,1fr))] gap-3">
+      <li v-for="(photo, index) in photos" :key="photo.id" class="min-w-0">
         <IncidentPhotoFallback
           v-if="failedPhotoIds.has(photo.id)"
           :photo="photo"
           compact
-          class="size-24 shrink-0"
+          class="aspect-square w-full"
         />
         <button
           v-else
           type="button"
-          class="focus-visible:ring-primary group relative size-24 shrink-0 overflow-hidden rounded-xl focus-visible:ring-2 focus-visible:outline-none"
+          class="focus-visible:ring-primary group relative aspect-square w-full overflow-hidden rounded-xl focus-visible:ring-2 focus-visible:outline-none"
           :aria-label="t('claims.incidents.detail.info.expandPhoto')"
           @click="openPhoto(index)"
         >
@@ -34,10 +34,9 @@
           </span>
         </button>
 
-        <div class="min-w-0 text-sm">
-          <p class="truncate">{{ photo.filename }}</p>
-          <p class="text-muted">{{ formatFileSize(photo.sizeBytes) }}</p>
-        </div>
+        <p class="text-muted mt-1 truncate text-xs">
+          {{ photo.filename }} · {{ formatFileSize(photo.sizeBytes) }}
+        </p>
       </li>
     </ul>
 
