@@ -1,25 +1,39 @@
 <template>
-  <UCard class="w-100 mx-4" as="article">
-    <template #header>
-      <figure class="flex items-center justify-center">
-        <CompanyLogo />
-      </figure>
-    </template>
-    <UForm :schema="schema" :state="state" class="space-y-4" @submit="onSubmit">
+  <article class="w-full max-w-sm">
+    <figure class="mb-10 lg:hidden">
+      <CompanyLogo />
+    </figure>
+    <h1 class="mb-8 text-3xl font-bold tracking-tight text-highlighted">
+      {{ $t('auth.login.title') }}
+    </h1>
+    <UForm :schema="schema" :state="state" class="space-y-5" @submit="onSubmit">
       <UFormField :label="$t('auth.login.email')" name="email">
-        <UInput v-model="state.email" class="w-full" :disabled="loading" />
+        <UInput
+          v-model="state.email"
+          class="w-full"
+          size="lg"
+          type="email"
+          autocomplete="username"
+          :disabled="loading"
+        />
       </UFormField>
 
       <UFormField :label="$t('auth.login.password')" name="password">
-        <UInput v-model="state.password" class="w-full" type="password" :disabled="loading" />
+        <UInput
+          v-model="state.password"
+          class="w-full"
+          size="lg"
+          type="password"
+          autocomplete="current-password"
+          :disabled="loading"
+        />
       </UFormField>
-      <div class="flex justify-end">
-        <UButton size="lg" type="submit" :loading="loading">
-          {{ $t('auth.login.submitCta') }}
-        </UButton>
-      </div>
+
+      <UButton block size="lg" type="submit" :loading="loading">
+        {{ $t('auth.login.submitCta') }}
+      </UButton>
     </UForm>
-  </UCard>
+  </article>
 </template>
 
 <script setup lang="ts">
