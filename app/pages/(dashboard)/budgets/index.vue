@@ -18,7 +18,8 @@
           v-model:q="q"
           v-model:status-filter="statusFilter"
           :budgets="budgets"
-          :loading="loading || previewLoading"
+          :loading="loading"
+          :opening-id="loadingBudgetId"
           :page="page"
           :limit="limit"
           :total="total"
@@ -55,7 +56,7 @@ useHead({
 })
 
 const { budgets, fetchBudgets, loading, page, limit, total, q, statusFilter } = useBudgets()
-const { previewBlob, previewLoading, downloading, openPreview, downloadPreview } =
+const { previewBlob, loadingBudgetId, downloading, openPreview, downloadPreview } =
   useBudgetPreview()
 
 onMounted(fetchBudgets)

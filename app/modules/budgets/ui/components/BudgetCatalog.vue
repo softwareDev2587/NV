@@ -31,6 +31,8 @@
 
 <script setup lang="ts">
 import { useInfiniteScroll } from '@vueuse/core'
+import { capitalizeWords } from '~/modules/shared/utils/text'
+import { PRODUCT_FAMILY_NONE } from '~/modules/products/domain'
 import type { BudgetCatalogProduct } from '../../domain'
 import { ALL_CATEGORIES } from '../composables/useBudgetCatalog'
 
@@ -57,7 +59,11 @@ const {
 
 const categoryOptions = computed(() => [
   { label: t('budgets.catalog.allCategories'), value: ALL_CATEGORIES },
-  ...categories.value.map((category) => ({ label: category.name, value: category.id }))
+  ...categories.value.map((category) => ({
+    label: capitalizeWords(category.name),
+    value: category.id
+  })),
+  { label: t('budgets.catalog.noCategory'), value: PRODUCT_FAMILY_NONE }
 ])
 
 const list = useTemplateRef('list')

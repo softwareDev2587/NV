@@ -6,4 +6,6 @@ export type ProductsQuery = {
   shortDescription?: string
   format?: string
   formatTPV?: string
+  // UUID de familia o PRODUCT_FAMILY_NONE; sin valor = todas
+  familyId?: string
 }

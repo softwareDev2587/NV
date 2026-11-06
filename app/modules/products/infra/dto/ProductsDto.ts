@@ -1,3 +1,5 @@
+import type { ProductFamilyDto } from './ProductFamilyDto'
+
 export type ProductDto = {
   id: string
   reference: string
@@ -9,6 +11,8 @@ export type ProductDto = {
   idIva: number | null
   stCant: number | null
   stCantKg: number | null
+  // null = «Sin categoría»
+  family: ProductFamilyDto | null
   createdAt: string
   updatedAt: string
 }

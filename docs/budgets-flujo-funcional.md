@@ -10,7 +10,7 @@ Este documento es la referencia para el equipo de backend y para su agente. Desc
 
 > Este documento se puede leer sin los demás. El contrato técnico detallado de los endpoints nuevos (ejemplos `curl`, semilla del mock) está además en [`docs/budgets-endpoints.md`](./budgets-endpoints.md). Si los dos discrepan en payloads o query params, **manda el contrato**.
 
-> **Estado actual:** el frontend está implementado. El catálogo y las categorías se sirven con mocks (`public.useBudgetMocks = true`, variable `NUXT_PUBLIC_USE_BUDGET_MOCKS`). Los clientes y los comerciales (`GET /users`) ya usan el endpoint real. Para usar el backend real basta con poner la variable a `false`; la UI no cambia. **El listado (`GET /budgets`) y el detalle (`GET /budgets/:id`) también se sirven con mock.** **Hoy el formulario no guarda el presupuesto**: todos los cálculos y validaciones ocurren en el navegador. Se puede ver, enviar por email y descargar el PDF (spec 07), pero el presupuesto no se persiste: el guardado (`POST /budgets`) llegará en una spec futura (ver la [sección 10](#10-responsabilidades-frontend-vs-backend)).
+> **Estado actual:** el frontend está implementado. El catálogo se sirve con mocks (`public.useBudgetMocks = true`, variable `NUXT_PUBLIC_USE_BUDGET_MOCKS`). Las categorías del catálogo son las **familias de producto reales** (`GET /prospecting-maps/product-families`), también con mocks. Los clientes y los comerciales (`GET /users`) ya usan el endpoint real. Para usar el backend real basta con poner la variable a `false`; la UI no cambia. **El listado (`GET /budgets`) y el detalle (`GET /budgets/:id`) también se sirven con mock.** **Hoy el formulario no guarda el presupuesto**: todos los cálculos y validaciones ocurren en el navegador. Se puede ver, enviar por email y descargar el PDF (spec 07), pero el presupuesto no se persiste: el guardado (`POST /budgets`) llegará en una spec futura (ver la [sección 10](#10-responsabilidades-frontend-vs-backend)).
 
 **Resumen en una frase:** un comercial elige un cliente y un comercial responsable, añade productos del catálogo como líneas editables (cantidad, precio y descuentos), aplica un descuento general y obtiene la base, el IVA y el total. El sistema marca como error, y bloquea la exportación de, cualquier línea cuyo precio neto unitario quede por debajo del precio mínimo.
 
@@ -59,7 +59,7 @@ Este documento es la referencia para el equipo de backend y para su agente. Desc
 | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | **Presupuesto**                  | Oferta económica que un comercial prepara para un cliente. Tiene una cabecera (cliente, fechas, contacto), líneas, un descuento general y un resumen. Hoy solo vive en el navegador.                                           |
 | **Nº presupuesto** (`number`)    | Identificador legible del presupuesto, con formato `PRE-AAAA-NNNN` (por ejemplo `PRE-2026-0001`). Lo genera el backend; el mock lo simula.                                                                                     |
-| **Estado** (`status`)            | `in_progress` («En curso») o `finished` («Finalizado»).                                                                                                                                                                        |
+| **Estado** (`status`)            | `in_progress` («En vigor») o `finished` («Caducado»).                                                                                                                                                                          |
 | **Comercial**                    | Usuario con rol `commercial` responsable del presupuesto (`commercial.fullName`). Se elige en la cabecera (RN-27).                                                                                                             |
 | **Catálogo**                     | Productos que se pueden presupuestar, con sus precios del ERP. Se sirve desde `GET /budgets/catalog`.                                                                                                                          |
 | **Línea**                        | Un producto del catálogo dentro del presupuesto, con cantidad, precio y descuentos propios. **Un producto aparece como máximo una vez** (RN-08).                                                                               |
@@ -91,16 +91,16 @@ Este documento es la referencia para el equipo de backend y para su agente. Desc
 | **Admin**     | Mismo acceso que el comercial.                                                                                                    |
 | **Backend**   | Sirve clientes, comerciales, catálogo, categorías, listado y detalle. En el futuro guardará el presupuesto y validará sus reglas. |
 
-| Ruta / operación                  | Sesión | Roles                 | Protección en frontend            | Protección esperada en backend |
-| --------------------------------- | ------ | --------------------- | --------------------------------- | ------------------------------ |
-| `/budgets`                        | Sí     | `admin`, `commercial` | Middleware `auth.global` + `role` | —                              |
-| `/budgets/new`                    | Sí     | `admin`, `commercial` | Middleware `auth.global` + `role` | —                              |
-| `GET /budgets`                    | Sí     | `admin`, `commercial` | `$api` inyecta el Bearer          | Bearer + rol → `401` / `403`   |
-| `GET /budgets/:id`                | Sí     | `admin`, `commercial` | `$api` inyecta el Bearer          | Bearer + rol → `401` / `403`   |
-| `GET /prospecting-maps/clients`   | Sí     | `admin`, `commercial` | `$api` inyecta el Bearer          | Ya existe                      |
-| `GET /users?role=commercial`      | Sí     | `admin`, `commercial` | `$api` inyecta el Bearer          | Ya existe                      |
-| `GET /budgets/catalog`            | Sí     | `admin`, `commercial` | `$api` inyecta el Bearer          | Bearer + rol → `401` / `403`   |
-| `GET /budgets/catalog/categories` | Sí     | `admin`, `commercial` | `$api` inyecta el Bearer          | Bearer + rol → `401` / `403`   |
+| Ruta / operación                         | Sesión | Roles                 | Protección en frontend            | Protección esperada en backend      |
+| ---------------------------------------- | ------ | --------------------- | --------------------------------- | ----------------------------------- |
+| `/budgets`                               | Sí     | `admin`, `commercial` | Middleware `auth.global` + `role` | —                                   |
+| `/budgets/new`                           | Sí     | `admin`, `commercial` | Middleware `auth.global` + `role` | —                                   |
+| `GET /budgets`                           | Sí     | `admin`, `commercial` | `$api` inyecta el Bearer          | Bearer + rol → `401` / `403`        |
+| `GET /budgets/:id`                       | Sí     | `admin`, `commercial` | `$api` inyecta el Bearer          | Bearer + rol → `401` / `403`        |
+| `GET /prospecting-maps/clients`          | Sí     | `admin`, `commercial` | `$api` inyecta el Bearer          | Ya existe                           |
+| `GET /users?role=commercial`             | Sí     | `admin`, `commercial` | `$api` inyecta el Bearer          | Ya existe                           |
+| `GET /budgets/catalog`                   | Sí     | `admin`, `commercial` | `$api` inyecta el Bearer          | Bearer + rol → `401` / `403`        |
+| `GET /prospecting-maps/product-families` | Sí     | `admin`, `commercial` | `$api` inyecta el Bearer          | Ya existe (categorías del catálogo) |
 
 Todos los roles con acceso ven todos los presupuestos: el listado no se filtra por usuario.
 
@@ -140,7 +140,7 @@ Sin sesión, la UI redirige a `/login`. Con un rol no permitido, redirige a `/`.
    - Elige el **comercial** responsable. Si el usuario logueado es comercial viene preseleccionado; si es admin, vacío.
    - Puede cambiar la fecha; «Válido hasta» se recalcula solo.
    - Opcionalmente indica un contacto.
-2. **Catálogo.** Busca por nombre y filtra por categoría. El catálogo no tiene ojo de precios: los precios se consultan desde el ojo de cada línea. El `+` añade el producto como línea.
+2. **Catálogo.** Busca por nombre y filtra por categoría (familia de producto del ERP: «Todas las categorías», cada familia y «Sin categoría» al final). El catálogo no tiene ojo de precios: los precios se consultan desde el ojo de cada línea. El `+` añade el producto como línea.
 3. **Líneas.** Edita la cantidad, el precio, el Dto ERP %, el Dto % y el Dto €.
    - El ojo de la línea aplica Tarifa, Máx, Mín o Moda con un clic.
    - La papelera elimina la línea.
@@ -198,7 +198,7 @@ Productos del catálogo con sus precios, paginados. El frontend los pide con scr
 | `description` | `string` | No          | Coincidencia parcial sobre `description`, sin distinguir mayúsculas (y sin acentos si es posible) |
 | `categoryId`  | `string` | No          | Id de categoría. Se combina con `description` (AND)                                               |
 
-El frontend **no envía** los parámetros vacíos. La opción «Todas las categorías» equivale a no enviar `categoryId`.
+El frontend **no envía** los parámetros vacíos. La opción «Todas las categorías» equivale a no enviar `categoryId`. La opción «Sin categoría» envía `categoryId=none`. Los demás valores son el UUID de una familia.
 
 **Orden obligatorio (RN-06):** primero `isPromotion: true`; dentro de cada grupo, `description` en orden ascendente. **Lo aplica el backend.** El frontend no reordena, porque rompería la coherencia entre páginas.
 
@@ -248,16 +248,18 @@ El frontend **no envía** los parámetros vacíos. La opción «Todas las catego
 
 En los datos de los diseños el máximo es menor que la tarifa (por ejemplo, tarifa 45 y máximo 41,40).
 
-### 5.3 `GET /budgets/catalog/categories` (nuevo)
+### 5.3 Categorías: `GET /prospecting-maps/product-families` (ya existe)
 
-Devuelve todas las categorías, sin paginar. Con ellas se rellena el select «Todas las categorías».
+`GET /budgets/catalog/categories` se ha retirado. Las categorías son las familias de primer nivel del ERP, sin paginar, ordenadas por nombre. Se piden una vez por sesión.
 
 ```json
 [
-  { "id": "oils", "name": "Aceites" },
-  { "id": "cured-meats", "name": "Embutidos" }
+  { "id": "9b2a6c1e-4d3f-4a8b-9e7d-1f2c3b4a5d6e", "name": "Carnes" },
+  { "id": "3de16714-2f14-48df-b4c7-859744f7a16b", "name": "SOSA" }
 ]
 ```
+
+El frontend añade «Todas las categorías» (sin `categoryId`) y «Sin categoría» (`categoryId=none`). Se pide a backend que `GET /budgets/catalog` acepte esos valores y devuelva en `categoryId` el UUID de la familia.
 
 ### 5.5 `GET /budgets` (nuevo)
 
@@ -373,7 +375,7 @@ type BudgetCatalogDto = {
   items: BudgetCatalogProductDto[]
 }
 
-type BudgetCategoryDto = { id: string; name: string }
+type ProductFamilyDto = { id: string; name: string } // categorías del catálogo
 
 // Ya existente: GET /prospecting-maps/clients
 type ClientsQuery = {
@@ -546,15 +548,15 @@ Funciones puras, sin dependencias de Nuxt, en `domain/BudgetLine.ts` y `domain/b
 
 ### 7.1 Cabecera
 
-| Id        | Regla                                                                                                                                                                                                                                                                                                                                                  |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **RN-01** | **Cliente obligatorio.** Por defecto se selecciona la opción fija «Pendiente de alta (a mi nombre)», que siempre es la primera del select. Sirve para presupuestar a un cliente que aún no está dado de alta: el presupuesto queda a nombre del comercial. La X de su tag deja el cliente vacío. El alta del cliente pendiente queda fuera de alcance. |
-| **RN-02** | **Búsqueda de clientes** por `name`, con un debounce de 300 ms. Cada búsqueda vuelve a la página 1 y sustituye los resultados. La opción «Pendiente de alta» sigue siendo la primera. El scroll pide páginas de 10.                                                                                                                                    |
-| **RN-03** | **Fecha** por defecto hoy (hora local). Se puede editar.                                                                                                                                                                                                                                                                                               |
-| **RN-04** | **Válido hasta** = fecha + **7 días naturales**. Se calcula siempre y no se puede editar. Cruza meses y años (28/12/2026 → 04/01/2027).                                                                                                                                                                                                                |
-| **RN-05** | **A la atención de**: texto libre opcional.                                                                                                                                                                                                                                                                                                            |
-| **RN-27** | **Comercial obligatorio.** Se elige en la cabecera con un select con búsqueda (`name`, debounce de 300 ms) y scroll de 10 en 10 sobre `GET /users?role=commercial`. Viene preseleccionado con el usuario logueado si es comercial y vacío si es admin. No tiene X para vaciarlo: se cambia eligiendo otro.                                             |
-| **RN-28** | **Sin comercial no se exporta.** Ver, Email y PDF quedan desactivados con el tooltip «Selecciona un comercial para poder exportar el presupuesto». Es el último motivo en la prioridad: sin líneas → con errores → sin cliente → sin comercial.                                                                                                        |
+| Id        | Regla                                                                                                                                                                                                                                                                                                                                                                                   |
+| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **RN-01** | **Cliente obligatorio.** Por defecto se selecciona la opción fija «Pendiente de alta (a mi nombre)», que siempre es la primera del select. Sirve para presupuestar a un cliente que aún no está dado de alta: el presupuesto queda a nombre del comercial. La X de su tag deja el cliente vacío. El alta del cliente pendiente queda fuera de alcance.                                  |
+| **RN-02** | **Búsqueda de clientes** por `name`, con un debounce de 300 ms. Cada búsqueda vuelve a la página 1 y sustituye los resultados. La opción «Pendiente de alta» sigue siendo la primera. El scroll pide páginas de 10.                                                                                                                                                                     |
+| **RN-03** | **Fecha** por defecto hoy (hora local). Se puede editar.                                                                                                                                                                                                                                                                                                                                |
+| **RN-04** | **Válido hasta** = fecha + **7 días naturales**. Se calcula siempre y no se puede editar. Cruza meses y años (28/12/2026 → 04/01/2027).                                                                                                                                                                                                                                                 |
+| **RN-05** | **A la atención de**: texto libre opcional.                                                                                                                                                                                                                                                                                                                                             |
+| **RN-27** | **Comercial obligatorio.** Se elige en la cabecera con un select con búsqueda (`name`, debounce de 300 ms) y scroll de 10 en 10 sobre `GET /users?role=commercial`. Viene preseleccionado con el usuario logueado si es comercial y vacío si es admin. No tiene X para vaciarlo: se cambia eligiendo otro.                                                                              |
+| **RN-28** | **Sin comercial no se exporta.** Ver, Email y PDF quedan desactivados con el tooltip «Selecciona un comercial para poder exportar el presupuesto», y el mismo motivo se muestra siempre como aviso visible sobre la barra de acciones (el tooltip solo aparece con el ratón, no en táctil) Es el último motivo en la prioridad: sin líneas → con errores → sin cliente → sin comercial. |
 
 ### 7.2 Catálogo
 
@@ -600,12 +602,14 @@ Funciones puras, sin dependencias de Nuxt, en `domain/BudgetLine.ts` y `domain/b
 
 ### 7.7 Listado
 
-| Id        | Regla                                                                                                                                                                                              |
-| --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **RN-23** | La búsqueda (debounce de 300 ms) filtra por número de presupuesto o cliente. El select filtra por estado. Cualquier cambio de filtro vuelve a la página 1. Se muestran 10 presupuestos por página. |
-| **RN-24** | El estado «En curso» se pinta en verde (`success`) y «Finalizado» en gris (`neutral`), ambos `subtle`.                                                                                             |
-| **RN-25** | El PDF del listado se construye con el detalle y recalcula el resumen con RN-13, RN-14 y RN-20. **No** se revalida el mínimo: el presupuesto ya está hecho.                                        |
-| **RN-26** | El PDF añade las filas «Nº presupuesto» y «Comercial», que solo aparecen si tienen valor. El nombre de fichero antepone el número en slug: `presupuesto-pre-2026-0001-{cliente}-{fecha}.pdf`.      |
+| Id        | Regla                                                                                                                                                                                                                                                   |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **RN-23** | La búsqueda (debounce de 300 ms) filtra por número de presupuesto o cliente. El select filtra por estado. Cualquier cambio de filtro vuelve a la página 1. Se muestran 10 presupuestos por página.                                                      |
+| **RN-24** | El estado «En vigor» se pinta en verde (`success`) y «Caducado» en gris (`neutral`), ambos `subtle`. Solo cambian los textos: el contrato sigue siendo `in_progress` / `finished`.                                                                      |
+| **RN-25** | El PDF del listado se construye con el detalle y recalcula el resumen con RN-13, RN-14 y RN-20. **No** se revalida el mínimo: el presupuesto ya está hecho.                                                                                             |
+| **RN-26** | El PDF añade las filas «Nº presupuesto» y «Comercial», que solo aparecen si tienen valor. El nombre de fichero antepone el número en slug: `presupuesto-pre-2026-0001-{cliente}-{fecha}.pdf`.                                                           |
+| **RN-29** | **Aviso del motivo de bloqueo.** Mientras Ver, Email y PDF están desactivados, sobre la barra de acciones se muestra el motivo (los mismos textos que el tooltip, con la prioridad de RN-28) con un icono de información. Desaparece al poder exportar. |
+| **RN-30** | **Carga al abrir un presupuesto del listado.** Al pulsar una fila, el número de esa fila muestra un spinner y queda atenuada, y ninguna fila admite más clics hasta que se abre la vista previa o falla (toast). Evita pedir el PDF dos veces.          |
 
 ---
 
@@ -678,18 +682,18 @@ Con todo el catálogo solo fallan las líneas cuyo margen sobre el mínimo es me
 
 ## 9. Errores y estados de la UI
 
-| Situación                                               | Comportamiento                                                                                                |
-| ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| Cargando catálogo o clientes                            | Spinner al final de la lista o del desplegable                                                                |
-| Catálogo sin resultados                                 | «No hay productos que coincidan con la búsqueda»                                                              |
-| Presupuesto sin líneas                                  | «Añade productos desde el catálogo para empezar»; no se muestran el descuento general ni el resumen           |
-| Fallo de `/budgets/catalog`, `/categories` o `/clients` | Toast de error con el `errorCode` traducido. Lo ya cargado se conserva                                        |
-| Respuesta obsoleta (filtro cambiado mientras cargaba)   | Se descarta                                                                                                   |
-| Error de negocio (RN-16)                                | Ver RN-18                                                                                                     |
-| Fallo de `GET /users`                                   | Toast de error con el `errorCode` traducido; el select queda vacío y el comercial preseleccionado se mantiene |
-| Listado sin resultados                                  | «No hay presupuestos que coincidan con la búsqueda»                                                           |
-| Cargando la vista previa de un presupuesto              | La tabla del listado pasa a estado de carga y se ignoran más clics                                            |
-| Falla `GET /budgets/:id` o la generación del PDF        | Toast de error (`budget.notFound` → «El presupuesto no existe»); el modal no se abre                          |
+| Situación                                                     | Comportamiento                                                                                                |
+| ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| Cargando catálogo o clientes                                  | Spinner al final de la lista o del desplegable                                                                |
+| Catálogo sin resultados                                       | «No hay productos que coincidan con la búsqueda»                                                              |
+| Presupuesto sin líneas                                        | «Añade productos desde el catálogo para empezar»; no se muestran el descuento general ni el resumen           |
+| Fallo de `/budgets/catalog`, `/product-families` o `/clients` | Toast de error con el `errorCode` traducido. Lo ya cargado se conserva                                        |
+| Respuesta obsoleta (filtro cambiado mientras cargaba)         | Se descarta                                                                                                   |
+| Error de negocio (RN-16)                                      | Ver RN-18                                                                                                     |
+| Fallo de `GET /users`                                         | Toast de error con el `errorCode` traducido; el select queda vacío y el comercial preseleccionado se mantiene |
+| Listado sin resultados                                        | «No hay presupuestos que coincidan con la búsqueda»                                                           |
+| Cargando la vista previa de un presupuesto                    | La tabla del listado pasa a estado de carga y se ignoran más clics                                            |
+| Falla `GET /budgets/:id` o la generación del PDF              | Toast de error (`budget.notFound` → «El presupuesto no existe»); el modal no se abre                          |
 
 ---
 
@@ -726,7 +730,7 @@ Con todo el catálogo solo fallan las líneas cuyo margen sobre el mínimo es me
 | -------------- | ---------------------------------------------------------------------------------------------------- | ----------------------------------------- |
 | Activación     | `NUXT_PUBLIC_USE_BUDGET_MOCKS=true` (por defecto)                                                    | `false`                                   |
 | Catálogo       | `app/modules/budgets/infra/mock/budgetCatalogMock.ts`: 21 productos, 600 ms de latencia              | `GET /budgets/catalog`                    |
-| Categorías     | 8 categorías fijas en el mock                                                                        | `GET /budgets/catalog/categories`         |
+| Categorías     | **Siempre reales** (con mocks, filtrar por familia real devuelve lista vacía)                        | `GET /prospecting-maps/product-families`  |
 | Listado        | `app/modules/budgets/infra/mock/budgetsMock.ts`: 25 presupuestos, 600 ms de latencia                 | `GET /budgets` y `GET /budgets/:id`       |
 | Clientes       | **Siempre reales**                                                                                   | `GET /prospecting-maps/clients`           |
 | Comerciales    | **Siempre reales**                                                                                   | `GET /users?role=commercial`              |
@@ -748,7 +752,7 @@ Con todo el catálogo solo fallan las líneas cuyo margen sobre el mínimo es me
 | P7  | **Cliente pendiente de alta:** ¿cómo se guarda y quién lo da de alta después?                                                                                                                                               | Opción local, sin alta                     |
 | P8  | **¿El máximo es un límite?** Hoy solo es una referencia y se puede vender por encima.                                                                                                                                       | Sin validación de máximo                   |
 | P9  | **¿Quién y cuándo asigna el número de presupuesto?**                                                                                                                                                                        | El mock lo simula                          |
-| P10 | **¿Qué hace pasar un presupuesto a Finalizado?**                                                                                                                                                                            | Solo se muestra; la UI no lo cambia        |
+| P10 | **¿Qué hace pasar un presupuesto a Caducado?**                                                                                                                                                                              | Solo se muestra; la UI no lo cambia        |
 
 ---
 

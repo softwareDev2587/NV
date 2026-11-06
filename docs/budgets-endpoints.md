@@ -1,9 +1,10 @@
 # Contrato de endpoints: catálogo de presupuestos (budgets/catalog)
 
-Este documento es la referencia para el equipo de backend. Describe los **dos endpoints privados** que usa el catálogo de la vista «Generar Presupuesto» (`/budgets/new`):
+Este documento es la referencia para el equipo de backend. Describe el **endpoint privado** que usa el catálogo de la vista «Generar Presupuesto» (`/budgets/new`):
 
 - `GET /budgets/catalog`: productos con sus precios.
-- `GET /budgets/catalog/categories`: categorías del catálogo.
+
+Las categorías del select ya no salen de este contrato: son las **familias de producto** del ERP, servidas por `GET /prospecting-maps/product-families` (ver la sección 3).
 
 El documento se puede leer sin los demás: incluye la autenticación, los errores, la semilla del mock y los tipos TypeScript.
 
@@ -11,7 +12,7 @@ El documento se puede leer sin los demás: incluye la autenticación, los errore
 
 > El selector de cliente de la misma vista usa el endpoint de clientes que ya existe, `GET /prospecting-maps/clients?page&limit&name`. Este contrato no lo cambia.
 
-> **Estado actual:** el frontend funciona con mocks (`public.useBudgetMocks = true`, variable `NUXT_PUBLIC_USE_BUDGET_MOCKS`). Para usar el backend real basta con poner la variable a `false`. La UI no cambia. Hay un `TODO` para quitar el mock (`app/modules/budgets/infra/mock/budgetCatalogMock.ts`) cuando estos endpoints existan.
+> **Estado actual:** el frontend funciona con mocks (`public.useBudgetMocks = true`, variable `NUXT_PUBLIC_USE_BUDGET_MOCKS`). Para usar el backend real basta con poner la variable a `false`. La UI no cambia. Hay un `TODO` para quitar el mock (`app/modules/budgets/infra/mock/budgetCatalogMock.ts`) cuando este endpoint exista. **Las familias del select son siempre reales**, también con mocks: por eso, con mocks activos, filtrar por una familia real devuelve una lista vacía (los productos del mock usan ids como `oils`, no UUID).
 
 ---
 
@@ -102,18 +103,20 @@ curl -H "Authorization: Bearer $TOKEN" \
 
 ---
 
-## 3. `GET /budgets/catalog/categories`
+## 3. Categorías del catálogo: `GET /prospecting-maps/product-families`
 
-Devuelve todas las categorías, sin paginar. Con ellas se rellena el select «Todas las categorías».
-
-### Respuesta `200 OK`
+El endpoint `GET /budgets/catalog/categories` **se ha retirado**. El select «Todas las categorías» se rellena con las familias de primer nivel del ERP, que ya existen en el módulo de productos. Es un array directo, sin paginar (≈27), ordenado por nombre. Requiere Bearer y rol `admin` o `commercial`.
 
 ```json
 [
-  { "id": "oils", "name": "Aceites" },
-  { "id": "cured-meats", "name": "Embutidos" }
+  { "id": "9b2a6c1e-4d3f-4a8b-9e7d-1f2c3b4a5d6e", "name": "Carnes" },
+  { "id": "3de16714-2f14-48df-b4c7-859744f7a16b", "name": "SOSA" }
 ]
 ```
+
+- El frontend añade a mano **«Todas las categorías»** (no envía `categoryId`) y **«Sin categoría»** al final (`categoryId=none`).
+- Se piden una vez por sesión.
+- **Petición a backend:** `GET /budgets/catalog` debe aceptar como `categoryId` el UUID de una familia y el valor `none` (mismo contrato que `familyId` en `GET /prospecting-maps/products`), y `categoryId` de cada producto debe ser el UUID de su familia (o `null` si no tiene).
 
 ---
 
@@ -242,7 +245,8 @@ type BudgetCatalogDto = {
   items: BudgetCatalogProductDto[]
 }
 
-type BudgetCategoryDto = { id: string; name: string }
+// Categorías = ProductFamilyDto de GET /prospecting-maps/product-families
+type ProductFamilyDto = { id: string; name: string }
 ```
 
 ---

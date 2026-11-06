@@ -1,5 +1,5 @@
-import { buildProducts, type Products } from '../domain'
-import type { ProductsDto } from './dto'
+import { buildProductFamily, buildProducts, type ProductFamily, type Products } from '../domain'
+import type { ProductFamilyDto, ProductsDto } from './dto'
 import type { ProductsQuery } from './queries'
 import { PRODUCTS_API_PATHS } from './productsApiPaths'
 
@@ -14,6 +14,14 @@ export const productsRepository = () => {
       })
 
       return buildProducts(response)
+    },
+
+    getFamilies: async (): Promise<ProductFamily[]> => {
+      const response = await $api<ProductFamilyDto[]>(PRODUCTS_API_PATHS.families, {
+        method: 'GET'
+      })
+
+      return response.map(buildProductFamily)
     }
   }
 }

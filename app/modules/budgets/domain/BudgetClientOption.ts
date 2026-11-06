@@ -1,4 +1,5 @@
 import type { Client } from '~/modules/clients/domain'
+import { capitalizeWords } from '~/modules/shared/utils/text'
 
 export const PENDING_BUDGET_CLIENT_ID = 'pending'
 
@@ -19,7 +20,7 @@ export const buildBudgetClientOption = (client: Client): BudgetClientOption => {
   return {
     id: client.id,
     type: 'client',
-    label: client.townName ? `${client.name} - ${client.townName}` : client.name,
+    label: capitalizeWords(client.townName ? `${client.name} - ${client.townName}` : client.name),
     client
   }
 }

@@ -13,6 +13,8 @@ export default {
     idIva: 'ID IVA',
     stCant: 'Stock Cant.',
     stCantKg: 'Stock KG',
+    family: 'Familia',
+    noFamily: 'Sin categoría',
     createdAt: 'Fecha de creación',
     updatedAt: 'Fecha de actualización'
   }
