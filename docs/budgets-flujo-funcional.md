@@ -48,6 +48,7 @@ Este documento es la referencia para el equipo de backend y para su agente. Desc
   - `specs/06-lineas-presupuesto-descuentos-y-resumen.md`: líneas, descuentos, validaciones y resumen.
   - `specs/08-listado-presupuestos.md`: listado y vista previa.
   - `specs/09-formulario-presupuesto-comercial-y-sin-stock.md`: campo Comercial y retirada del stock.
+  - `specs/15-pulido-ux-critique.md`: cabecera en una línea, nombres en dos líneas y estado vacío guiado.
   - La implementación de `app/modules/budgets/`, contrastada con las specs.
 - **Convención de identificadores:** las reglas llevan el formato **RN-XX** para poder citarlas en tickets y en código.
 
@@ -121,8 +122,7 @@ Sin sesión, la UI redirige a `/login`. Con un rol no permitido, redirige a `/`.
 
 ```
 ┌──────────────────────────── Cabecera ────────────────────────────┐
-│ Cliente* [Pendiente de alta ▾]  Comercial* [Selecciona ▾]        │
-│ Fecha [hoy]  Válido hasta [+7d]  A la atención de [opcional]     │
+│ Cliente* ▾  Comercial* ▾  Fecha  Válido hasta  Atención (1 línea)│
 └──────────────────────────────────────────────────────────────────┘
 ┌── Catálogo ──────┐ ┌── Líneas del presupuesto ────────────────────┐
 │ Buscar producto  │ │ PRODUCTO │ CANT │ PRECIO (T|Libre) 👁 │ DTO   │
@@ -772,16 +772,16 @@ El resto de los 21 productos y las 8 categorías (Aceites, Embutidos, Quesos, Co
 
 ### B. Ficheros fuente y specs
 
-| Ámbito                 | Ruta                                                                                                                                                                                                         |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Specs                  | `specs/05-generar-presupuesto-cabecera-y-catalogo.md`, `specs/06-lineas-presupuesto-descuentos-y-resumen.md`, `specs/08-listado-presupuestos.md`, `specs/09-formulario-presupuesto-comercial-y-sin-stock.md` |
-| Contrato de endpoints  | `docs/budgets-endpoints.md`                                                                                                                                                                                  |
-| DTOs y queries         | `app/modules/budgets/infra/dto/`, `app/modules/budgets/infra/queries/`                                                                                                                                       |
-| Rutas de la API        | `app/modules/budgets/infra/budgetsApiPaths.ts`                                                                                                                                                               |
-| Repositorio            | `app/modules/budgets/infra/budgetCatalogRepository.ts`                                                                                                                                                       |
-| Reglas de cálculo      | `app/modules/budgets/domain/budgetCalculations.ts`, `app/modules/budgets/domain/BudgetLine.ts`                                                                                                               |
-| Estado del presupuesto | `app/modules/budgets/ui/composables/useBudgetLines.ts`                                                                                                                                                       |
-| Textos (i18n)          | `app/modules/budgets/ui/budgets.es.ts`                                                                                                                                                                       |
-| Página                 | `app/pages/(dashboard)/budgets/new.vue`, `app/pages/(dashboard)/budgets/index.vue`                                                                                                                           |
-| Comercial (spec 09)    | `domain/BudgetCommercialOption.ts`, `ui/composables/useBudgetCommercialSelect.ts`, `ui/components/BudgetCommercialSelect.vue`                                                                                |
-| Listado (spec 08)      | `domain/Budget.ts`, `infra/budgetsRepository.ts`, `infra/mock/budgetsMock.ts`, `ui/components/BudgetsTable.vue`, `ui/composables/useBudgets.ts`, `ui/composables/useBudgetPreview.ts`                        |
+| Ámbito                 | Ruta                                                                                                                                                                                                                                           |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Specs                  | `specs/05-generar-presupuesto-cabecera-y-catalogo.md`, `specs/06-lineas-presupuesto-descuentos-y-resumen.md`, `specs/08-listado-presupuestos.md`, `specs/09-formulario-presupuesto-comercial-y-sin-stock.md`, `specs/15-pulido-ux-critique.md` |
+| Contrato de endpoints  | `docs/budgets-endpoints.md`                                                                                                                                                                                                                    |
+| DTOs y queries         | `app/modules/budgets/infra/dto/`, `app/modules/budgets/infra/queries/`                                                                                                                                                                         |
+| Rutas de la API        | `app/modules/budgets/infra/budgetsApiPaths.ts`                                                                                                                                                                                                 |
+| Repositorio            | `app/modules/budgets/infra/budgetCatalogRepository.ts`                                                                                                                                                                                         |
+| Reglas de cálculo      | `app/modules/budgets/domain/budgetCalculations.ts`, `app/modules/budgets/domain/BudgetLine.ts`                                                                                                                                                 |
+| Estado del presupuesto | `app/modules/budgets/ui/composables/useBudgetLines.ts`                                                                                                                                                                                         |
+| Textos (i18n)          | `app/modules/budgets/ui/budgets.es.ts`                                                                                                                                                                                                         |
+| Página                 | `app/pages/(dashboard)/budgets/new.vue`, `app/pages/(dashboard)/budgets/index.vue`                                                                                                                                                             |
+| Comercial (spec 09)    | `domain/BudgetCommercialOption.ts`, `ui/composables/useBudgetCommercialSelect.ts`, `ui/components/BudgetCommercialSelect.vue`                                                                                                                  |
+| Listado (spec 08)      | `domain/Budget.ts`, `infra/budgetsRepository.ts`, `infra/mock/budgetsMock.ts`, `ui/components/BudgetsTable.vue`, `ui/composables/useBudgets.ts`, `ui/composables/useBudgetPreview.ts`                                                          |

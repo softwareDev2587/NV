@@ -24,7 +24,7 @@ Documento de referencia para el equipo de backend. Explica el **comportamiento d
 - **Qué es:** la historia funcional completa — actores, pasos, qué persiste el sistema, reglas, ciclo de vida y puntos que requieren decisión.
 - **Qué no es:** no sustituye a los contratos. Los payloads, query params, tipos TypeScript, ejemplos `curl` y códigos HTTP viven en los dos documentos de contrato.
 - **Orden de lectura recomendado:** este documento → contrato público → contrato privado.
-- **Base:** specs `01-reclamaciones-publicas.md`, `02-incidencias-endpoints-y-listado.md`, `03-detalle-incidencia.md` y `04-listado-incidencias-datos-cliente.md` y `10-reclamaciones-publicas-contrato-backend.md`, contrastadas con la implementación actual del frontend para que los flujos aquí descritos coincidan con lo que la UI espera de verdad.
+- **Base:** specs `01-reclamaciones-publicas.md`, `02-incidencias-endpoints-y-listado.md`, `03-detalle-incidencia.md` y `04-listado-incidencias-datos-cliente.md` y `10-reclamaciones-publicas-contrato-backend.md`, más los ajustes de interfaz de `15-pulido-ux-critique.md`, contrastadas con la implementación actual del frontend para que los flujos aquí descritos coincidan con lo que la UI espera de verdad.
 
 ---
 
@@ -121,7 +121,7 @@ Implicaciones para backend (lo más importante del modelo):
 
 ## 5. Flujo público de reclamaciones (E2E)
 
-Ruta única `/claims` (layout `claim`, `robots: noindex`), sin sesión, con 4 pasos y **estado en memoria**: si el usuario refresca, el flujo se pierde y vuelve al paso 1. El QR solo abre la URL; su lectura/prerrelleno no está implementado en el frontend.
+Ruta única `/claims` (layout `claim`, `robots: noindex`, con el mismo interruptor de tema claro/oscuro que el dashboard), sin sesión, con 4 pasos y **estado en memoria**: si el usuario refresca, el flujo se pierde y vuelve al paso 1. El QR solo abre la URL; su lectura/prerrelleno no está implementado en el frontend.
 
 ```mermaid
 sequenceDiagram
@@ -249,7 +249,7 @@ Semántica del listado (detalle exacto en el contrato privado):
 | Filtro `status`   | Igualdad exacta con uno de los 4 estados; «Todos» = parámetro ausente.                                                                                                                    |
 | Combinación       | Filtros combinables con **AND**. Cambiar cualquier filtro resetea a `page = 1` (debounce de 300 ms en cliente).                                                                           |
 | Orden             | `createdAt` **descendente**.                                                                                                                                                              |
-| Navegación        | Clic en cualquier fila abre `/incidents/{id}`. El N.º de incidencia es además un enlace real (nueva pestaña, teclado); el clic sobre él no dispara la navegación de la fila.                |
+| Navegación        | Clic en cualquier fila abre `/incidents/{id}`. El N.º de incidencia es además un enlace real (nueva pestaña, teclado); el clic sobre él no dispara la navegación de la fila.              |
 
 Columnas de la tabla, en orden: **N.º de incidencia, Cliente, Teléfono, Fecha de incidencia y Estado**. La columna Cliente muestra el nombre comercial (avatar incluido) y debajo, atenuados, el ID de cliente, la razón social y el CIF; si falta el nombre comercial usa la razón social y, si tampoco hay, `-`. El teléfono es enlace `tel:` (o `-` si es `null`). El estado se muestra como tag con color por estado y las filas **pendientes** llevan un fondo de aviso suave para distinguirlas de un vistazo. El filtro **«Solo pendientes»** es un atajo del filtro `status`: lo activa o lo devuelve a «Todos». La paginación solo aparece si `total > limit`. El listado no devuelve albarán, producto ni motivo (solo están en el detalle) y no admite orden; añadirlos exige ampliar el contrato con backend.
 
@@ -263,7 +263,7 @@ Columnas de la tabla, en orden: **N.º de incidencia, Cliente, Teléfono, Fecha 
   - **Imágenes adjuntas (N)** (solo si hay): rejilla de miniaturas cuadradas con nombre de fichero y peso formateado en `es-ES` (ej. «1,8 MB»). Pulsar una miniatura abre el modal «Imagen adjunta» con carrusel, contador «N de M», navegación con flechas y teclado (←, →, Escape). Las fotos son URL públicas de S3; si una no carga (p. ej. HEIC fuera de Safari), la miniatura y el modal muestran el recuadro «Vista previa no disponible» con un enlace «Descargar».
   - **Comentarios (N):** a todo el ancho de la columna; ver 6.4.
 - **Columna lateral** (en escritorio queda fija al hacer scroll; en móvil va después de la columna principal):
-  - **Estado de la incidencia:** estado actual siempre visible; solo el admin ve el select y el botón, que está deshabilitado («Sin cambios») mientras no se elija un estado distinto (ver 6.3).
+  - **Estado de la incidencia:** estado actual siempre visible; solo el admin ve el select y el botón, que está deshabilitado y atenuado («Sin cambios») mientras no se elija un estado distinto y pasa a primario («Guardar estado») cuando hay cambio (ver 6.3).
   - **Detalles del cliente:** nombre comercial y razón social, filas de ID Cliente y CIF (los nulos se pintan como `-`) y contacto accionable: un `mailto:` por cada dirección del email (separadas por `;`) y el teléfono (`tel:`), cada uno con botón para copiar al portapapeles («Copiado»). Sin contacto: `-`.
 
 ### 6.3 Cambio de estado
@@ -559,12 +559,13 @@ Ficheros del frontend que definen el comportamiento descrito:
 
 Mapa specs → secciones de este documento:
 
-| Spec                                                  | Aporta                                                                                              | Secciones             |
-| ----------------------------------------------------- | --------------------------------------------------------------------------------------------------- | --------------------- |
-| `specs/01-reclamaciones-publicas.md`                  | Flujo público completo                                                                              | 2, 5                  |
-| `specs/10-reclamaciones-publicas-contrato-backend.md` | Contrato final del flujo público (serie + número, `affectedUnits`, idempotencia, errores por campo) | 2, 5, 8–13            |
-| `specs/02-incidencias-endpoints-y-listado.md`         | Contrato de incidencias y listado                                                                   | 6.1, 7, 9             |
-| `specs/03-detalle-incidencia.md`                      | Detalle y cambio de estado                                                                          | 6.2, 6.3, 7           |
-| `specs/04-listado-incidencias-datos-cliente.md`       | Datos de cliente y separación de documentos                                                         | 6.1, 6.2, 8           |
-| `specs/11-panel-incidencias-contrato-backend.md`      | Panel alineado con el contrato final (nulos, serie, emails, fotos HEIC, decimales, errores)         | 3, 6, 9, 13           |
-| `specs/12-comentarios-detalle-incidencia.md`          | Comentarios internos y nuevo layout del detalle (fotos en miniatura)                                | 2, 3, 6.2, 6.4, 9, 13 |
+| Spec                                                  | Aporta                                                                                                      | Secciones             |
+| ----------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- | --------------------- |
+| `specs/01-reclamaciones-publicas.md`                  | Flujo público completo                                                                                      | 2, 5                  |
+| `specs/10-reclamaciones-publicas-contrato-backend.md` | Contrato final del flujo público (serie + número, `affectedUnits`, idempotencia, errores por campo)         | 2, 5, 8–13            |
+| `specs/02-incidencias-endpoints-y-listado.md`         | Contrato de incidencias y listado                                                                           | 6.1, 7, 9             |
+| `specs/03-detalle-incidencia.md`                      | Detalle y cambio de estado                                                                                  | 6.2, 6.3, 7           |
+| `specs/04-listado-incidencias-datos-cliente.md`       | Datos de cliente y separación de documentos                                                                 | 6.1, 6.2, 8           |
+| `specs/11-panel-incidencias-contrato-backend.md`      | Panel alineado con el contrato final (nulos, serie, emails, fotos HEIC, decimales, errores)                 | 3, 6, 9, 13           |
+| `specs/12-comentarios-detalle-incidencia.md`          | Comentarios internos y nuevo layout del detalle (fotos en miniatura)                                        | 2, 3, 6.2, 6.4, 9, 13 |
+| `specs/15-pulido-ux-critique.md`                      | Tabla de incidencias de 5 columnas, filtro «Solo pendientes», ayuda del paso 1 y estilo del botón de estado | 5.1, 6.1, 6.2         |
