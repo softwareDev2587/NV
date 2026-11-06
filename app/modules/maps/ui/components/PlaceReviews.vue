@@ -11,7 +11,6 @@
       </div>
       <div class="flex items-center gap-3">
         <UBadge color="primary" variant="subtle" class="gap-1">
-          <UIcon name="i-mdi-google" class="w-4 h-4" />
           <span>Google</span>
         </UBadge>
         <p v-if="userRatingCount" class="text-xs text-gray-500 dark:text-gray-400">
@@ -47,7 +46,7 @@
                 </p>
               </div>
               <UBadge color="warning" variant="subtle" class="gap-1">
-                <UIcon name="i-heroicons-star-20-solid" class="h-4 w-4 text-yellow-500" />
+                <UIcon name="i-lucide-star" class="h-4 w-4 fill-current text-yellow-500" />
                 <span>{{ formatRating(review.rating) }}</span>
               </UBadge>
             </div>
@@ -62,7 +61,7 @@
     </div>
 
     <div v-else class="flex items-center gap-2 text-gray-500 dark:text-gray-400">
-      <UIcon name="i-heroicons-chat-bubble-left-right" class="h-5 w-5" />
+      <UIcon name="i-lucide-messages-square" class="h-5 w-5" />
       <span class="text-sm">{{ t('mapsPage.reviews.empty') }}</span>
     </div>
   </section>

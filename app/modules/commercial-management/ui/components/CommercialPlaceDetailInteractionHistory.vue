@@ -56,11 +56,11 @@ const { t } = useI18n()
 
 const getInteractionIcon = (type: string) => {
   const icons: Record<string, string> = {
-    VISIT: 'i-heroicons-map-pin',
-    CALL: 'i-heroicons-phone',
-    MESSAGE: 'i-heroicons-chat-bubble-left'
+    VISIT: 'i-lucide-map-pin',
+    CALL: 'i-lucide-phone',
+    MESSAGE: 'i-lucide-message-square'
   }
-  return icons[type] || 'i-heroicons-chat-bubble-left'
+  return icons[type] || 'i-lucide-message-square'
 }
 
 const getInteractionColor = (type: string) => {

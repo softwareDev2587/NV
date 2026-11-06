@@ -7,7 +7,7 @@
             <div class="flex gap-2">
               <UButton
                 :label="t('mapsPage.blacklist.navButton')"
-                icon="i-heroicons-no-symbol"
+                icon="i-lucide-ban"
                 size="sm"
                 color="neutral"
                 variant="ghost"
@@ -16,7 +16,7 @@
               <UButton
                 v-if="!showMapMobile"
                 label="Mapa"
-                icon="i-heroicons-map"
+                icon="i-lucide-map"
                 size="sm"
                 class="md:hidden"
                 @click="showMapMobile = true"
@@ -24,7 +24,7 @@
               <UButton
                 v-else
                 label="Ver lista"
-                icon="i-heroicons-list-bullet"
+                icon="i-lucide-list"
                 size="sm"
                 class="md:hidden"
                 @click="showMapMobile = false"

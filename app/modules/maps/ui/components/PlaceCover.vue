@@ -9,7 +9,7 @@
 
     <div class="absolute bottom-0 left-0 px-6 py-5 w-full">
       <p v-if="address" class="text-xs md:text-sm text-white/80 flex items-center gap-2 truncate">
-        <UIcon name="i-heroicons-map-pin" class="h-4 w-4" />
+        <UIcon name="i-lucide-map-pin" class="h-4 w-4" />
         <span class="truncate">{{ address }}</span>
       </p>
       <p v-if="description" class="text-sm text-white/75 leading-snug line-clamp-2 max-w-3xl">

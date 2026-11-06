@@ -2,7 +2,7 @@
   <div class="flex flex-wrap items-center gap-2">
     <UInput
       v-model="client"
-      icon="i-heroicons-magnifying-glass"
+      icon="i-lucide-search"
       :placeholder="t('claims.incidents.filters.clientPlaceholder')"
       class="w-72"
     />

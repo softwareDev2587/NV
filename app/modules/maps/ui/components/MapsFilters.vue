@@ -11,14 +11,14 @@
         <UFormField :label="t('mapsPage.prospection.searchZone')" class="w-full">
           <UInput
             class="w-full"
-            icon="i-heroicons-magnifying-glass"
+            icon="i-lucide-search"
             :model-value="searchQuery"
             :placeholder="t('mapsPage.prospection.searchZonePlaceholder')"
             @update:model-value="emit('update:searchQuery', $event)"
           />
         </UFormField>
         <UButton
-          icon="i-heroicons-map-pin"
+          icon="i-lucide-map-pin"
           variant="soft"
           class="self-end"
           @click="emit('geolocate')"

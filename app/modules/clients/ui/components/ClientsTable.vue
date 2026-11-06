@@ -10,7 +10,7 @@
     />
     <UInput
       v-model="filters.name"
-      icon="i-heroicons-magnifying-glass"
+      icon="i-lucide-search"
       :placeholder="t('clientsTable.name')"
       class="w-44"
     />

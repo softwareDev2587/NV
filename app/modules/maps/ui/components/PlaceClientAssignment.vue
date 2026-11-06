@@ -4,7 +4,7 @@
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-2">
           <UIcon
-            name="i-heroicons-building-storefront"
+            name="i-lucide-store"
             class="size-5"
             :class="isClient ? 'text-green-500' : matchScoreColor(matchScore)"
           />
@@ -28,7 +28,7 @@
         color="error"
         variant="soft"
         size="sm"
-        icon="i-heroicons-x-mark"
+        icon="i-lucide-x"
         @click="showRejectConfirm = true"
       >
         {{ t('mapsPage.client.rejectMatch') }}
@@ -44,7 +44,7 @@
         color="primary"
         variant="soft"
         size="sm"
-        icon="i-heroicons-check"
+        icon="i-lucide-check"
         @click="$emit('validate')"
       >
         {{ t('mapsPage.client.validateMatch') }}

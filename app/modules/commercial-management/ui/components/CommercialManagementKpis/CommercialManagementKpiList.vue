@@ -14,25 +14,25 @@ const props = defineProps<{
 const kpis = computed(() => [
   {
     total: props.counters.uncontacted,
-    iconName: 'i-heroicons-phone-x-mark',
+    iconName: 'i-lucide-phone-off',
     labelKey: 'commercialManagementKpis.uncontacted',
     iconColor: 'text-gray-500'
   },
   {
     total: props.counters.visited,
-    iconName: 'i-heroicons-eye',
+    iconName: 'i-lucide-eye',
     labelKey: 'commercialManagementKpis.visited',
     iconColor: 'text-blue-500'
   },
   {
     total: props.counters.inNegotiation,
-    iconName: 'i-heroicons-clock',
+    iconName: 'i-lucide-clock',
     labelKey: 'commercialManagementKpis.inNegotiation',
     iconColor: 'text-yellow-500'
   },
   {
     total: props.counters.closed,
-    iconName: 'i-heroicons-check-circle',
+    iconName: 'i-lucide-circle-check',
     labelKey: 'commercialManagementKpis.closed',
     iconColor: 'text-green-500'
   }

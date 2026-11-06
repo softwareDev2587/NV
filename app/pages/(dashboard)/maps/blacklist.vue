@@ -4,7 +4,7 @@
       <template #header>
         <DashboardSubMenu :title="t('mapsPage.blacklist.subtitle')">
           <template #left>
-            <UButton icon="i-heroicons-chevron-left-20-solid" @click="navigateTo('/maps')" />
+            <UButton icon="i-lucide-chevron-left" @click="navigateTo('/maps')" />
           </template>
         </DashboardSubMenu>
       </template>
