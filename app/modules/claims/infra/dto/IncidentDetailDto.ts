@@ -7,6 +7,17 @@ export type IncidentPhotoDto = {
   sizeBytes: number
 }
 
+export type IncidentCommentDto = {
+  id: string
+  text: string
+  createdAt: string
+  updatedAt: string | null // null si nunca se editó
+  author: {
+    id: string
+    name: string
+  }
+}
+
 export type IncidentDetailDto = {
   id: string
   incidentNumber: string
@@ -22,6 +33,7 @@ export type IncidentDetailDto = {
   incidentReason: string
   description: string
   photos: IncidentPhotoDto[]
+  comments: IncidentCommentDto[] // más recientes primero
   client: {
     idClient: number
     name: string | null // nombre comercial

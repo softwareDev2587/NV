@@ -1,7 +1,13 @@
-import type { IncidentDetailDto, IncidentPhotoDto } from '../dto/IncidentDetailDto'
+import type {
+  IncidentCommentDto,
+  IncidentDetailDto,
+  IncidentPhotoDto
+} from '../dto/IncidentDetailDto'
 import type { IncidentDto, IncidentsDto, IncidentStatusDto } from '../dto/IncidentDto'
 import type { IncidentsQuery } from '../queries/IncidentsQuery'
 import type { UpdateIncidentStatusCommand } from '../command/UpdateIncidentStatusCommand'
+import type { CreateIncidentCommentCommand } from '../command/CreateIncidentCommentCommand'
+import type { UpdateIncidentCommentCommand } from '../command/UpdateIncidentCommentCommand'
 
 const MOCK_DELAY_MS = 600
 const INCIDENTS_PATH = '/claims/incidents'
@@ -16,6 +22,19 @@ type MockClient = {
   email: string | null
   phone: string | null
 }
+
+type MockAuthor = { id: string; name: string }
+
+// 'me' se resuelve al usuario de sesión al leer, para poder probar las acciones sobre comentarios propios
+type MockComment = {
+  id: string
+  text: string
+  createdAt: Date
+  updatedAt: Date | null
+  author: MockAuthor | 'me'
+}
+
+const MAX_COMMENT_LENGTH = 1000
 
 type MockIncident = {
   id: string
@@ -33,6 +52,7 @@ type MockIncident = {
   incidentReason: string
   description: string
   photos: IncidentPhotoDto[]
+  comments: MockComment[]
 }
 
 type SeedRow = {
@@ -379,6 +399,53 @@ const buildCreatedAt = ({ daysAgo, hour, minute }: SeedRow): Date => {
   return date
 }
 
+const OTHER_MANAGER: MockAuthor = { id: 'mock-other-manager', name: 'Marta Gestora Ruiz' }
+
+const minutesAgo = (minutes: number): Date => new Date(Date.now() - minutes * 60 * 1000)
+
+// Incidencia 1: tres comentarios (propio, ajeno y editado). Incidencia 3: uno ajeno. El resto, vacío.
+const buildComments = (incidentId: string): MockComment[] => {
+  if (incidentId === '1') {
+    return [
+      {
+        id: 'c-1-3',
+        text: 'Ya está tramitada la devolución.',
+        createdAt: minutesAgo(20),
+        updatedAt: null,
+        author: 'me'
+      },
+      {
+        id: 'c-1-2',
+        text: 'Hablamos con el cliente para avisarle de que ya está en marcha la devolución.\nQuedamos en confirmarle la fecha de recogida.',
+        createdAt: minutesAgo(90),
+        updatedAt: minutesAgo(60),
+        author: OTHER_MANAGER
+      },
+      {
+        id: 'c-1-1',
+        text: 'Pendiente de revisar las fotos con el almacén.',
+        createdAt: minutesAgo(240),
+        updatedAt: null,
+        author: OTHER_MANAGER
+      }
+    ]
+  }
+
+  if (incidentId === '3') {
+    return [
+      {
+        id: 'c-3-1',
+        text: 'Cliente avisado por teléfono.',
+        createdAt: minutesAgo(300),
+        updatedAt: null,
+        author: OTHER_MANAGER
+      }
+    ]
+  }
+
+  return []
+}
+
 const incidents: MockIncident[] = SEED.map((row) => ({
   id: row.id,
   incidentNumber: row.incidentNumber,
@@ -393,7 +460,8 @@ const incidents: MockIncident[] = SEED.map((row) => ({
   },
   incidentReason: row.incidentReason,
   description: row.description,
-  photos: buildPhotos(row.photoCount, row.includeHeicPhoto)
+  photos: buildPhotos(row.photoCount, row.includeHeicPhoto),
+  comments: buildComments(row.id)
 }))
 
 const toIncidentDto = (incident: MockIncident): IncidentDto => {
@@ -406,7 +474,20 @@ const toIncidentDto = (incident: MockIncident): IncidentDto => {
   }
 }
 
-const toIncidentDetailDto = (incident: MockIncident): IncidentDetailDto => {
+const toCommentDto = (comment: MockComment, currentUser: MockAuthor): IncidentCommentDto => {
+  return {
+    id: comment.id,
+    text: comment.text,
+    createdAt: comment.createdAt.toISOString(),
+    updatedAt: comment.updatedAt?.toISOString() ?? null,
+    author: comment.author === 'me' ? { ...currentUser } : { ...comment.author }
+  }
+}
+
+const toIncidentDetailDto = (
+  incident: MockIncident,
+  currentUser: MockAuthor
+): IncidentDetailDto => {
   return {
     id: incident.id,
     incidentNumber: incident.incidentNumber,
@@ -418,6 +499,9 @@ const toIncidentDetailDto = (incident: MockIncident): IncidentDetailDto => {
     incidentReason: incident.incidentReason,
     description: incident.description,
     photos: incident.photos.map((photo) => ({ ...photo })),
+    comments: [...incident.comments]
+      .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
+      .map((comment) => toCommentDto(comment, currentUser)),
     client: { ...incident.client }
   }
 }
@@ -441,6 +525,58 @@ const createIncidentError = (
       errorCode
     }
   })
+}
+
+const findIncident = (id: string, path: string, method: string): MockIncident => {
+  const incident = incidents.find((item) => item.id === id)
+
+  if (!incident) {
+    throw createIncidentError(404, 'INCIDENT_NOT_FOUND', path, method, 'Incident not found')
+  }
+
+  return incident
+}
+
+const findOwnComment = (
+  incident: MockIncident,
+  commentId: string,
+  currentUser: MockAuthor,
+  path: string,
+  method: string
+): MockComment => {
+  const comment = incident.comments.find((item) => item.id === commentId)
+
+  if (!comment) {
+    throw createIncidentError(
+      404,
+      'INCIDENT_COMMENT_NOT_FOUND',
+      path,
+      method,
+      'Incident comment not found'
+    )
+  }
+
+  if (comment.author !== 'me' && comment.author.id !== currentUser.id) {
+    throw createIncidentError(403, 'error.nyv.common.forbidden', path, method, 'Forbidden')
+  }
+
+  return comment
+}
+
+const validateCommentText = (text: string | undefined, path: string, method: string): string => {
+  const trimmed = text?.trim() ?? ''
+
+  if (!trimmed || trimmed.length > MAX_COMMENT_LENGTH) {
+    throw createIncidentError(
+      400,
+      'INCIDENT_COMMENT_INVALID',
+      path,
+      method,
+      'Invalid incident comment'
+    )
+  }
+
+  return trimmed
 }
 
 export const incidentMock = {
@@ -481,7 +617,7 @@ export const incidentMock = {
     }
   },
 
-  getIncidentById: async (id: string): Promise<IncidentDetailDto> => {
+  getIncidentById: async (id: string, currentUser: MockAuthor): Promise<IncidentDetailDto> => {
     await wait(MOCK_DELAY_MS)
 
     const incident = incidents.find((item) => item.id === id)
@@ -496,12 +632,13 @@ export const incidentMock = {
       )
     }
 
-    return toIncidentDetailDto(incident)
+    return toIncidentDetailDto(incident, currentUser)
   },
 
   updateIncidentStatus: async (
     id: string,
-    command: UpdateIncidentStatusCommand
+    command: UpdateIncidentStatusCommand,
+    currentUser: MockAuthor
   ): Promise<IncidentDetailDto> => {
     await wait(MOCK_DELAY_MS)
 
@@ -529,6 +666,63 @@ export const incidentMock = {
 
     incident.status = command.status
 
-    return toIncidentDetailDto(incident)
+    return toIncidentDetailDto(incident, currentUser)
+  },
+
+  createIncidentComment: async (
+    id: string,
+    command: CreateIncidentCommentCommand,
+    currentUser: MockAuthor
+  ): Promise<IncidentDetailDto> => {
+    await wait(MOCK_DELAY_MS)
+
+    const path = `${INCIDENTS_PATH}/${id}/comments`
+    const incident = findIncident(id, path, 'POST')
+    const text = validateCommentText(command.text, path, 'POST')
+
+    incident.comments.push({
+      id: `c-${id}-${Date.now()}`,
+      text,
+      createdAt: new Date(),
+      updatedAt: null,
+      author: currentUser
+    })
+
+    return toIncidentDetailDto(incident, currentUser)
+  },
+
+  updateIncidentComment: async (
+    id: string,
+    commentId: string,
+    command: UpdateIncidentCommentCommand,
+    currentUser: MockAuthor
+  ): Promise<IncidentDetailDto> => {
+    await wait(MOCK_DELAY_MS)
+
+    const path = `${INCIDENTS_PATH}/${id}/comments/${commentId}`
+    const incident = findIncident(id, path, 'PUT')
+    const comment = findOwnComment(incident, commentId, currentUser, path, 'PUT')
+    const text = validateCommentText(command.text, path, 'PUT')
+
+    comment.text = text
+    comment.updatedAt = new Date()
+
+    return toIncidentDetailDto(incident, currentUser)
+  },
+
+  deleteIncidentComment: async (
+    id: string,
+    commentId: string,
+    currentUser: MockAuthor
+  ): Promise<IncidentDetailDto> => {
+    await wait(MOCK_DELAY_MS)
+
+    const path = `${INCIDENTS_PATH}/${id}/comments/${commentId}`
+    const incident = findIncident(id, path, 'DELETE')
+    const comment = findOwnComment(incident, commentId, currentUser, path, 'DELETE')
+
+    incident.comments = incident.comments.filter((item) => item !== comment)
+
+    return toIncidentDetailDto(incident, currentUser)
   }
 }

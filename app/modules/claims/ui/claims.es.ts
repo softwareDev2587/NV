@@ -131,6 +131,27 @@ export default {
           save: 'Guardar estado',
           saved: 'Estado actualizado'
         },
+        comments: {
+          title: 'Comentarios ({count})',
+          placeholder: 'Escribe una anotación interna sobre esta incidencia…',
+          add: 'Añadir comentario',
+          empty: 'Todavía no hay comentarios.',
+          edited: 'editado',
+          edit: 'Editar',
+          save: 'Guardar',
+          cancel: 'Cancelar',
+          delete: 'Eliminar',
+          deleteTitle: 'Eliminar comentario',
+          deleteConfirm: 'Esta acción no se puede deshacer.',
+          counter: '{count}/1000',
+          added: 'Comentario añadido',
+          updated: 'Comentario actualizado',
+          deleted: 'Comentario eliminado',
+          errors: {
+            required: 'Escribe un comentario.',
+            tooLong: 'El comentario no puede superar los 1000 caracteres.'
+          }
+        },
         photosModal: {
           title: 'Imagen adjunta',
           counter: '{current} de {total}',
@@ -161,6 +182,8 @@ export default {
       errors: {
         INCIDENT_NOT_FOUND: 'La incidencia no existe o ha sido eliminada.',
         INCIDENT_INVALID_STATUS: 'El estado indicado no es válido',
+        INCIDENT_COMMENT_INVALID: 'El comentario no es válido.',
+        INCIDENT_COMMENT_NOT_FOUND: 'El comentario no existe o ha sido eliminado.',
         generic: 'No hemos podido completar la operación. Inténtalo de nuevo.'
       }
     }

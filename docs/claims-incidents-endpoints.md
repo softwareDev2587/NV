@@ -1,6 +1,6 @@
 # Contrato de endpoints — Panel privado de incidencias (claims/incidents)
 
-Documento de referencia para el equipo de backend. Describe los **tres endpoints privados** que consume el panel de incidencias del frontend: el listado (`GET /claims/incidents`), el detalle (`GET /claims/incidents/{id}`) y el cambio de estado (`PUT /claims/incidents/{id}/status`). Es autocontenido: incluye autenticación y roles, estados, contrato común de errores, semilla del mock y tipos TypeScript.
+Documento de referencia para el equipo de backend. Describe los **seis endpoints privados** que consume el panel de incidencias del frontend: el listado (`GET /claims/incidents`), el detalle (`GET /claims/incidents/{id}`), el cambio de estado (`PUT /claims/incidents/{id}/status`) y los tres de comentarios internos (`POST`, `PUT` y `DELETE` sobre `/claims/incidents/{id}/comments`). Es autocontenido: incluye autenticación y roles, estados, contrato común de errores, semilla del mock y tipos TypeScript.
 
 > ¿Primera lectura? El contexto de negocio, los flujos completos (público y privado) y el ciclo de vida de las incidencias están en [`docs/claims-flujo-funcional.md`](./claims-flujo-funcional.md): este contrato define el **cómo**; el documento funcional, el **qué** y el **por qué**.
 
@@ -19,7 +19,7 @@ Una **incidencia** es un producto reclamado: una reclamación pública con N pro
 | Rutas privadas   | `/incidents` (listado) y `/incidents/[id]` (detalle); requieren sesión y rol admin/comercial                                   |
 | Módulo frontend  | `app/modules/claims/`                                                                                                          |
 | Base URL         | `NUXT_PUBLIC_API_BASE` (ej. `https://api.dominio.com/api`)                                                                     |
-| Autenticación    | **Requerida**: `Authorization: Bearer <accessToken>` en los tres endpoints (ver sección 3)                                     |
+| Autenticación    | **Requerida**: `Authorization: Bearer <accessToken>` en los seis endpoints (ver sección 3)                                     |
 | Formato de datos | JSON `camelCase` en todas las respuestas                                                                                       |
 | Cliente HTTP     | `ofetch` (`$api`). Cualquier respuesta no `2xx` lanza excepción y se lee `error.data` con el contrato de error de la sección 2 |
 | Charset          | `UTF-8` (los nombres y descripciones pueden contener acentos)                                                                  |
@@ -58,15 +58,17 @@ Ejemplo:
 
 ### Códigos de error que la UI maneja hoy
 
-| `errorCode`                        | HTTP sugerido | Momento                                                            | Comportamiento en la UI                                                                         |
-| ---------------------------------- | ------------- | ------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------- |
-| `INCIDENT_NOT_FOUND`               | `404`         | Incidencia inexistente (detalle y PUT)                             | Toast «La incidencia no existe o ha sido eliminada.»; en el detalle vuelve al listado           |
-| `INCIDENT_INVALID_STATUS`          | `400`         | PUT con estado ausente o fuera de los cuatro válidos               | Toast «El estado indicado no es válido»; el estado mostrado no cambia                           |
-| `error.nyv.common.unauthorized`    | `401`         | Sin token o sesión inválida/expirada                               | El plugin intenta refrescar el token; si falla, cierra la sesión y redirige a `/login`          |
-| `error.nyv.common.forbidden`       | `403`         | Rol sin permiso (`coordinator`, `read_only`, o no admin en el PUT) | Toast «No tienes permisos para realizar esta acción.»                                           |
-| `error.nyv.common.bad_request`     | `400`         | Parámetros de query inválidos (p. ej. `limit` fuera de 1–100)      | Toast «Validación fallida (faltan campos o tipo inválido).»; `errors` trae el detalle por campo |
-| _(cualquier otro con `errorCode`)_ | `4xx`/`5xx`   | Errores no contemplados                                            | Toast con la traducción si existe; si no, el propio `errorCode` como texto                      |
-| _(sin `errorCode`, p. ej. red)_    | —             | Fallo de red o respuesta sin contrato                              | Toast «No hemos podido completar la operación. Inténtalo de nuevo.»                             |
+| `errorCode`                        | HTTP sugerido | Momento                                                             | Comportamiento en la UI                                                                         |
+| ---------------------------------- | ------------- | ------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| `INCIDENT_NOT_FOUND`               | `404`         | Incidencia inexistente (detalle y PUT)                              | Toast «La incidencia no existe o ha sido eliminada.»; en el detalle vuelve al listado           |
+| `INCIDENT_INVALID_STATUS`          | `400`         | PUT con estado ausente o fuera de los cuatro válidos                | Toast «El estado indicado no es válido»; el estado mostrado no cambia                           |
+| `INCIDENT_COMMENT_INVALID`         | `400`         | Comentario ausente, vacío tras `trim()` o de más de 1000 caracteres | Toast «El comentario no es válido.»; la lista no cambia                                         |
+| `INCIDENT_COMMENT_NOT_FOUND`       | `404`         | PUT o DELETE de un comentario inexistente                           | Toast «El comentario no existe o ha sido eliminado.»; la lista no cambia                        |
+| `error.nyv.common.unauthorized`    | `401`         | Sin token o sesión inválida/expirada                                | El plugin intenta refrescar el token; si falla, cierra la sesión y redirige a `/login`          |
+| `error.nyv.common.forbidden`       | `403`         | Rol sin permiso (`coordinator`, `read_only`, o no admin en el PUT)  | Toast «No tienes permisos para realizar esta acción.»                                           |
+| `error.nyv.common.bad_request`     | `400`         | Parámetros de query inválidos (p. ej. `limit` fuera de 1–100)       | Toast «Validación fallida (faltan campos o tipo inválido).»; `errors` trae el detalle por campo |
+| _(cualquier otro con `errorCode`)_ | `4xx`/`5xx`   | Errores no contemplados                                             | Toast con la traducción si existe; si no, el propio `errorCode` como texto                      |
+| _(sin `errorCode`, p. ej. red)_    | —             | Fallo de red o respuesta sin contrato                               | Toast «No hemos podido completar la operación. Inténtalo de nuevo.»                             |
 
 Resolución en el frontend (`useIncidentErrorToast`): con `errorCode`, si existe `claims.incidents.errors.<errorCode>` se usa esa clave; si no, el código tal cual, de modo que `error.nyv.common.*` se traduce con `shared.es.ts`. Sin `errorCode`, `claims.incidents.errors.generic`.
 
@@ -79,17 +81,20 @@ Recomendaciones:
 
 ## 3. Autenticación y roles
 
-- Los tres endpoints son **privados**: exigen sesión válida con `Authorization: Bearer <accessToken>`.
+- Los seis endpoints son **privados**: exigen sesión válida con `Authorization: Bearer <accessToken>`.
 - `app/plugins/api.ts` inyecta el token automáticamente en toda llamada de `$api`. Ante un `401`, intenta refrescar el token; si el refresco falla, cierra la sesión y redirige a `/login`.
 - Roles por endpoint:
 
-| Endpoint                        | Método | Roles permitidos      |
-| ------------------------------- | ------ | --------------------- |
-| `/claims/incidents`             | GET    | `admin`, `commercial` |
-| `/claims/incidents/{id}`        | GET    | `admin`, `commercial` |
-| `/claims/incidents/{id}/status` | PUT    | `admin`               |
+| Endpoint                                      | Método      | Roles permitidos                          |
+| --------------------------------------------- | ----------- | ----------------------------------------- |
+| `/claims/incidents`                           | GET         | `admin`, `commercial`                     |
+| `/claims/incidents/{id}`                      | GET         | `admin`, `commercial`                     |
+| `/claims/incidents/{id}/status`               | PUT         | `admin`                                   |
+| `/claims/incidents/{id}/comments`             | POST        | `admin`                                   |
+| `/claims/incidents/{id}/comments/{commentId}` | PUT, DELETE | `admin`, **solo el autor del comentario** |
 
-- Los roles `coordinator` y `read_only` reciben `403` en los tres endpoints; el middleware de rol del frontend ya limita las rutas a `admin` y `commercial`.
+- Un admin que intenta editar o borrar un comentario ajeno recibe `403 error.nyv.common.forbidden`. El comercial lee los comentarios en el detalle, pero no puede crearlos, editarlos ni borrarlos.
+- Los roles `coordinator` y `read_only` reciben `403` en los seis endpoints; el middleware de rol del frontend ya limita las rutas a `admin` y `commercial`.
 - Errores de seguridad (contrato común de la sección 2):
 
 | HTTP  | `errorCode`                     | Causa                                              |
@@ -225,6 +230,14 @@ Detalle de una incidencia (consumido por la vista `/incidents/[id]`).
 ### Respuesta `200 OK`
 
 ```ts
+type IncidentCommentDto = {
+  id: string // UUID
+  text: string
+  createdAt: string
+  updatedAt: string | null
+  author: { id: string; name: string }
+}
+
 type IncidentDetailDto = {
   id: string // UUID
   incidentNumber: string // INC-2026-0048
@@ -236,6 +249,13 @@ type IncidentDetailDto = {
   incidentReason: string // código del catálogo claims.reasons.*
   description: string
   photos: Array<{ id: string; url: string; filename: string; sizeBytes: number }>
+  comments: Array<{
+    id: string // UUID
+    text: string // 1–1000 caracteres, con saltos de línea
+    createdAt: string // ISO 8601 UTC
+    updatedAt: string | null // null si nunca se editó; la UI muestra «editado»
+    author: { id: string; name: string } // usuario que lo creó (nombre completo)
+  }> // más recientes primero (createdAt desc); puede ser []
   client: {
     idClient: number // ID numérico del cliente
     name: string | null // nombre comercial
@@ -264,6 +284,15 @@ Ejemplo:
   },
   "incidentReason": "damaged_or_defective",
   "description": "Al recibir el pedido, hemos detectado que una de las botellas de aceite de oliva estaba rota...",
+  "comments": [
+    {
+      "id": "6f1d2c3a-5b7e-4c1a-9d2e-1a2b3c4d5e6f",
+      "text": "Ya está tramitada la devolución.",
+      "createdAt": "2026-10-10T10:20:00.000Z",
+      "updatedAt": null,
+      "author": { "id": "3c1b8f0e-2d4a-4f6b-8a1c-9e7d5b3a2c10", "name": "Marta Gestora Ruiz" }
+    }
+  ],
   "photos": [
     {
       "id": "1",
@@ -291,6 +320,7 @@ Ejemplo:
 
 Notas:
 
+- `comments` puede ser `[]`. Backend lo ordena por `createdAt` descendente y la UI no reordena. El autor sale del token, nunca del body. La UI muestra «Editar» y «Eliminar» solo si `author.id` coincide con el id del usuario de sesión (el backend lo valida igualmente con `403`).
 - `photos` puede ser `[]`; `filename` es el nombre original del fichero y `sizeBytes` el tamaño en bytes (la UI lo formatea en `es-ES`).
 - `url` es una **URL pública de S3** (en el mock, rutas de `public/`). Las rutas llevan tres UUID y no se pueden adivinar, pero no caducan: cualquiera con el enlace ve la foto (mismas condiciones que los avatares). Pendiente de producto: aceptarlo o pasar a URL firmadas; el frontend no cambia en ningún caso.
 - **Fotos HEIC/HEIF:** no se ven fuera de Safari. Ante cualquier imagen que falle al cargar (`@error`), la UI sustituye la miniatura y la vista del modal por un recuadro «Vista previa no disponible» con un enlace «Descargar» (`href=url`, `target="_blank"`, `download=filename`). Se mantienen el nombre y el peso. No se convierte HEIC a JPEG.
@@ -350,7 +380,7 @@ Notas:
 
 ### Respuesta `200 OK`
 
-Devuelve el **detalle completo actualizado** (`IncidentDetailDto`, misma forma que la sección 6). La UI refresca con él el tag del detalle; al volver al listado, la fila refleja el nuevo estado.
+Devuelve el **detalle completo actualizado** (`IncidentDetailDto`, misma forma que la sección 6, **incluido `comments`**). La UI refresca con él el tag del detalle y conserva la lista de comentarios; al volver al listado, la fila refleja el nuevo estado.
 
 ### Errores esperados
 
@@ -369,6 +399,83 @@ curl -X PUT "${API_BASE}/claims/incidents/0b9c1f4e-7a63-4a49-8d0e-5f2c3a1b9e10/s
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer ${ACCESS_TOKEN}" \
   -d '{ "status": "in_progress" }'
+```
+
+---
+
+## 7.1. `POST /claims/incidents/{id}/comments`
+
+Crea un comentario interno en la incidencia. Solo admin; el autor es el usuario del token.
+
+- **Path:** `/claims/incidents/{id}/comments`
+- **Método:** `POST`
+- **Autenticación:** Bearer (solo admin)
+- **Content-Type:** `application/json`
+- **Fuente frontend:** `incidentRepository.createIncidentComment` · Command: `app/modules/claims/infra/command/CreateIncidentCommentCommand.ts`
+
+```ts
+type CreateIncidentCommentCommand = {
+  text: string // 1–1000 caracteres tras trim()
+}
+```
+
+Respuesta `200 OK` (o `201`): el **detalle completo actualizado** (`IncidentDetailDto`, con `comments`).
+
+| HTTP  | `errorCode`                     | Causa                                                |
+| ----- | ------------------------------- | ---------------------------------------------------- |
+| `400` | `INCIDENT_COMMENT_INVALID`      | `text` ausente, vacío tras `trim()` o de más de 1000 |
+| `401` | `error.nyv.common.unauthorized` | Sin token o sesión inválida                          |
+| `403` | `error.nyv.common.forbidden`    | Rol distinto de admin                                |
+| `404` | `INCIDENT_NOT_FOUND`            | No existe una incidencia con ese `id`                |
+
+```bash
+curl -X POST "${API_BASE}/claims/incidents/${INCIDENT_ID}/comments" \
+  -H "Accept: application/json" \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer ${ACCESS_TOKEN}" \
+  -d '{ "text": "Ya está tramitada la devolución." }'
+```
+
+---
+
+## 7.2. `PUT /claims/incidents/{id}/comments/{commentId}`
+
+Edita el texto de un comentario. Solo admin y **solo su autor**. Backend rellena `updatedAt`.
+
+- **Fuente frontend:** `incidentRepository.updateIncidentComment` · Command: `app/modules/claims/infra/command/UpdateIncidentCommentCommand.ts`
+- **Body:** `{ "text": string }` (mismas reglas que el `POST`)
+- **Respuesta `200 OK`:** el detalle completo actualizado.
+
+| HTTP  | `errorCode`                     | Causa                                                        |
+| ----- | ------------------------------- | ------------------------------------------------------------ |
+| `400` | `INCIDENT_COMMENT_INVALID`      | `text` ausente, vacío tras `trim()` o de más de 1000         |
+| `401` | `error.nyv.common.unauthorized` | Sin token o sesión inválida                                  |
+| `403` | `error.nyv.common.forbidden`    | Rol distinto de admin, o el usuario no es el autor           |
+| `404` | `INCIDENT_NOT_FOUND`            | No existe una incidencia con ese `id`                        |
+| `404` | `INCIDENT_COMMENT_NOT_FOUND`    | No existe un comentario con ese `commentId` en la incidencia |
+
+```bash
+curl -X PUT "${API_BASE}/claims/incidents/${INCIDENT_ID}/comments/${COMMENT_ID}" \
+  -H "Accept: application/json" \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer ${ACCESS_TOKEN}" \
+  -d '{ "text": "Devolución tramitada y confirmada con el cliente." }'
+```
+
+---
+
+## 7.3. `DELETE /claims/incidents/{id}/comments/{commentId}`
+
+Borra un comentario. Solo admin y **solo su autor**. Sin body.
+
+- **Fuente frontend:** `incidentRepository.deleteIncidentComment`
+- **Respuesta `200 OK`:** el detalle completo actualizado (no `204`: la UI sustituye el detalle con la respuesta).
+- **Errores:** `401`, `403` (rol o no autor), `404 INCIDENT_NOT_FOUND` y `404 INCIDENT_COMMENT_NOT_FOUND`, como en la sección 7.2.
+
+```bash
+curl -X DELETE "${API_BASE}/claims/incidents/${INCIDENT_ID}/comments/${COMMENT_ID}" \
+  -H "Accept: application/json" \
+  -H "Authorization: Bearer ${ACCESS_TOKEN}"
 ```
 
 ---
@@ -392,6 +499,7 @@ Notas:
 - `deliveryNoteSeries: 'PS26'` y `deliveryNoteNumber` solo con dígitos en todo el detalle.
 - Casos para los datos reales del ERP: «Bar Sin Datos» (`businessName`, `cif`, `email` y `phone` a `null`), «Sabor Andaluz» (dos emails separados por `;`), `affectedUnits` de `2.5` (`INC-2026-0047`) y `0.5` (`INC-2026-0046`), y nombre/referencia de producto con espacios finales.
 - `INC-2026-0041` incluye una foto `IMG_0001.HEIC` cuya `url` no carga, para ver el recuadro alternativo.
+- Comentarios: `INC-2026-0048` (id `1`) trae tres (uno del usuario de sesión, otro de un gestor ajeno y uno editado) y `INC-2026-0046` (id `3`) uno ajeno; el resto, `comments: []`. El autor «propio» se resuelve al usuario de sesión. `POST`, `PUT` y `DELETE` de comentarios mutan la semilla en memoria; sobre un comentario ajeno responden `403 error.nyv.common.forbidden`, sobre un `commentId` inexistente `404 INCIDENT_COMMENT_NOT_FOUND`, y con texto vacío o de más de 1000 caracteres `400 INCIDENT_COMMENT_INVALID`.
 - El `PUT` muta la semilla en memoria: listado y detalle reflejan el cambio hasta recargar la página.
 - Errores reproducibles en local: `GET /claims/incidents/999` → `INCIDENT_NOT_FOUND`; `PUT` con un `status` no válido → `INCIDENT_INVALID_STATUS`.
 
@@ -453,6 +561,7 @@ type IncidentDetailDto = {
   incidentReason: string
   description: string
   photos: IncidentPhotoDto[]
+  comments: IncidentCommentDto[] // más recientes primero
   client: {
     idClient: number
     name: string | null
@@ -467,6 +576,10 @@ type IncidentDetailDto = {
 type UpdateIncidentStatusCommand = {
   status: IncidentStatusDto
 }
+
+// app/modules/claims/infra/command/CreateIncidentCommentCommand.ts y UpdateIncidentCommentCommand.ts
+type CreateIncidentCommentCommand = { text: string } // 1–1000 caracteres tras trim()
+type UpdateIncidentCommentCommand = { text: string }
 ```
 
 Ficheros fuente implicados:
@@ -477,36 +590,41 @@ Ficheros fuente implicados:
 - `app/modules/claims/infra/dto/` — DTOs del panel (`IncidentDto.ts`, `IncidentDetailDto.ts`)
 - `app/modules/claims/infra/queries/IncidentsQuery.ts` — parámetros del listado
 - `app/modules/claims/infra/command/UpdateIncidentStatusCommand.ts` — body del PUT
+- `app/modules/claims/infra/command/CreateIncidentCommentCommand.ts` y `UpdateIncidentCommentCommand.ts` — bodies de los comentarios
 - `app/modules/claims/ui/composables/useIncidents.ts` — listado privado: filtros con debounce, paginación y manejo de errores
-- `app/modules/claims/ui/composables/useIncidentDetail.ts` — detalle: carga y cambio de estado
+- `app/modules/claims/ui/composables/useIncidentDetail.ts` — detalle: carga, cambio de estado y comentarios
 - `app/modules/claims/ui/composables/useIncidentErrorToast.ts` — resolución del toast de error del panel (clave específica, código tal cual o `generic`)
 - `app/modules/claims/ui/components/IncidentPhotoFallback.vue` — recuadro alternativo para fotos que no cargan
+- `app/modules/claims/ui/components/IncidentDetailComments.vue` y `IncidentDetailPhotos.vue` — zona de comentarios y columna de miniaturas
 - `app/modules/shared/infra/Error.ts` — contrato de error
 - `specs/02-incidencias-endpoints-y-listado.md` — spec funcional del panel de incidencias
 - `specs/03-detalle-incidencia.md` — spec funcional del detalle
 - `specs/04-listado-incidencias-datos-cliente.md` — spec funcional de los datos de cliente y la separación de documentos
 - `specs/11-panel-incidencias-contrato-backend.md` — alineación del panel con el contrato final de backend
+- `specs/12-comentarios-detalle-incidencia.md` — comentarios internos y nuevo layout del detalle
 
 ---
 
 ## 10. Peticiones y recomendaciones para backend
 
-1. **Exigir `Authorization: Bearer`** en los tres endpoints y devolver `401`/`403` con el contrato común de la sección 2 (`error.nyv.common.*`).
+1. **Exigir `Authorization: Bearer`** en los seis endpoints y devolver `401`/`403` con el contrato común de la sección 2 (`error.nyv.common.*`).
 2. **Aplicar los roles por endpoint**: lectura para `admin`/`commercial`; el `PUT` de estado solo para `admin`; `coordinator` y `read_only` reciben `403`.
 3. **Replicar la semántica del listado**: `client` busca por coincidencia parcial case-insensitive (con `.trim()`) sobre `String(idClient)`, `name`, `businessName` y `cif`; `status` por igualdad exacta; ambos combinables con AND.
 4. **Orden y paginación**: `createdAt` descendente y paginación por `page`/`limit` (1–100) con `total` filtrado (no el de la página).
 5. **`idClient` numérico**: es el mismo identificador que usa la tabla de clientes; no la referencia comercial antigua.
 6. **Persistir el estado de la incidencia** de forma real (el mock solo lo muta en memoria hasta recargar).
-7. **Devolver en el `PUT` el detalle completo actualizado**, no solo el estado.
+7. **Devolver en el `PUT` de estado y en las mutaciones de comentarios el detalle completo actualizado** (con `comments`), no solo el estado ni un `204`.
 8. **Devolver siempre JSON** (también en errores) con el contrato de la sección 2 y `Content-Type: application/json`.
 9. **Timestamps** en ISO 8601 con zona UTC tanto en respuestas como en errores.
 10. **Alinear nombres con la API de clientes** (`businessName`, `phone`); el detalle no devuelve referencia comercial.
+11. **Comentarios:** tomar el autor del token, ordenar `comments` por `createdAt` descendente, rellenar `updatedAt` al editar y responder `403` si quien edita o borra no es el autor. Confirmar los códigos `INCIDENT_COMMENT_INVALID` e `INCIDENT_COMMENT_NOT_FOUND` y que `author.id` coincide con el id del perfil de sesión.
 
 ---
 
 ## 11. Fuera de alcance de este contrato
 
 - Notificaciones/emails al cliente e historial de cambios de estado (el panel lista, detalla y actualiza estado; no notifica ni guarda historial).
+- Adjuntos o menciones en los comentarios, historial de ediciones y paginación de comentarios.
 - Edición de datos del cliente desde el panel.
 - KPIs, badge de pendientes y exportaciones.
 - Filtros por columna (CIF propio, razón social) y rango de fechas.

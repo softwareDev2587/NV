@@ -17,12 +17,14 @@ app/modules/[nombre-modulo]/
 │   ├── dto/                 # Interfaces exactas de respuestas API (Backend mirror)
 │   ├── command/             # Interfaces para payloads de escritura (POST/PUT/PATCH)
 │   ├── queries/             # Interfaces para parámetros de lectura (GET params)
+│   ├── mock/                # (Opcional) Mocks temporales mientras el backend no expone el endpoint
 │   ├── [nombre]ApiPaths.ts  # Constantes con endpoints de API
 │   ├── [nombre]Repository.ts# Implementación de llamadas HTTP -> Retorna Entidades de Dominio
 │   └── index.ts             # Barrel file
 └── ui/                      # 3. Capa de Presentación (Vue/Nuxt)
     ├── components/          # Componentes Vue tontos o inteligentes
     ├── composables/         # Lógica de estado UI, llamadas al repo y gestión de errores
+    ├── pdf/                 # (Opcional) Definiciones de documentos PDF (pdfmake)
     ├── [nombre].es.ts       # Archivo de internacionalización/textos (i18n)
     └── index.ts             # (Opcional) Exportaciones públicas del módulo
 ```
@@ -143,6 +145,25 @@ export const useAuth = () => {
 Deben ser lo más declarativos posible, delegando lógica compleja a los composables.
 Usan `zod` para validación de formularios si es necesario.
 
+**Módulos actuales:** `ai`, `auth`, `budgets`, `claims` (reclamaciones públicas e incidencias), `clients`, `commercial-management`, `maps`, `products`, `shared` (composables, utilidades y componentes comunes) y `users`. Las páginas (`app/pages/`) solo componen componentes de los módulos; no contienen lógica de negocio.
+
+### 4. Mocks de backend
+
+Cuando el backend aún no expone un endpoint, el repositorio elige entre mock y API real con un flag de `runtimeConfig.public`, de forma que la UI no cambia al migrar:
+
+- `useClaimMocks` (`NUXT_PUBLIC_USE_CLAIM_MOCKS`): reclamaciones e incidencias, incluidos los comentarios internos.
+- `useBudgetMocks` (`NUXT_PUBLIC_USE_BUDGET_MOCKS`): catálogo, categorías y listado/detalle de presupuestos.
+
+Los mocks viven en `infra/mock/` y se eliminan cuando el backend cubre el endpoint. Los DTOs y commands deben reflejar el contrato real, no el del mock.
+
+### 5. Roles y rutas
+
+La protección de rutas se declara en la página con `definePageMeta({ middleware: ['role'], allowedRoles: [...] })`. Roles: `admin`, `commercial`, `read_only`, `coordinator`. La visibilidad del menú lateral está en `shared/ui/components/dashboard/DashboardSideBar.vue` y debe mantenerse coherente con `allowedRoles`.
+
+### 6. Textos (i18n)
+
+Todos los textos de UI van en el archivo `ui/[nombre].es.ts` del módulo, nunca literales en componentes nuevos.
+
 ---
 
 ## Flujo de Trabajo para Nuevas Funcionalidades
@@ -154,3 +175,14 @@ Usan `zod` para validación de formularios si es necesario.
 5.  **UI (Component)**: Construye la vista consumiendo el composable.
 
 **Nota:** Usa el módulo `auth` como referencia canónica si tienes dudas.
+
+---
+
+## Documentación y specs
+
+- Cada funcionalidad nace de una spec numerada en `specs/NN-nombre.md` y se implementa en una rama `spec-NN-...` con commits `feat(<modulo>): ... (SPEC NN)`.
+- La documentación de referencia está en `docs/`:
+  - `claims-flujo-funcional.md`, `claims-endpoints.md`, `claims-incidents-endpoints.md`, `claims-incidents-comments-backend.md` (reclamaciones, incidencias y comentarios internos).
+  - `budgets-flujo-funcional.md`, `budgets-endpoints.md` (presupuestos).
+- **Al cambiar el comportamiento de una funcionalidad, actualiza el `docs/*-flujo-funcional.md` correspondiente** (y el contrato de endpoints si cambian payloads). Si ambos discrepan, manda el contrato de endpoints.
+- Lee el documento funcional del módulo antes de modificarlo: contiene las reglas de negocio acordadas (p. ej. cálculo de descuentos y precio mínimo en presupuestos, o permisos de comentarios en incidencias).

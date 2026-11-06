@@ -30,31 +30,32 @@ Documento de referencia para el equipo de backend. Explica el **comportamiento d
 
 ## 2. Glosario de dominio
 
-| Término                                   | Definición                                                                                                                                                                                                                |
-| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Albarán** (delivery note)               | Documento de entrega identificado por **serie + número** (ej. `PS26` / `3074`) que contiene los productos servidos y sus unidades (con decimales). El cliente lo recibe con un QR que abre el flujo público.              |
-| **Reclamación** (claim)                   | Registro enviado por el cliente desde el flujo público. Agrupa los productos reclamados de un mismo albarán y se identifica con un `trackingNumber`.                                                                      |
-| **Incidencia** (incident)                 | Unidad de gestión interna: **un producto reclamado**. Una reclamación con N productos genera N incidencias independientes, cada una con su propio estado y su propio `incidentNumber`.                                    |
-| **Producto afectado**                     | Producto del albarán sobre el que se reclama. En el panel se muestra con nombre, referencia y cantidad afectada.                                                                                                          |
-| **Motivo** (`incidentReason`)             | Causa de la incidencia, elegida de un catálogo de códigos estables en inglés (ej. `damaged_or_defective`). Dos de los motivos exigen fotos (ver [anexo A](#a-catálogo-de-motivos)).                                       |
-| **Catálogo de motivos** (`claim-reasons`) | Lista cerrada de motivos que el flujo público carga en el paso 3. Los `id` deben ser únicos y estables: el POST envía `incidentReasonId`. Las etiquetas visibles las pone el frontend (i18n).                             |
-| **Unidades afectadas** (`affectedUnits`)  | Cantidad que el cliente indica por producto en el POST: número mayor que 0, como máximo `units` de la línea y con decimales.                                                                                              |
-| **Fotos adjuntas**                        | Imágenes (JPEG, PNG, WEBP, HEIC/HEIF) que el cliente adjunta a una incidencia. Máx. 3 por producto, 20 por reclamación, 10 MB por fichero y 100 MB en total; solo en motivos que las exigen.                              |
-| **`Idempotency-Key`**                     | UUID que el frontend envía en el POST para que un reintento manual no duplique la reclamación.                                                                                                                            |
-| **`trackingNumber`**                      | Justificante de la reclamación que se muestra al cliente en la pantalla de éxito. Formato `RMA-` + al menos 6 dígitos.                                                                                                    |
-| **`incidentNumber`**                      | Número visible de la incidencia en el panel privado. En el mock `INC-2026-0048` (formato a confirmar).                                                                                                                    |
-| **Cliente**                               | Empresa receptora del pedido, con `idClient` (numérico, el mismo que usa la tabla de clientes), nombre comercial, razón social, CIF, email y teléfono. El flujo público es anónimo: el cliente se **deriva del albarán**. |
+| Término                                   | Definición                                                                                                                                                                                                                                |
+| ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Albarán** (delivery note)               | Documento de entrega identificado por **serie + número** (ej. `PS26` / `3074`) que contiene los productos servidos y sus unidades (con decimales). El cliente lo recibe con un QR que abre el flujo público.                              |
+| **Reclamación** (claim)                   | Registro enviado por el cliente desde el flujo público. Agrupa los productos reclamados de un mismo albarán y se identifica con un `trackingNumber`.                                                                                      |
+| **Incidencia** (incident)                 | Unidad de gestión interna: **un producto reclamado**. Una reclamación con N productos genera N incidencias independientes, cada una con su propio estado y su propio `incidentNumber`.                                                    |
+| **Producto afectado**                     | Producto del albarán sobre el que se reclama. En el panel se muestra con nombre, referencia y cantidad afectada.                                                                                                                          |
+| **Motivo** (`incidentReason`)             | Causa de la incidencia, elegida de un catálogo de códigos estables en inglés (ej. `damaged_or_defective`). Dos de los motivos exigen fotos (ver [anexo A](#a-catálogo-de-motivos)).                                                       |
+| **Catálogo de motivos** (`claim-reasons`) | Lista cerrada de motivos que el flujo público carga en el paso 3. Los `id` deben ser únicos y estables: el POST envía `incidentReasonId`. Las etiquetas visibles las pone el frontend (i18n).                                             |
+| **Unidades afectadas** (`affectedUnits`)  | Cantidad que el cliente indica por producto en el POST: número mayor que 0, como máximo `units` de la línea y con decimales.                                                                                                              |
+| **Fotos adjuntas**                        | Imágenes (JPEG, PNG, WEBP, HEIC/HEIF) que el cliente adjunta a una incidencia. Máx. 3 por producto, 20 por reclamación, 10 MB por fichero y 100 MB en total; solo en motivos que las exigen.                                              |
+| **`Idempotency-Key`**                     | UUID que el frontend envía en el POST para que un reintento manual no duplique la reclamación.                                                                                                                                            |
+| **`trackingNumber`**                      | Justificante de la reclamación que se muestra al cliente en la pantalla de éxito. Formato `RMA-` + al menos 6 dígitos.                                                                                                                    |
+| **`incidentNumber`**                      | Número visible de la incidencia en el panel privado. En el mock `INC-2026-0048` (formato a confirmar).                                                                                                                                    |
+| **Comentario interno**                    | Anotación libre (1–1000 caracteres) que un admin deja en una incidencia, p. ej. «Ya está tramitada la devolución». Lleva autor (el usuario de sesión), fecha y, si se editó, `updatedAt`. Solo la ve el equipo interno; el cliente nunca. |
+| **Cliente**                               | Empresa receptora del pedido, con `idClient` (numérico, el mismo que usa la tabla de clientes), nombre comercial, razón social, CIF, email y teléfono. El flujo público es anónimo: el cliente se **deriva del albarán**.                 |
 
 ---
 
 ## 3. Actores, canales y roles
 
-| Actor                           | Canal                            | Descripción                                                                                                                      |
-| ------------------------------- | -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| **Cliente / visitante anónimo** | QR del albarán → `/claims`       | No necesita sesión. Si tuviera sesión activa, el token viaja en la petición, pero el backend **no debe exigirlo** ni rechazarlo. |
-| **Admin**                       | `/incidents` y `/incidents/[id]` | Consulta incidencias y es el **único rol** que puede cambiar el estado.                                                          |
-| **Comercial** (`commercial`)    | `/incidents` y `/incidents/[id]` | Consulta listado y detalle en modo lectura; no ve los controles de estado.                                                       |
-| **Backend**                     | API de los 6 endpoints           | Registra la reclamación, crea las incidencias, las sirve al panel y persiste los cambios de estado.                              |
+| Actor                           | Canal                            | Descripción                                                                                                                               |
+| ------------------------------- | -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| **Cliente / visitante anónimo** | QR del albarán → `/claims`       | No necesita sesión. Si tuviera sesión activa, el token viaja en la petición, pero el backend **no debe exigirlo** ni rechazarlo.          |
+| **Admin**                       | `/incidents` y `/incidents/[id]` | Consulta incidencias y es el **único rol** que puede cambiar el estado y escribir comentarios internos (editar o borrar, solo los suyos). |
+| **Comercial** (`commercial`)    | `/incidents` y `/incidents/[id]` | Consulta listado y detalle en modo lectura; no ve los controles de estado y lee los comentarios sin formulario ni acciones.               |
+| **Backend**                     | API de los endpoints             | Registra la reclamación, crea las incidencias, las sirve al panel y persiste los cambios de estado y los comentarios.                     |
 
 | Ruta / operación  | Sesión | Roles                 | Protección en frontend            | Protección en backend       |
 | ----------------- | ------ | --------------------- | --------------------------------- | --------------------------- |
@@ -64,6 +65,8 @@ Documento de referencia para el equipo de backend. Explica el **comportamiento d
 
 Los roles `coordinator` y `read_only` reciben `403` en el panel; el middleware de rol del frontend ya limita las rutas a `admin` y `commercial` (ocultar el menú a esos roles queda fuera de alcance).
 | `PUT /claims/incidents/{id}/status` | Sí | `admin` | `canUpdateStatus` oculta los controles al comercial | Bearer + rol `admin` → `403` si no lo es |
+| `POST /claims/incidents/{id}/comments` | Sí | `admin` | `canComment` oculta el formulario al comercial | Bearer + rol `admin` → `403` si no lo es |
+| `PUT` / `DELETE /claims/incidents/{id}/comments/{commentId}` | Sí | `admin`, solo el autor | Las acciones solo aparecen si `author.id` es el usuario de sesión | Bearer + rol `admin` y autoría → `403` si no se cumple |
 
 Comportamiento de seguridad que ya asume el frontend:
 
@@ -256,7 +259,10 @@ Columnas de la tabla, en orden: **N.º de incidencia, ID Cliente, Nombre comerci
 - **Cabecera:** n.º de incidencia, título «Detalle de incidencia», subtítulo y tag de estado.
 - **Card resumen (4 celdas):** n.º de incidencia, n.º de albarán (serie / número, ej. «PS26 / 3074»), fecha de creación (formato largo, ej. «9 de octubre de 2026») y hora de registro (ej. «10:34 h»).
 - **Producto afectado:** nombre, «Referencia: {reference}» y cantidad afectada, formateada en `es-ES` y con singular solo si vale exactamente `1` («1 unidad», «0,5 unidades», «2,5 unidades»). Nombre y referencia llegan sin los espacios finales del ERP.
-- **Información de la incidencia:** motivo con su etiqueta en español (`claims.reasons.*`), descripción respetando los saltos de línea (como texto, sin interpretar HTML) e «Imágenes adjuntas (N)» con miniatura, nombre de fichero y peso formateado en `es-ES` (ej. «1,8 MB»). Pulsar una imagen abre el modal «Imagen adjunta» con carrusel, contador «N de M», navegación con flechas y teclado (←, →, Escape). Las fotos son URL públicas de S3; si una no carga (p. ej. HEIC fuera de Safari), la miniatura y el modal muestran «Vista previa no disponible» con un enlace «Descargar» (se mantienen nombre y peso).
+- **Información de la incidencia:** motivo con su etiqueta en español (`claims.reasons.*`) y descripción respetando los saltos de línea (como texto, sin interpretar HTML).
+- **Fotos y comentarios (rejilla inferior):** en escritorio, fotos a la izquierda y comentarios a la derecha; en móvil se apilan. Sin fotos, los comentarios ocupan todo el ancho.
+  - «Imágenes adjuntas (N)»: columna de miniaturas de ~96 px, cada una con nombre de fichero y peso formateado en `es-ES` (ej. «1,8 MB»). Pulsar una miniatura abre el modal «Imagen adjunta» con carrusel, contador «N de M», navegación con flechas y teclado (←, →, Escape). Las fotos son URL públicas de S3; si una no carga (p. ej. HEIC fuera de Safari), la miniatura y el modal muestran el recuadro «Vista previa no disponible» con un enlace «Descargar».
+  - «Comentarios (N)»: ver 6.4.
 - **Detalles del cliente:** identidad (avatar con iniciales, nombre comercial y razón social) y filas de ID Cliente, CIF, email y teléfono (`tel:`). Los nulos se pintan como `-`. El email puede traer varias direcciones separadas por `;`: se muestra un `mailto:` por dirección, una debajo de otra, o `-` si no hay ninguna.
 - **Estado de la incidencia:** estado actual siempre visible; solo el admin ve el select y «Guardar estado» (ver 6.3).
 
@@ -268,6 +274,17 @@ Columnas de la tabla, en orden: **N.º de incidencia, ID Cliente, Nombre comerci
 - No hay historial de cambios ni notificación al cliente (fuera de alcance).
 - Al volver al listado, la fila refleja el nuevo estado (con mocks, mutación en memoria; con backend real, persistencia).
 - Errores: `400 INCIDENT_INVALID_STATUS` (estado ausente o inválido; el estado mostrado no cambia), `401`, `403`, `404 INCIDENT_NOT_FOUND`.
+- La respuesta incluye `comments`, de modo que la lista de comentarios no desaparece al cambiar el estado.
+
+### 6.4 Comentarios internos
+
+- **Lectura:** el detalle trae `comments[]`, de más reciente a más antiguo (orden de backend). Cada comentario muestra autor, fecha y hora, el texto con saltos de línea (como texto, sin interpretar HTML) y la etiqueta «editado» si `updatedAt` no es `null`. Sin comentarios: «Todavía no hay comentarios.».
+- **Crear (solo admin):** formulario sobre la lista, con contador `n/1000`. El texto se recorta y debe tener de 1 a 1000 caracteres (validación con `zod` en cliente y `400 INCIDENT_COMMENT_INVALID` en backend). `POST /claims/incidents/{id}/comments` con `{ "text": "..." }`; toast «Comentario añadido». El autor lo fija backend desde el token.
+- **Editar y borrar (solo el autor):** «Editar» (edición en línea con «Guardar» y «Cancelar») y «Eliminar» (con modal de confirmación) aparecen solo en los comentarios donde `author.id` es el usuario de sesión. `PUT` y `DELETE /claims/incidents/{id}/comments/{commentId}`. Toasts «Comentario actualizado» y «Comentario eliminado».
+- **Respuesta de las tres mutaciones:** el detalle completo actualizado; la UI lo sustituye entero.
+- **Comercial:** ve la lista, sin formulario ni acciones.
+- **Errores:** `400 INCIDENT_COMMENT_INVALID`, `401`, `403` (rol o no autor), `404 INCIDENT_NOT_FOUND` y `404 INCIDENT_COMMENT_NOT_FOUND`. En cualquier error la lista no cambia.
+- No hay historial de ediciones, adjuntos, menciones ni notificaciones (fuera de alcance, SPEC 12).
 
 ---
 
@@ -375,6 +392,8 @@ Claves de `errors` del 422 que la UI traduce a campo: `items.{i}.productId`, `it
 | ----- | ------------------------------- | ---------------------------------------------- | ------------------------------------------------------------------------------------- |
 | `404` | `INCIDENT_NOT_FOUND`            | Detalle o PUT de una incidencia inexistente    | Toast «La incidencia no existe o ha sido eliminada.»; en el detalle vuelve al listado |
 | `400` | `INCIDENT_INVALID_STATUS`       | PUT con estado ausente o inválido              | Toast «El estado indicado no es válido»; el estado mostrado no cambia                 |
+| `400` | `INCIDENT_COMMENT_INVALID`      | Comentario vacío o de más de 1000 caracteres   | Toast «El comentario no es válido.»; la lista no cambia                               |
+| `404` | `INCIDENT_COMMENT_NOT_FOUND`    | PUT o DELETE de un comentario inexistente      | Toast «El comentario no existe o ha sido eliminado.»; la lista no cambia              |
 | `400` | `error.nyv.common.bad_request`  | Query inválida (p. ej. `limit` fuera de 1–100) | Toast «Validación fallida (faltan campos o tipo inválido).»                           |
 | `401` | `error.nyv.common.unauthorized` | Sin token o sesión inválida/expirada           | Refresh del token; si falla, logout y redirección a `/login`                          |
 | `403` | `error.nyv.common.forbidden`    | Sesión válida, rol sin permiso                 | Toast «No tienes permisos para realizar esta acción.»                                 |
@@ -468,6 +487,7 @@ Referencia de semilla detallada (14 incidencias, 5 clientes, detalle y fotos): c
 8. ~~**Estados: «sin máquina de estados»**~~ — **Cerrada.** Cualquier transición, idempotente y sin historial; gana el último cambio si dos admins coinciden. Se mantiene la etiqueta «En trámite» para `in_progress`. Notificaciones al cliente e historial quedan fuera de alcance.
 9. ~~**Zona horaria y fechas**~~ — **Cerrada.** ISO 8601 UTC en todas las respuestas; el listado ordena por `createdAt` desc y no hay filtros de fecha. Los ids del panel son UUID.
 10. ~~**Protección del paso 1**~~ — **Cerrada.** Sin token de sesión; rate limit real (60 s, `429 RATE_LIMITED`) y anti-enumeración. Pendiente en backend: exponer `Retry-After` por CORS.
+11. **Comentarios internos: confirmación de backend.** Pendiente de acordar: los códigos `INCIDENT_COMMENT_INVALID` e `INCIDENT_COMMENT_NOT_FOUND`, el orden `createdAt` descendente de `comments[]`, que las tres mutaciones devuelvan el detalle completo (no `204`) y que `author.id` coincida con el id del perfil de sesión (si no, hará falta un `isOwn` por comentario).
 
 ---
 
@@ -517,31 +537,34 @@ photos_<uuid-1>: rotura.jpg
 
 Ficheros del frontend que definen el comportamiento descrito:
 
-| Fichero                                                      | Contenido                                                                                         |
-| ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------- |
-| `app/modules/claims/infra/claimRepository.ts`                | Adaptador HTTP/mock del flujo público                                                             |
-| `app/modules/claims/infra/incidentRepository.ts`             | Adaptador HTTP/mock del panel privado                                                             |
-| `app/modules/claims/infra/claimsApiPaths.ts`                 | Rutas de los 6 endpoints                                                                          |
-| `app/modules/claims/infra/dto/`                              | DTOs (`DeliveryNoteDto`, `ClaimReasonDto`, `ClaimReceiptDto`, `IncidentDto`, `IncidentDetailDto`) |
-| `app/modules/claims/infra/mock/claimMock.ts`                 | Mock público opcional (verify, catálogo y POST)                                                   |
-| `app/modules/claims/infra/mock/incidentMock.ts`              | Mock privado (semilla, filtros, paginación, PUT en memoria)                                       |
-| `app/modules/claims/ui/composables/useClaimFlow.ts`          | Pasos, validaciones y errores del flujo público                                                   |
-| `app/modules/claims/ui/composables/useIncidents.ts`          | Listado: filtros con debounce, paginación y errores                                               |
-| `app/modules/claims/ui/composables/useIncidentDetail.ts`     | Detalle: carga, cambio de estado y `canUpdateStatus`                                              |
-| `app/modules/claims/ui/composables/useIncidentErrorToast.ts` | Toast de error del panel: clave específica, código tal cual o mensaje genérico                    |
-| `app/modules/claims/ui/components/IncidentPhotoFallback.vue` | Recuadro «Vista previa no disponible» + «Descargar» para fotos que no cargan                      |
-| `app/modules/claims/ui/claims.es.ts`                         | i18n: motivos, estados, errores y textos                                                          |
-| `app/modules/shared/infra/Error.ts`                          | Contrato común de error                                                                           |
-| `app/middleware/auth.global.ts` y `app/middleware/role.ts`   | Protección de rutas (sesión y rol)                                                                |
-| `app/plugins/api.ts`                                         | Bearer, refresh de token y logout ante `401`                                                      |
+| Fichero                                                       | Contenido                                                                                         |
+| ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `app/modules/claims/infra/claimRepository.ts`                 | Adaptador HTTP/mock del flujo público                                                             |
+| `app/modules/claims/infra/incidentRepository.ts`              | Adaptador HTTP/mock del panel privado                                                             |
+| `app/modules/claims/infra/claimsApiPaths.ts`                  | Rutas de los endpoints                                                                            |
+| `app/modules/claims/infra/dto/`                               | DTOs (`DeliveryNoteDto`, `ClaimReasonDto`, `ClaimReceiptDto`, `IncidentDto`, `IncidentDetailDto`) |
+| `app/modules/claims/infra/mock/claimMock.ts`                  | Mock público opcional (verify, catálogo y POST)                                                   |
+| `app/modules/claims/infra/mock/incidentMock.ts`               | Mock privado (semilla, filtros, paginación, PUT en memoria)                                       |
+| `app/modules/claims/ui/composables/useClaimFlow.ts`           | Pasos, validaciones y errores del flujo público                                                   |
+| `app/modules/claims/ui/composables/useIncidents.ts`           | Listado: filtros con debounce, paginación y errores                                               |
+| `app/modules/claims/ui/composables/useIncidentDetail.ts`      | Detalle: carga, cambio de estado, comentarios, `canUpdateStatus` y `canComment`                   |
+| `app/modules/claims/ui/components/IncidentDetailComments.vue` | Zona de comentarios: formulario, lista, edición en línea y modal de borrado                       |
+| `app/modules/claims/ui/components/IncidentDetailPhotos.vue`   | Columna de miniaturas de fotos y modal                                                            |
+| `app/modules/claims/ui/composables/useIncidentErrorToast.ts`  | Toast de error del panel: clave específica, código tal cual o mensaje genérico                    |
+| `app/modules/claims/ui/components/IncidentPhotoFallback.vue`  | Recuadro «Vista previa no disponible» + «Descargar» para fotos que no cargan                      |
+| `app/modules/claims/ui/claims.es.ts`                          | i18n: motivos, estados, errores y textos                                                          |
+| `app/modules/shared/infra/Error.ts`                           | Contrato común de error                                                                           |
+| `app/middleware/auth.global.ts` y `app/middleware/role.ts`    | Protección de rutas (sesión y rol)                                                                |
+| `app/plugins/api.ts`                                          | Bearer, refresh de token y logout ante `401`                                                      |
 
 Mapa specs → secciones de este documento:
 
-| Spec                                                  | Aporta                                                                                              | Secciones   |
-| ----------------------------------------------------- | --------------------------------------------------------------------------------------------------- | ----------- |
-| `specs/01-reclamaciones-publicas.md`                  | Flujo público completo                                                                              | 2, 5        |
-| `specs/10-reclamaciones-publicas-contrato-backend.md` | Contrato final del flujo público (serie + número, `affectedUnits`, idempotencia, errores por campo) | 2, 5, 8–13  |
-| `specs/02-incidencias-endpoints-y-listado.md`         | Contrato de incidencias y listado                                                                   | 6.1, 7, 9   |
-| `specs/03-detalle-incidencia.md`                      | Detalle y cambio de estado                                                                          | 6.2, 6.3, 7 |
-| `specs/04-listado-incidencias-datos-cliente.md`       | Datos de cliente y separación de documentos                                                         | 6.1, 6.2, 8 |
-| `specs/11-panel-incidencias-contrato-backend.md`      | Panel alineado con el contrato final (nulos, serie, emails, fotos HEIC, decimales, errores)         | 3, 6, 9, 13 |
+| Spec                                                  | Aporta                                                                                              | Secciones             |
+| ----------------------------------------------------- | --------------------------------------------------------------------------------------------------- | --------------------- |
+| `specs/01-reclamaciones-publicas.md`                  | Flujo público completo                                                                              | 2, 5                  |
+| `specs/10-reclamaciones-publicas-contrato-backend.md` | Contrato final del flujo público (serie + número, `affectedUnits`, idempotencia, errores por campo) | 2, 5, 8–13            |
+| `specs/02-incidencias-endpoints-y-listado.md`         | Contrato de incidencias y listado                                                                   | 6.1, 7, 9             |
+| `specs/03-detalle-incidencia.md`                      | Detalle y cambio de estado                                                                          | 6.2, 6.3, 7           |
+| `specs/04-listado-incidencias-datos-cliente.md`       | Datos de cliente y separación de documentos                                                         | 6.1, 6.2, 8           |
+| `specs/11-panel-incidencias-contrato-backend.md`      | Panel alineado con el contrato final (nulos, serie, emails, fotos HEIC, decimales, errores)         | 3, 6, 9, 13           |
+| `specs/12-comentarios-detalle-incidencia.md`          | Comentarios internos y nuevo layout del detalle (fotos en miniatura)                                | 2, 3, 6.2, 6.4, 9, 13 |
