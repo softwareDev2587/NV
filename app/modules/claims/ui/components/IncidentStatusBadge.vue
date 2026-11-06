@@ -1,5 +1,5 @@
 <template>
-  <UBadge :color="COLOR_BY_STATUS[status]" variant="subtle">
+  <UBadge :color="COLOR_BY_STATUS[status]" variant="subtle" :size="size">
     {{ t(`claims.incidents.statuses.${status}`) }}
   </UBadge>
 </template>
@@ -7,8 +7,9 @@
 <script setup lang="ts">
 import type { IncidentStatus } from '../domain'
 
-const { status } = defineProps<{
+const { status, size = 'md' } = defineProps<{
   status: IncidentStatus
+  size?: 'md' | 'lg'
 }>()
 
 const { t } = useI18n()

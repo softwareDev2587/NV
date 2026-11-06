@@ -7,27 +7,21 @@
       </div>
     </template>
 
-    <div class="flex items-center justify-between gap-3">
-      <span class="text-muted text-sm">{{ t('claims.incidents.detail.status.current') }}</span>
-      <IncidentStatusBadge :status="status" />
-    </div>
+    <IncidentStatusBadge :status="status" size="lg" />
 
     <template v-if="canUpdateStatus">
-      <USeparator class="my-4" />
-
-      <p class="text-muted text-xs font-medium tracking-wide uppercase">
-        {{ t('claims.incidents.detail.status.change') }}
-      </p>
-      <USelect
-        v-model="selectedStatus"
-        :items="statusOptions"
-        value-key="value"
-        class="mt-2 w-full"
-      />
+      <UFormField :label="t('claims.incidents.detail.status.change')" class="mt-4">
+        <USelect v-model="selectedStatus" :items="statusOptions" value-key="value" class="w-full" />
+      </UFormField>
       <UButton
         block
         icon="i-lucide-check"
-        :label="t('claims.incidents.detail.status.save')"
+        :label="
+          isDirty
+            ? t('claims.incidents.detail.status.save')
+            : t('claims.incidents.detail.status.unchanged')
+        "
+        :disabled="!isDirty"
         :loading="saving"
         class="mt-3"
         @click="emit('save', selectedStatus)"
@@ -52,6 +46,8 @@ const emit = defineEmits<{
 const { t } = useI18n()
 
 const selectedStatus = ref<IncidentStatus>(status)
+
+const isDirty = computed(() => selectedStatus.value !== status)
 
 watch(
   () => status,

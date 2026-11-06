@@ -21,54 +21,37 @@
         </div>
 
         <template v-else-if="incident">
-          <div>
-            <div class="flex items-center justify-between gap-4">
-              <p class="text-muted text-sm">{{ incident.incidentNumber }}</p>
-              <IncidentStatusBadge :status="incident.status" />
-            </div>
-            <h1 class="text-xl font-bold sm:text-2xl">
-              {{ t('claims.incidents.page.detailTitle') }}
-            </h1>
-            <p class="text-muted mt-1 text-sm">
-              {{ t('claims.incidents.detail.subtitle') }}
-            </p>
-          </div>
-
           <IncidentDetailSummary :incident="incident" />
 
           <div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
             <div class="space-y-6">
-              <IncidentDetailProduct :product="incident.product" />
-              <USeparator />
               <IncidentDetailInfo :incident="incident" />
               <USeparator />
-              <div
-                class="grid gap-6"
-                :class="
-                  incident.photos.length ? 'md:grid-cols-[minmax(0,15rem)_minmax(0,1fr)]' : ''
-                "
-              >
-                <IncidentDetailPhotos v-if="incident.photos.length" :photos="incident.photos" />
-                <IncidentDetailComments
-                  :comments="incident.comments"
-                  :can-comment="canComment"
-                  :current-user-id="currentUserId"
-                  :saving="savingComment"
-                  :on-add="addComment"
-                  :on-update="updateComment"
-                  :on-delete="deleteComment"
-                />
-              </div>
+              <IncidentDetailProduct :product="incident.product" />
+              <template v-if="incident.photos.length">
+                <USeparator />
+                <IncidentDetailPhotos :photos="incident.photos" />
+              </template>
+              <USeparator />
+              <IncidentDetailComments
+                :comments="incident.comments"
+                :can-comment="canComment"
+                :current-user-id="currentUserId"
+                :saving="savingComment"
+                :on-add="addComment"
+                :on-update="updateComment"
+                :on-delete="deleteComment"
+              />
             </div>
 
-            <div class="space-y-6">
-              <IncidentDetailClientCard :client="incident.client" />
+            <div class="space-y-6 lg:sticky lg:top-4 lg:self-start">
               <IncidentDetailStatusCard
                 :status="incident.status"
                 :can-update-status="canUpdateStatus"
                 :saving="saving"
                 @save="handleSaveStatus"
               />
+              <IncidentDetailClientCard :client="incident.client" />
             </div>
           </div>
         </template>

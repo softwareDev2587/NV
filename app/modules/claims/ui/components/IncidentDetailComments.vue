@@ -1,9 +1,9 @@
 <template>
   <section>
-    <h3 class="flex items-center gap-2 font-semibold">
+    <h2 class="flex items-center gap-2 font-semibold">
       <UIcon name="i-lucide-message-square" class="text-primary size-5" />
       {{ t('claims.incidents.detail.comments.title', { count: comments.length }) }}
-    </h3>
+    </h2>
 
     <UForm
       v-if="canComment"

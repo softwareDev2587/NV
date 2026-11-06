@@ -256,15 +256,15 @@ Columnas de la tabla, en orden: **N.º de incidencia, ID Cliente, Nombre comerci
 ### 6.2 Detalle `/incidents/[id]`
 
 - **Carga:** spinner mientras llega `GET /claims/incidents/{id}`. Si la incidencia no existe (`INCIDENT_NOT_FOUND`), toast «La incidencia no existe o ha sido eliminada.» y vuelta al listado.
-- **Cabecera:** n.º de incidencia, título «Detalle de incidencia», subtítulo y tag de estado.
-- **Card resumen (4 celdas):** n.º de incidencia, n.º de albarán (serie / número, ej. «PS26 / 3074»), fecha de creación (formato largo, ej. «9 de octubre de 2026») y hora de registro (ej. «10:34 h»).
-- **Producto afectado:** nombre, «Referencia: {reference}» y cantidad afectada, formateada en `es-ES` y con singular solo si vale exactamente `1` («1 unidad», «0,5 unidades», «2,5 unidades»). Nombre y referencia llegan sin los espacios finales del ERP.
-- **Información de la incidencia:** motivo con su etiqueta en español (`claims.reasons.*`) y descripción respetando los saltos de línea (como texto, sin interpretar HTML).
-- **Fotos y comentarios (rejilla inferior):** en escritorio, fotos a la izquierda y comentarios a la derecha; en móvil se apilan. Sin fotos, los comentarios ocupan todo el ancho.
-  - «Imágenes adjuntas (N)»: columna de miniaturas de ~96 px, cada una con nombre de fichero y peso formateado en `es-ES` (ej. «1,8 MB»). Pulsar una miniatura abre el modal «Imagen adjunta» con carrusel, contador «N de M», navegación con flechas y teclado (←, →, Escape). Las fotos son URL públicas de S3; si una no carga (p. ej. HEIC fuera de Safari), la miniatura y el modal muestran el recuadro «Vista previa no disponible» con un enlace «Descargar».
-  - «Comentarios (N)»: ver 6.4.
-- **Detalles del cliente:** identidad (avatar con iniciales, nombre comercial y razón social) y filas de ID Cliente, CIF, email y teléfono (`tel:`). Los nulos se pintan como `-`. El email puede traer varias direcciones separadas por `;`: se muestra un `mailto:` por dirección, una debajo de otra, o `-` si no hay ninguna.
-- **Estado de la incidencia:** estado actual siempre visible; solo el admin ve el select y «Guardar estado» (ver 6.3).
+- **Cabecera:** n.º de incidencia como título, tag de estado y una línea con el albarán («Albarán PS26 / 3074») y la fecha y hora de registro («9 de octubre de 2026, 10:34 h») seguidas de la antigüedad («hace 3 días»).
+- **Columna principal**, en este orden:
+  - **Motivo de la reclamación:** motivo con su etiqueta en español (`claims.reasons.*`) y descripción del cliente respetando los saltos de línea (como texto, sin interpretar HTML). Sin descripción: «El cliente no ha añadido descripción.».
+  - **Producto afectado:** nombre, «Referencia: {reference}» y cantidad afectada, formateada en `es-ES` y con singular solo si vale exactamente `1` («1 unidad», «0,5 unidades», «2,5 unidades»). Nombre y referencia llegan sin los espacios finales del ERP.
+  - **Imágenes adjuntas (N)** (solo si hay): rejilla de miniaturas cuadradas con nombre de fichero y peso formateado en `es-ES` (ej. «1,8 MB»). Pulsar una miniatura abre el modal «Imagen adjunta» con carrusel, contador «N de M», navegación con flechas y teclado (←, →, Escape). Las fotos son URL públicas de S3; si una no carga (p. ej. HEIC fuera de Safari), la miniatura y el modal muestran el recuadro «Vista previa no disponible» con un enlace «Descargar».
+  - **Comentarios (N):** a todo el ancho de la columna; ver 6.4.
+- **Columna lateral** (en escritorio queda fija al hacer scroll; en móvil va después de la columna principal):
+  - **Estado de la incidencia:** estado actual siempre visible; solo el admin ve el select y el botón, que está deshabilitado («Sin cambios») mientras no se elija un estado distinto (ver 6.3).
+  - **Detalles del cliente:** nombre comercial y razón social, filas de ID Cliente y CIF (los nulos se pintan como `-`) y contacto accionable: un `mailto:` por cada dirección del email (separadas por `;`) y el teléfono (`tel:`), cada uno con botón para copiar al portapapeles («Copiado»). Sin contacto: `-`.
 
 ### 6.3 Cambio de estado
 
