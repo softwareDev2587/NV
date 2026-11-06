@@ -24,15 +24,15 @@
       <AiMessage v-if="isStreaming && !lastMessageIsAssistant" from="assistant">
         <span class="inline-flex gap-1">
           <span
-            class="size-1.5 rounded-full bg-(--ui-text-muted) animate-bounce"
+            class="size-1.5 rounded-full bg-(--ui-text-muted) animate-bounce motion-reduce:animate-none"
             style="animation-delay: 0ms"
           />
           <span
-            class="size-1.5 rounded-full bg-(--ui-text-muted) animate-bounce"
+            class="size-1.5 rounded-full bg-(--ui-text-muted) animate-bounce motion-reduce:animate-none"
             style="animation-delay: 150ms"
           />
           <span
-            class="size-1.5 rounded-full bg-(--ui-text-muted) animate-bounce"
+            class="size-1.5 rounded-full bg-(--ui-text-muted) animate-bounce motion-reduce:animate-none"
             style="animation-delay: 300ms"
           />
         </span>
