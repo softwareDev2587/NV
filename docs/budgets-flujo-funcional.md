@@ -51,6 +51,7 @@ Este documento es la referencia para el equipo de backend y para su agente. Desc
   - `specs/09-formulario-presupuesto-comercial-y-sin-stock.md`: campo Comercial y retirada del stock.
   - `specs/15-pulido-ux-critique.md`: cabecera en una línea, nombres en dos líneas y estado vacío guiado.
   - `specs/16-presupuestos-contrato-backend-real.md`: backend real, IVA por línea, estados `active`/`expired` y guardado.
+  - `specs/17-ajustes-ux-tablas-filtros-dashboard.md`: pie de tabla, «Limpiar filtros», botón de limpiar del catálogo y aviso de bloqueo sobre los botones.
   - La implementación de `app/modules/budgets/`, contrastada con las specs.
 - **Convención de identificadores:** las reglas llevan el formato **RN-XX** para poder citarlas en tickets y en código. Las reglas retiradas no se renumeran.
 
@@ -130,7 +131,7 @@ Sin sesión, la UI redirige a `/login`. Con un rol no permitido, redirige a `/`.
 ┌──────────────────────────── Cabecera ────────────────────────────┐
 │ Cliente* ▾  Comercial* ▾  Fecha  Válido hasta  Atención (1 línea)│
 └──────────────────────────────────────────────────────────────────┘
-┌── Catálogo ──────┐ ┌── Líneas del presupuesto ────────────────────┐
+┌── Catálogo  ⊘ ───┐ ┌── Líneas del presupuesto ────────────────────┐
 │ Buscar producto  │ │ PRODUCTO │ CANT │ PRECIO (T|Libre) 👁 │ DTO   │
 │ [Categoría ▾]    │ │ ERP % │ DTO % │ DTO € │ SUBTOTAL │ 🗑           │
 │ ★ promociones    │ │                                              │
@@ -138,6 +139,7 @@ Sin sesión, la UI redirige a `/login`. Con un rol no permitido, redirige a `/`.
 │   (scroll ∞)     │ │       Subtotal / Dto / Base / IVA por tipo   │
 └──────────────────┘ │                 TOTAL                        │
                      │ [Banner de errores bloqueantes]              │
+                     │            ⚠ Aviso de bloqueo (a la derecha) │
                      │ [Guardar] [Ver] [Email] [PDF]                │
                      └──────────────────────────────────────────────┘
 ```
@@ -148,7 +150,7 @@ Sin sesión, la UI redirige a `/login`. Con un rol no permitido, redirige a `/`.
    - Puede cambiar la fecha; «Válido hasta» se recalcula solo y se muestra como texto de solo lectura (no es editable).
    - Opcionalmente indica un contacto.
    - Los cinco campos van en una sola línea a partir de 1360 px de ancho; por debajo se reparten en dos columnas.
-2. **Catálogo.** Busca por nombre y filtra por categoría («Todas las categorías» y cada categoría de `GET /budgets/catalog/categories`; no hay opción «Sin categoría»). El catálogo no tiene ojo de precios: los precios se consultan desde el ojo de cada línea. El `+` añade el producto como línea. Los nombres largos se parten en dos líneas en lugar de truncarse.
+2. **Catálogo.** Busca por nombre y filtra por categoría («Todas las categorías» y cada categoría de `GET /budgets/catalog/categories`; no hay opción «Sin categoría»). El catálogo no tiene ojo de precios: los precios se consultan desde el ojo de cada línea. El `+` añade el producto como línea. Los nombres largos se parten en dos líneas en lugar de truncarse. A la derecha del título hay un botón de solo icono (⊘) que limpia la búsqueda y la categoría; está desactivado cuando no hay ningún filtro aplicado.
 3. **Líneas.** Sin líneas, el panel indica cómo empezar y recuerda que el precio mínimo limita el descuento. Edita la cantidad, el precio, el Dto ERP %, el Dto % y el Dto €. La tabla no tiene columna de empaquetado.
    - El ojo de la línea aplica Tarifa, Máx, Mín o Moda con un clic.
    - La papelera elimina la línea.
@@ -654,7 +656,7 @@ Funciones puras, sin dependencias de Nuxt, en `domain/BudgetLine.ts` y `domain/b
 | **RN-04** | **Válido hasta** = fecha + **7 días naturales**. Se calcula siempre y no se puede editar. Cruza meses y años (28/12/2026 → 04/01/2027). El servidor lo vuelve a calcular al guardar.                                                                                                                                                                                                                                                               |
 | **RN-05** | **A la atención de**: texto libre opcional. Al guardar se recorta; si queda vacío, el servidor guarda `null`.                                                                                                                                                                                                                                                                                                                                      |
 | **RN-27** | **Comercial obligatorio.** Se elige en la cabecera con un select con búsqueda (`name`, debounce de 300 ms) y scroll de 10 en 10 sobre `GET /users?role=commercial`. Viene preseleccionado con el usuario logueado si es comercial y vacío si es admin. No tiene X para vaciarlo: se cambia eligiendo otro.                                                                                                                                         |
-| **RN-28** | **Sin comercial no se exporta ni se guarda.** Ver, Email, PDF y Guardar quedan desactivados con el tooltip «Selecciona un comercial para poder exportar el presupuesto», y el mismo motivo se muestra siempre como aviso visible sobre la barra de acciones (el tooltip solo aparece con el ratón, no en táctil). Prioridad de motivos: sin líneas → con errores → sin cliente → sin comercial → sin guardar (`notSaved`, que no bloquea Guardar). |
+| **RN-28** | **Sin comercial no se exporta ni se guarda.** Ver, Email, PDF y Guardar quedan desactivados con el tooltip «Selecciona un comercial para poder exportar el presupuesto», y el mismo motivo se muestra siempre como aviso visible (fondo y borde de aviso, alineado a la derecha, justo encima de los botones) (el tooltip solo aparece con el ratón, no en táctil). Prioridad de motivos: sin líneas → con errores → sin cliente → sin comercial → sin guardar (`notSaved`, que no bloquea Guardar). |
 
 ### 7.2 Catálogo
 
@@ -899,7 +901,7 @@ Son los valores de los diseños, usados en los ejemplos de la sección 8. El cat
 
 | Ámbito                  | Ruta                                                                                                                                                                                                                                                                                             |
 | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Specs                   | `specs/05-generar-presupuesto-cabecera-y-catalogo.md`, `specs/06-lineas-presupuesto-descuentos-y-resumen.md`, `specs/08-listado-presupuestos.md`, `specs/09-formulario-presupuesto-comercial-y-sin-stock.md`, `specs/15-pulido-ux-critique.md`, `specs/16-presupuestos-contrato-backend-real.md` |
+| Specs                   | `specs/05-generar-presupuesto-cabecera-y-catalogo.md`, `specs/06-lineas-presupuesto-descuentos-y-resumen.md`, `specs/08-listado-presupuestos.md`, `specs/09-formulario-presupuesto-comercial-y-sin-stock.md`, `specs/15-pulido-ux-critique.md`, `specs/16-presupuestos-contrato-backend-real.md`, `specs/17-ajustes-ux-tablas-filtros-dashboard.md` |
 | Contrato de endpoints   | `docs/budgets-endpoints.md`                                                                                                                                                                                                                                                                      |
 | DTOs, commands, queries | `app/modules/budgets/infra/dto/`, `app/modules/budgets/infra/command/`, `app/modules/budgets/infra/queries/`                                                                                                                                                                                     |
 | Rutas de la API         | `app/modules/budgets/infra/budgetsApiPaths.ts`                                                                                                                                                                                                                                                   |

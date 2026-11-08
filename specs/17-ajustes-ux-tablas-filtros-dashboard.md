@@ -1,6 +1,6 @@
 # SPEC 17 — Ajustes de UX: login, paginación, filtros, usuarios y dashboard
 
-> **Status:** pendiente
+> **Status:** implementado
 > **Depends on:** SPEC 03, SPEC 08, SPEC 15, SPEC 16
 > **Date:** 2026-11-08
 > **Objective:** Pulir siete puntos de la interfaz: texto del login, pie de tabla con total y salto de página, botón de editar usuario, eliminar el dashboard sin contenido, lupa y «Limpiar filtros» coherentes en las tablas, y avisos del formulario de presupuestos más visibles.
@@ -32,7 +32,7 @@
 - Props: `page`, `limit`, `total`. Emite `update:page`.
 - Se sustituye el `UPagination` suelto en las 7 tablas: `ClientsTable`, `ProductsTable`, `UsersTable`, `BudgetsTable`, `IncidentsTable`, `CommercialManagementTable`, `BlacklistTable`.
 - Visibilidad: el total se muestra siempre; el paginador y el salto solo con más de una página (se mantiene la regla de SPEC 15). Esto unifica el comportamiento: hoy `ClientsTable` muestra el paginador siempre y `UsersTable` solo con `total > limit`.
-- Textos en `shared` (`shared.es.ts`, nuevo si no existe).
+- Textos en `shared` (`shared.es.ts`).
 
 ### 3. Usuarios: botón de editar
 
@@ -41,8 +41,8 @@
 
 ### 4. Dashboard del usuario
 
-- Eliminar `app/pages/(dashboard)/index.vue`.
-- Redirección de `/` por rol (middleware en `app/middleware/`, o `redirect` en la ruta):
+- El dashboard sin contenido se sustituye por una página mínima `app/pages/(dashboard)/index.vue` sin interfaz, solo con un middleware que redirige (Nuxt necesita una ruta `/` para ejecutarlo). Función `getHomePath(role)` en `auth/domain/homePath.ts`.
+- Redirección de `/` por rol:
   - `admin`, `commercial` → `/clients`.
   - `coordinator`, `read_only` → `/maps`.
 - `useAuth.login` sigue haciendo `router.push('/')`; la redirección de `/` resuelve el destino. `auth.global.ts` y `role.ts` (que ya envían a `/`) siguen funcionando.
@@ -58,13 +58,14 @@
   - `disabled` cuando `n === 0`.
   - Cuenta un filtro por cada campo con valor: texto no vacío; select distinto de «todos»; toggles activos (p. ej. «Solo pendientes» en incidencias).
   - Al pulsar, restablece todos los filtros a su valor por defecto y vuelve a la página 1.
-- Para no repetir lógica: composable compartido `useFilterCount` (o similar) en `shared/ui/composables/` que recibe los filtros y sus valores por defecto, y devuelve `activeCount` y `clear`. Componente compartido `ClearFiltersButton.vue` en `shared/ui/components/`.
+- Para no repetir lógica: util `countActiveFilters` en `shared/utils/filters.ts` (cuenta valores no vacíos y distintos de `all`) y componente compartido `ClearFiltersButton.vue` en `shared/ui/components/`. Cada tabla restablece sus propios modelos; en Clientes el reset lo hace `useClients.clearFilters`.
+- En `BlacklistTable` solo cuenta la búsqueda: el selector de orden es una ordenación, no un filtro, y no se restablece.
 - Aplica a: clientes (10 campos), productos, usuarios (búsqueda, rol, estado), presupuestos, incidencias, gestión comercial y blacklist.
 
 ### 6. Presupuestos: limpiar filtros del catálogo
 
 - En `BudgetCatalog.vue`, junto al título «Catálogo»: botón **solo icono** (`i-lucide-filter-x`, `variant="ghost"`, `aria-label` y `title` «Limpiar filtros»), `disabled` sin filtros activos (búsqueda por descripción y familia distinta de «todas»).
-- Reutiliza `useFilterCount`; restablece descripción y categoría (`ALL_CATEGORIES`).
+- Reutiliza `countActiveFilters`; restablece descripción y categoría (`ALL_CATEGORIES`).
 
 ### 7. Presupuestos: aviso sobre los botones de acción
 
