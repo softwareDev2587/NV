@@ -4,9 +4,9 @@
       v-if="blockReason"
       id="budget-export-block-reason"
       role="status"
-      class="text-warning flex items-center gap-1.5 text-xs"
+      class="border-warning/40 bg-warning/10 flex items-center gap-2 self-end rounded-md border px-3 py-1.5 text-sm font-medium text-amber-800 dark:text-amber-200"
     >
-      <UIcon name="i-lucide-info" class="size-4 shrink-0" />
+      <UIcon name="i-lucide-triangle-alert" class="text-warning size-4 shrink-0" />
       {{ blockMessage }}
     </p>
 
