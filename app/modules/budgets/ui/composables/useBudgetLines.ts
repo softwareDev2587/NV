@@ -65,6 +65,11 @@ export const useBudgetLines = () => {
     line.priceSource = resolvePriceSource(line.price, line.prices.rate)
   }
 
+  const reset = () => {
+    lines.value = []
+    generalDiscount.value = { percent: 0, amount: 0 }
+  }
+
   const applyPrice = (productId: string, price: number) => {
     updateLine(productId, { price })
   }
@@ -87,6 +92,7 @@ export const useBudgetLines = () => {
     removeLine,
     updateLine,
     applyPrice,
-    updateGeneralDiscount
+    updateGeneralDiscount,
+    reset
   }
 }

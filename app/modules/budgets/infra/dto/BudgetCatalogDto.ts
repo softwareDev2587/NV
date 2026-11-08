@@ -11,12 +11,14 @@ export type BudgetCatalogProductDto = {
   description: string
   // Cantidad de venta: '1Kg', 'tarro 350g'
   format: string | null
-  // Empaquetado de línea: 'pieza aprox. 7kg', 'garrafa 5L'
+  // Siempre null por ahora; el frontend lo ignora
   packaging: string | null
-  categoryId: string
+  categoryId: string | null
   isPromotion: boolean
   // El backend lo envía, pero el frontend lo ignora (SPEC 09)
   stock: number
+  // % de IVA del producto (0, 4, 5, 10, 21)
+  vatRate: number
   // % de descuento ERP por defecto
   erpDiscount: number
   prices: BudgetCatalogPricesDto
@@ -29,4 +31,9 @@ export type BudgetCatalogDto = {
     limit: number
   }
   items: BudgetCatalogProductDto[]
+}
+
+export type BudgetCategoryDto = {
+  id: string
+  name: string
 }

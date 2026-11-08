@@ -152,7 +152,8 @@ Usan `zod` para validación de formularios si es necesario.
 Cuando el backend aún no expone un endpoint, el repositorio elige entre mock y API real con un flag de `runtimeConfig.public`, de forma que la UI no cambia al migrar:
 
 - `useClaimMocks` (`NUXT_PUBLIC_USE_CLAIM_MOCKS`): reclamaciones e incidencias, incluidos los comentarios internos.
-- `useBudgetMocks` (`NUXT_PUBLIC_USE_BUDGET_MOCKS`): catálogo, categorías y listado/detalle de presupuestos.
+
+Presupuestos ya no usa mocks: llama siempre al backend real (SPEC 16).
 
 Los mocks viven en `infra/mock/` y se eliminan cuando el backend cubre el endpoint. Los DTOs y commands deben reflejar el contrato real, no el del mock.
 

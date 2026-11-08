@@ -1,5 +1,5 @@
 <template>
-  <dl class="ml-auto w-full max-w-64 space-y-1 text-sm">
+  <dl class="ml-auto w-full max-w-80 space-y-1 text-sm">
     <div class="flex justify-between">
       <dt class="text-muted">{{ t('budgets.summary.linesSubtotal') }}</dt>
       <dd>{{ formatCurrency(summary.linesSubtotal) }}</dd>
@@ -12,9 +12,14 @@
       <dt class="text-muted">{{ t('budgets.summary.taxableBase') }}</dt>
       <dd>{{ formatCurrency(summary.taxableBase) }}</dd>
     </div>
-    <div class="flex justify-between">
-      <dt class="text-muted">{{ t('budgets.summary.vat', { rate: BUDGET_VAT_RATE * 100 }) }}</dt>
-      <dd>{{ formatCurrency(summary.vat) }}</dd>
+    <div v-for="row in summary.vatBreakdown" :key="row.vatRate" class="flex justify-between">
+      <dt class="text-muted">
+        {{ t('budgets.summary.vatRate', { rate: row.vatRate }) }}
+        <span class="text-xs">
+          ({{ t('budgets.summary.vatRateBase', { base: formatCurrency(row.taxableBase) }) }})
+        </span>
+      </dt>
+      <dd>{{ formatCurrency(row.vat) }}</dd>
     </div>
 
     <USeparator class="py-1" />
@@ -30,7 +35,7 @@
 </template>
 
 <script setup lang="ts">
-import { BUDGET_VAT_RATE, type BudgetSummary } from '../../domain'
+import type { BudgetSummary } from '../../domain'
 import { formatCurrency } from '~/modules/shared/utils/currency'
 
 defineProps<{

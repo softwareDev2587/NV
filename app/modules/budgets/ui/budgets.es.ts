@@ -1,7 +1,12 @@
 export default {
-  budget: {
-    notFound: 'El presupuesto no existe'
-  },
+  BUDGET_NOT_FOUND: 'El presupuesto no existe',
+  BUDGET_INVALID: 'Los datos del presupuesto no son válidos. Revísalos e inténtalo de nuevo',
+  BUDGET_CLIENT_NOT_FOUND: 'El cliente seleccionado ya no existe. Elige otro cliente',
+  BUDGET_COMMERCIAL_NOT_FOUND: 'El comercial seleccionado ya no existe. Elige otro comercial',
+  BUDGET_PRODUCT_NOT_QUOTABLE:
+    'Alguno de los productos ya no se puede presupuestar. Elimina las líneas marcadas',
+  BUDGET_BELOW_MINIMUM_PRICE:
+    'Alguna línea queda por debajo del precio mínimo permitido. Corrige las líneas marcadas',
   budgets: {
     list: {
       title: 'Presupuestos',
@@ -11,8 +16,8 @@ export default {
       openingPreview: 'Generando vista previa…',
       status: {
         all: 'Todos los estados',
-        in_progress: 'En vigor',
-        finished: 'Caducado'
+        active: 'En vigor',
+        expired: 'Caducado'
       },
       columns: {
         number: 'Nº presupuesto',
@@ -33,9 +38,6 @@ export default {
       client: 'Cliente',
       clientPlaceholder: 'Selecciona un cliente',
       clientSearchPlaceholder: 'Buscar cliente...',
-      pendingClient: 'Pendiente de alta (a mi nombre)',
-      pendingTag: 'Pendiente de alta',
-      clearClient: 'Quitar cliente',
       commercial: 'Comercial',
       commercialPlaceholder: 'Selecciona un comercial',
       commercialSearchPlaceholder: 'Buscar comercial…',
@@ -48,7 +50,6 @@ export default {
       title: 'Catálogo',
       searchPlaceholder: 'Buscar producto...',
       allCategories: 'Todas las categorías',
-      noCategory: 'Sin categoría',
       empty: 'No hay productos que coincidan con la búsqueda',
       add: 'Añadir al presupuesto',
       added: 'Añadido al presupuesto'
@@ -66,7 +67,6 @@ export default {
       columns: {
         product: 'Producto',
         quantity: 'Cant.',
-        packaging: 'Empaquetado',
         price: 'Precio',
         erpDiscount: 'Dto ERP %',
         discountPercent: 'Dto %',
@@ -77,6 +77,7 @@ export default {
       rateTag: 'T',
       freeTag: 'Libre',
       belowMinimum: 'Precio por debajo del mínimo permitido',
+      notQuotable: 'Este producto ya no se puede presupuestar',
       remove: 'Eliminar línea'
     },
     linePrices: {
@@ -97,14 +98,23 @@ export default {
       linesSubtotal: 'Subtotal líneas',
       generalDiscount: 'Dto. general',
       taxableBase: 'Base imponible',
-      vat: 'IVA ({rate}%)',
+      vat: 'IVA',
+      vatRate: 'IVA {rate}%',
+      vatRateBase: 'sobre {base}',
       total: 'Total'
     },
     errorsAlert: {
       belowMinimum: '{count} línea(s) por debajo del precio mínimo permitido',
       description: 'No se puede descargar ni enviar el presupuesto hasta corregirlas'
     },
+    saved: {
+      title: 'Presupuesto {number}',
+      description: 'Guardado. El formulario queda en solo lectura.',
+      newBudget: 'Nuevo presupuesto'
+    },
     export: {
+      save: 'Guardar',
+      saved: 'Presupuesto {number} guardado',
       view: 'Ver',
       email: 'Email',
       pdf: 'PDF',
@@ -115,7 +125,8 @@ export default {
         noLines: 'Añade productos al presupuesto para poder exportarlo',
         hasErrors: 'Corrige los errores del presupuesto para poder exportarlo',
         noClient: 'Selecciona un cliente para poder exportar el presupuesto',
-        noCommercial: 'Selecciona un comercial para poder exportar el presupuesto'
+        noCommercial: 'Selecciona un comercial para poder exportar el presupuesto',
+        notSaved: 'Guarda el presupuesto para poder verlo, enviarlo o descargarlo'
       },
       compactSummary: {
         subtotal: 'Subtotal',

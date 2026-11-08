@@ -1,4 +1,5 @@
 export * from './budgetCatalogRepository'
 export * from './budgetsRepository'
+export * from './command'
 export * from './dto'
 export * from './queries'

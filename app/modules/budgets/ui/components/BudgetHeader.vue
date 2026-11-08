@@ -5,40 +5,20 @@
     >
       <UFormField :ui="fieldUi">
         <template #label>
-          <span class="flex items-center gap-2 whitespace-nowrap">
-            <span>{{ t('budgets.header.client') }} <span class="text-error">*</span></span>
-            <UBadge
-              v-if="client?.type === 'pending'"
-              color="warning"
-              variant="subtle"
-              size="sm"
-              icon="i-lucide-user-round-plus"
-            >
-              {{ t('budgets.header.pendingTag') }}
-              <UButton
-                icon="i-lucide-x"
-                color="warning"
-                variant="link"
-                size="xs"
-                class="p-0"
-                :aria-label="t('budgets.header.clearClient')"
-                @click="client = null"
-              />
-            </UBadge>
-          </span>
+          <span>{{ t('budgets.header.client') }} <span class="text-error">*</span></span>
         </template>
-        <BudgetClientSelect v-model="client" />
+        <BudgetClientSelect v-model="client" :disabled="readonly" />
       </UFormField>
 
       <UFormField :ui="fieldUi">
         <template #label>
           <span>{{ t('budgets.header.commercial') }} <span class="text-error">*</span></span>
         </template>
-        <BudgetCommercialSelect v-model="commercial" />
+        <BudgetCommercialSelect v-model="commercial" :disabled="readonly" />
       </UFormField>
 
       <UFormField :label="t('budgets.header.date')" :ui="fieldUi">
-        <UInput v-model="date" type="date" class="w-full" />
+        <UInput v-model="date" type="date" class="w-full" :disabled="readonly" />
       </UFormField>
 
       <UFormField :label="t('budgets.header.validUntil')" :ui="fieldUi">
@@ -50,6 +30,7 @@
           v-model="attention"
           :placeholder="t('budgets.header.attentionPlaceholder')"
           class="w-full"
+          :disabled="readonly"
         />
       </UFormField>
     </div>
@@ -62,6 +43,7 @@ import { formatInputDate } from '~/modules/shared/utils/date'
 
 defineProps<{
   validUntil: string
+  readonly?: boolean
 }>()
 
 const client = defineModel<BudgetClientOption | null>('client', { required: true })

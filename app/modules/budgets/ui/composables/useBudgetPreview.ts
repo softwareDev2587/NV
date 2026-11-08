@@ -21,7 +21,7 @@ export const useBudgetPreview = () => {
     loadingBudgetId.value = budgetId
     try {
       const detail = await repository.getBudget(budgetId)
-      const document = buildBudgetDocumentFromDetail(detail, t('budgets.header.pendingTag'))
+      const document = buildBudgetDocumentFromDetail(detail, t('budgets.list.pendingClient'))
       // Si falla la generación, useBudgetPdf ya muestra el toast y devuelve null.
       const blob = await generateBlob(document)
       if (!blob) return

@@ -19,14 +19,13 @@ import { formatInputDate } from '~/modules/shared/utils/date'
 type BudgetPdfColumn =
   | 'product'
   | 'quantity'
-  | 'packaging'
   | 'price'
   | 'erpDiscount'
   | 'discountPercent'
   | 'discountAmount'
   | 'subtotal'
 
-type BudgetPdfSummaryRow = 'linesSubtotal' | 'generalDiscount' | 'taxableBase' | 'vat' | 'total'
+type BudgetPdfSummaryRow = 'linesSubtotal' | 'generalDiscount' | 'taxableBase' | 'total'
 
 export type BudgetPdfTexts = {
   number: string
@@ -36,7 +35,10 @@ export type BudgetPdfTexts = {
   validUntil: string
   attention: string
   columns: Record<BudgetPdfColumn, string>
-  summary: Record<BudgetPdfSummaryRow, string>
+  summary: Record<BudgetPdfSummaryRow, string> & {
+    // Fila de IVA de un tipo: recibe el % y la base ya formateada
+    vat: (rate: number, base: string) => string
+  }
 }
 
 const formatNumber = (value: number) =>
@@ -72,7 +74,6 @@ const buildInfoRows = (document: BudgetDocument, texts: BudgetPdfTexts): TableCe
 const buildLineRow = (line: BudgetDocumentLine): TableCell[] => [
   { text: line.description },
   { text: String(line.quantity), alignment: 'right' },
-  { text: line.packaging, color: BUDGET_PDF_MUTED_COLOR },
   { text: formatCurrency(line.price), alignment: 'right' },
   { text: formatNumber(line.erpDiscountPercent), alignment: 'right' },
   { text: formatNumber(line.discountPercent), alignment: 'right' },
@@ -92,7 +93,6 @@ const buildLinesTable = (document: BudgetDocument, texts: BudgetPdfTexts): Conte
   const header: TableCell[] = [
     headerCell(columns.product),
     headerCell(columns.quantity, 'right'),
-    headerCell(columns.packaging),
     headerCell(columns.price, 'right'),
     headerCell(columns.erpDiscount, 'right'),
     headerCell(columns.discountPercent, 'right'),
@@ -104,7 +104,7 @@ const buildLinesTable = (document: BudgetDocument, texts: BudgetPdfTexts): Conte
     table: {
       headerRows: 1,
       dontBreakRows: true,
-      widths: ['*', 'auto', 'auto', 'auto', 'auto', 'auto', 'auto', 'auto'],
+      widths: ['*', 'auto', 'auto', 'auto', 'auto', 'auto', 'auto'],
       body: [header, ...document.lines.map(buildLineRow)]
     },
     layout: LINES_TABLE_LAYOUT
@@ -117,7 +117,10 @@ const buildSummary = (document: BudgetDocument, texts: BudgetPdfTexts): Content 
   if (summary.generalDiscount > 0) {
     rows.push([texts.summary.generalDiscount, -summary.generalDiscount])
   }
-  rows.push([texts.summary.taxableBase, summary.taxableBase], [texts.summary.vat, summary.vat])
+  rows.push([texts.summary.taxableBase, summary.taxableBase])
+  summary.vatBreakdown.forEach((row) =>
+    rows.push([texts.summary.vat(row.vatRate, formatCurrency(row.taxableBase)), row.vat])
+  )
 
   const body: TableCell[][] = rows.map(([label, value]) => [
     { text: label, color: BUDGET_PDF_MUTED_COLOR },

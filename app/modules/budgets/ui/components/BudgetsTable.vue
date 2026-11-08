@@ -95,13 +95,13 @@ const currentPage = computed({
 
 const statusOptions = computed(() => [
   { label: t('budgets.list.status.all'), value: 'all' },
-  { label: t('budgets.list.status.in_progress'), value: 'in_progress' },
-  { label: t('budgets.list.status.finished'), value: 'finished' }
+  { label: t('budgets.list.status.active'), value: 'active' },
+  { label: t('budgets.list.status.expired'), value: 'expired' }
 ])
 
 const STATUS_COLORS: Record<BudgetStatus, 'success' | 'neutral'> = {
-  in_progress: 'success',
-  finished: 'neutral'
+  active: 'success',
+  expired: 'neutral'
 }
 
 const columns = computed<TableColumn<BudgetListItem>[]>(() => [
