@@ -11,7 +11,7 @@
 | --- | --- |
 | Editar usuario | Se **arregla**, no se quita: la funcionalidad existe (modal + `PUT /user/:id`) pero el archivo se llama `UsersEditUsermodal.vue` (minúscula) y Nuxt no resuelve `UsersEditUserModal`. |
 | Dashboard `/` | Se **elimina** la página. `/` redirige a la primera página disponible según rol. El cierre de sesión ya existe en la barra lateral. |
-| Pie de tabla | Total de registros + paginador + campo «Ir a página». **Sin** selector de filas por página. |
+| Pie de tabla | Tramo y total de registros destacado + paginador con extremos + selector de registros por página (10/25/50/100) + campo «Ir a [n] página». Rediseñado en la iteración 2 (ver «Iteración 2»). |
 | Limpiar filtros | Solo en las 7 tablas paginadas. Maps y modales quedan fuera. |
 
 ## Scope
@@ -98,10 +98,18 @@
 ## Acceptance criteria
 
 - [ ] El login muestra «Gestión interna avanzada» con una letra un escalón más pequeña y sin desbordar a 1024 px.
-- [ ] Las 7 tablas muestran «N registros» al pie; con varias páginas aparecen paginador y «Ir a página»; escribir `33` + Enter salta a la página 33 (o a la última si hay menos); un valor inválido no cambia la página.
+- [ ] Las 7 tablas muestran «11 - 20 de **N** registros» al pie; con más de 10 registros aparece el selector de registros por página y con varias páginas, el paginador y «Ir a [n] página»; escribir `33` + Enter salta a la página 33 (o a la última si hay menos); un valor inválido no cambia la página.
 - [ ] El botón de editar de `/users` abre el modal con los datos del usuario y guarda correctamente.
 - [ ] Entrar en `/` con `admin` o `commercial` lleva a `/clients`; con `coordinator` o `read_only`, a `/maps`. No existe la página de dashboard y no hay bucles de redirección.
 - [ ] En cada tabla solo el primer filtro de texto tiene lupa; las tablas con un solo campo lo muestran en ese campo.
 - [ ] «Limpiar filtros» está desactivado sin filtros, muestra el nº correcto de filtros aplicados y al pulsarlo restablece filtros y página.
 - [ ] El catálogo de `/budgets/new` tiene un botón de icono para limpiar filtros, desactivado sin filtros.
 - [ ] El aviso de `/budgets/new` aparece encima de los botones, a la derecha, con fondo de aviso y contraste suficiente.
+
+## Iteración 2 — Pulido del pie de tabla y botones
+
+- **Pie de tabla (`TablePagination`):** «11 - 20 de **41.592** registros» con el total en negrita y mayor tamaño; paginador con primera y última página y puntos suspensivos (`show-edges`, `sibling-count=1`, variante fantasma con la activa en contorno); `USelect` «10 / página» con 10, 25, 50 y 100 (si el servidor devuelve otro límite, se añade a la lista); campo «Ir a [n] página». El selector aparece con más de 10 registros; paginador y salto, con más de una página.
+- **Cambio de límite:** emite `update:limit`; cada página fija `limit`, vuelve a la página 1 y recarga. El límite que devuelve el servidor sigue mandando (los composables lo releen de `pagination.limit`). El máximo de 100 coincide con el contrato de incidencias; en el resto de listados queda por confirmar con backend.
+- **«Limpiar filtros» de las tablas:** `color="primary"` y `variant="soft"` (fondo claro, sin llegar a botón sólido).
+- **Catálogo de presupuestos:** el botón de icono pasa a `variant="outline"` para que se note que es un botón.
+- **Texto:** «Añade productos al presupuesto para poder exportarlo o guardarlo» (`budgets.export.blocked.noLines`).

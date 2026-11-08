@@ -5,7 +5,7 @@
       <UButton
         icon="i-lucide-filter-x"
         color="neutral"
-        variant="ghost"
+        variant="outline"
         size="sm"
         :disabled="activeFilters === 0"
         :aria-label="t('budgets.catalog.clearFilters')"

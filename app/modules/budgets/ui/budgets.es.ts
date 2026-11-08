@@ -123,7 +123,7 @@ export default {
       close: 'Cerrar',
       previewTitle: 'Vista previa del presupuesto',
       blocked: {
-        noLines: 'Añade productos al presupuesto para poder exportarlo',
+        noLines: 'Añade productos al presupuesto para poder exportarlo o guardarlo',
         hasErrors: 'Corrige los errores del presupuesto para poder exportarlo',
         noClient: 'Selecciona un cliente para poder exportar el presupuesto',
         noCommercial: 'Selecciona un comercial para poder exportar el presupuesto',

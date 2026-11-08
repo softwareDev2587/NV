@@ -149,7 +149,7 @@ Usan `zod` para validación de formularios si es necesario.
 
 ### 3.1 Tablas y filtros compartidos
 
-Las tablas paginadas usan los componentes de `shared`: `TablePagination` (total de registros, paginador y campo «Ir a página») y `ClearFiltersButton` (botón con el número de filtros aplicados, desactivado sin filtros; se apoya en `countActiveFilters` de `shared/utils/filters.ts`). La lupa solo va en el primer filtro de cada tabla. La raíz `/` no tiene contenido: redirige a `getHomePath(role)` (`/clients` para `admin` y `commercial`, `/maps` para el resto).
+Las tablas paginadas usan los componentes de `shared`: `TablePagination` (tramo y total de registros, paginador, selector de registros por página y campo «Ir a página»; emite `update:page` y `update:limit`) y `ClearFiltersButton` (botón con el número de filtros aplicados, desactivado sin filtros; se apoya en `countActiveFilters` de `shared/utils/filters.ts`). La lupa solo va en el primer filtro de cada tabla. La raíz `/` no tiene contenido: redirige a `getHomePath(role)` (`/clients` para `admin` y `commercial`, `/maps` para el resto).
 
 ### 4. Mocks de backend
 
