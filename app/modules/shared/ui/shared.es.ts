@@ -9,6 +9,15 @@ export default {
     commercialManagement: 'Gestión Comercial',
     aiChat: 'Chat IA'
   },
+  tablePagination: {
+    total: '{n} registro | {n} registros',
+    goToPage: 'Ir a página',
+    goToPageOf: 'de {total}'
+  },
+  clearFilters: {
+    label: 'Limpiar filtros',
+    badge: '{n} filtros aplicados'
+  },
   validation: {
     required: 'Este campo es obligatorio',
     email: 'Debe ser un email válido',
