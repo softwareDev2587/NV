@@ -1,11 +1,11 @@
 <template>
   <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 pt-1">
-    <p class="text-muted text-sm" role="status">
-      <template v-if="total > 0">{{ range }} {{ t('tablePagination.of') }} </template>
+    <p class="text-muted flex items-baseline gap-1.5 text-sm" role="status">
+      <span v-if="total > 0">{{ range }} {{ t('tablePagination.of') }}</span>
       <span class="text-highlighted text-base font-semibold tabular-nums">
         {{ formatNumber(total) }}
       </span>
-      {{ t('tablePagination.records', total) }}
+      <span>{{ t('tablePagination.records', total) }}</span>
     </p>
 
     <div v-if="total > PAGE_SIZES[0]" class="flex flex-wrap items-center gap-x-4 gap-y-2">
