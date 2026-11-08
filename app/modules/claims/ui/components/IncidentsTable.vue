@@ -22,6 +22,7 @@
       :aria-pressed="onlyPending"
       @click="togglePending"
     />
+    <ClearFiltersButton :count="activeFilters" @click="clearFilters" />
   </div>
 
   <UTable
@@ -34,24 +35,23 @@
     @select="onSelect"
   />
 
-  <div v-if="total > limit" class="flex justify-end">
-    <UPagination
-      v-model="currentPage"
-      :page-count="limit"
-      :total="total"
-      @update:page="(p) => emit('update:page', p)"
-    />
-  </div>
+  <TablePagination
+    :page="page"
+    :limit="limit"
+    :total="total"
+    @update:page="(p) => emit('update:page', p)"
+  />
 </template>
 
 <script setup lang="ts">
+import { countActiveFilters } from '~/modules/shared/utils/filters'
 import { h, resolveComponent, computed } from 'vue'
 import type { TableColumn, TableRow } from '@nuxt/ui'
 import type { Incident, IncidentStatus } from '~/modules/claims/domain'
 import { formatDate } from '~/modules/shared/utils/date'
 import IncidentStatusBadge from './IncidentStatusBadge.vue'
 
-const props = defineProps<{
+defineProps<{
   incidents: Incident[]
   loading: boolean
   page: number
@@ -67,13 +67,15 @@ const emit = defineEmits<{
 }>()
 
 const { t } = useI18n()
+
+const activeFilters = computed(() => countActiveFilters([client.value, status.value]))
+
+const clearFilters = () => {
+  client.value = ''
+  status.value = 'all'
+}
 const UAvatar = resolveComponent('UAvatar')
 const NuxtLink = resolveComponent('NuxtLink')
-
-const currentPage = computed({
-  get: () => props.page,
-  set: (value) => emit('update:page', value)
-})
 
 const statusOptions = computed(() => [
   { label: t('claims.incidents.filters.allStatuses'), value: 'all' },

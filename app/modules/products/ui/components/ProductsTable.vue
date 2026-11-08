@@ -14,21 +14,26 @@
     />
     <UInput v-model="format" :placeholder="t('productsTable.format')" class="w-32" />
     <UInput v-model="formatTPV" :placeholder="t('productsTable.formatTPV')" class="w-36" />
+    <ClearFiltersButton :count="activeFilters" @click="clearFilters" />
   </div>
 
   <UTable size="sm" :loading="loading" :data="products" :columns="columns" class="w-full" />
 
-  <div class="flex justify-end">
-    <UPagination v-model:page="currentPage" :items-per-page="limit" :total="total" />
-  </div>
+  <TablePagination
+    :page="page"
+    :limit="limit"
+    :total="total"
+    @update:page="(p) => emit('update:page', p)"
+  />
 </template>
 
 <script setup lang="ts">
+import { countActiveFilters } from '~/modules/shared/utils/filters'
 import { computed, h } from 'vue'
 import type { TableColumn } from '@nuxt/ui'
 import type { Product } from '~/modules/products/domain'
 
-const props = defineProps<{
+defineProps<{
   products: Product[]
   loading: boolean
   page: number
@@ -48,10 +53,23 @@ const emit = defineEmits<{
 
 const { t } = useI18n()
 
-const currentPage = computed({
-  get: () => props.page,
-  set: (value) => emit('update:page', value)
-})
+const activeFilters = computed(() =>
+  countActiveFilters([
+    reference.value,
+    description.value,
+    shortDescription.value,
+    format.value,
+    formatTPV.value
+  ])
+)
+
+const clearFilters = () => {
+  reference.value = ''
+  description.value = ''
+  shortDescription.value = ''
+  format.value = ''
+  formatTPV.value = ''
+}
 
 const displayText = (value: string | null) => value?.trim() || '-'
 const displayNumber = (value: number | null) => value?.toString() ?? '-'

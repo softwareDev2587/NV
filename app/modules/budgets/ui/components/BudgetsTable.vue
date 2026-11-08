@@ -13,6 +13,7 @@
       value-key="value"
       class="w-48"
     />
+    <ClearFiltersButton :count="activeFilters" @click="clearFilters" />
   </div>
 
   <p v-if="openingId" class="sr-only" role="status">{{ t('budgets.list.openingPreview') }}</p>
@@ -33,17 +34,16 @@
     </template>
   </UTable>
 
-  <div class="flex justify-end">
-    <UPagination
-      v-model="currentPage"
-      :page-count="limit"
-      :total="total"
-      @update:page="(p) => emit('update:page', p)"
-    />
-  </div>
+  <TablePagination
+    :page="page"
+    :limit="limit"
+    :total="total"
+    @update:page="(p) => emit('update:page', p)"
+  />
 </template>
 
 <script setup lang="ts">
+import { countActiveFilters } from '~/modules/shared/utils/filters'
 import { h, resolveComponent, computed } from 'vue'
 import type { TableColumn } from '@nuxt/ui'
 import type { BudgetListItem, BudgetStatus } from '~/modules/budgets/domain'
@@ -68,6 +68,13 @@ const emit = defineEmits<{
 }>()
 
 const { t } = useI18n()
+
+const activeFilters = computed(() => countActiveFilters([inputSearch.value, statusFilter.value]))
+
+const clearFilters = () => {
+  inputSearch.value = ''
+  statusFilter.value = 'all'
+}
 const UBadge = resolveComponent('UBadge')
 const UIcon = resolveComponent('UIcon')
 
@@ -87,11 +94,6 @@ const tableMeta = computed(() => ({
     }
   }
 }))
-
-const currentPage = computed({
-  get: () => props.page,
-  set: (value) => emit('update:page', value)
-})
 
 const statusOptions = computed(() => [
   { label: t('budgets.list.status.all'), value: 'all' },

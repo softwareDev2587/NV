@@ -4,7 +4,9 @@
     color="neutral"
     variant="outline"
     :disabled="count === 0"
-    :aria-label="count ? `${t('clearFilters.label')} (${t('clearFilters.badge', { n: count })})` : undefined"
+    :aria-label="
+      count ? `${t('clearFilters.label')} (${t('clearFilters.badge', { n: count })})` : undefined
+    "
     @click="emit('clear')"
   >
     {{ t('clearFilters.label') }}

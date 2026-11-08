@@ -20,21 +20,21 @@
       value-key="value"
       class="w-48"
     />
+    <ClearFiltersButton :count="activeFilters" @click="clearFilters" />
   </div>
 
   <UTable size="sm" :loading="loading" :data="users" :columns="columns" class="w-full" />
 
-  <div v-if="total > limit" class="flex justify-end">
-    <UPagination
-      v-model="currentPage"
-      :page-count="limit"
-      :total="total"
-      @update:page="(p) => emit('update:page', p)"
-    />
-  </div>
+  <TablePagination
+    :page="page"
+    :limit="limit"
+    :total="total"
+    @update:page="(p) => emit('update:page', p)"
+  />
 </template>
 
 <script setup lang="ts">
+import { countActiveFilters } from '~/modules/shared/utils/filters'
 import { h, resolveComponent, computed } from 'vue'
 import type { TableColumn } from '@nuxt/ui'
 import type { User, UserRole } from '~/modules/users/domain'
@@ -59,14 +59,19 @@ const emit = defineEmits<{
 }>()
 
 const { t } = useI18n()
+
+const activeFilters = computed(() =>
+  countActiveFilters([inputSearch.value, roleFilter.value, statusFilter.value])
+)
+
+const clearFilters = () => {
+  inputSearch.value = ''
+  roleFilter.value = 'all'
+  statusFilter.value = 'all'
+}
 const UBadge = resolveComponent('UBadge')
 const UButton = resolveComponent('UButton')
 const UAvatar = resolveComponent('UAvatar')
-
-const currentPage = computed({
-  get: () => props.page,
-  set: (value) => emit('update:page', value)
-})
 
 const roleOptions = computed(() => [
   { label: t('usersTable.filters.allRoles'), value: 'all' },

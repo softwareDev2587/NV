@@ -12,7 +12,7 @@ export const useClients = () => {
   const loading = ref(false)
   const repository = clientsRepository()
 
-  const filters = reactive({
+  const emptyFilters = () => ({
     idClient: '',
     name: '',
     businessName: '',
@@ -24,6 +24,10 @@ export const useClients = () => {
     postalCode: '',
     countryName: ''
   })
+
+  const filters = reactive(emptyFilters())
+
+  const clearFilters = () => Object.assign(filters, emptyFilters())
 
   const buildQuery = (): ClientsQuery => {
     const query: ClientsQuery = {
@@ -75,6 +79,7 @@ export const useClients = () => {
     limit,
     loading,
     filters,
+    clearFilters,
     fetchClients
   }
 }

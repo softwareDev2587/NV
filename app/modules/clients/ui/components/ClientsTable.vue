@@ -2,18 +2,14 @@
   <div class="flex flex-wrap items-center gap-2">
     <UInput
       v-model="filters.idClient"
+      icon="i-lucide-search"
       type="number"
       min="1"
       step="1"
       :placeholder="t('clientsTable.idClient')"
       class="w-28"
     />
-    <UInput
-      v-model="filters.name"
-      icon="i-lucide-search"
-      :placeholder="t('clientsTable.name')"
-      class="w-44"
-    />
+    <UInput v-model="filters.name" :placeholder="t('clientsTable.name')" class="w-44" />
     <UInput
       v-model="filters.businessName"
       :placeholder="t('clientsTable.businessName')"
@@ -34,21 +30,21 @@
       :placeholder="t('clientsTable.countryName')"
       class="w-36"
     />
+    <ClearFiltersButton :count="activeFilters" @click="clearFilters" />
   </div>
 
   <UTable size="sm" :loading="loading" :data="clients" :columns="columns" class="w-full" />
 
-  <div class="flex justify-end">
-    <UPagination
-      v-model="currentPage"
-      :page-count="limit"
-      :total="total"
-      @update:page="(p) => emit('update:page', p)"
-    />
-  </div>
+  <TablePagination
+    :page="page"
+    :limit="limit"
+    :total="total"
+    @update:page="(p) => emit('update:page', p)"
+  />
 </template>
 
 <script setup lang="ts">
+import { countActiveFilters } from '~/modules/shared/utils/filters'
 import { h, computed } from 'vue'
 import type { TableColumn } from '@nuxt/ui'
 import type { Client } from '~/modules/clients/domain'
@@ -75,16 +71,16 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   (e: 'update:page', value: number): void
+  (e: 'clear:filters'): void
 }>()
 
 const { t } = useI18n()
 
-const filters = computed(() => props.filters)
+const activeFilters = computed(() => countActiveFilters(Object.values(props.filters)))
 
-const currentPage = computed({
-  get: () => props.page,
-  set: (value) => emit('update:page', value)
-})
+const clearFilters = () => emit('clear:filters')
+
+const filters = computed(() => props.filters)
 
 const columns = computed<TableColumn<Client>[]>(() => [
   {
