@@ -10,9 +10,13 @@ export default {
     aiChat: 'Chat IA'
   },
   tablePagination: {
-    total: '{n} registro | {n} registros',
+    of: 'de',
+    records: 'registro | registros',
+    pageSize: '{n} / página',
+    pageSizeLabel: 'Registros por página',
+    goTo: 'Ir a',
     goToPage: 'Ir a página',
-    goToPageOf: 'de {total}'
+    pageSuffix: 'página'
   },
   clearFilters: {
     label: 'Limpiar filtros',

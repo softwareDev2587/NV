@@ -24,6 +24,7 @@
     :limit="limit"
     :total="total"
     @update:page="(p) => emit('update:page', p)"
+    @update:limit="(l) => emit('update:limit', l)"
   />
 </template>
 
@@ -48,7 +49,7 @@ const format = defineModel<string>('format', { required: true })
 const formatTPV = defineModel<string>('formatTPV', { required: true })
 
 const emit = defineEmits<{
-  (e: 'update:page', value: number): void
+  (e: 'update:page' | 'update:limit', value: number): void
 }>()
 
 const { t } = useI18n()

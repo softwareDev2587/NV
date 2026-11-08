@@ -19,6 +19,13 @@
               fetchClients()
             }
           "
+          @update:limit="
+            (l) => {
+              limit = l
+              page = 1
+              fetchClients()
+            }
+          "
         />
       </template>
     </UDashboardPanel>

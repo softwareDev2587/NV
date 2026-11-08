@@ -1,8 +1,8 @@
 <template>
   <UButton
     icon="i-lucide-filter-x"
-    color="neutral"
-    variant="outline"
+    color="primary"
+    variant="soft"
     :disabled="count === 0"
     :aria-label="
       count ? `${t('clearFilters.label')} (${t('clearFilters.badge', { n: count })})` : undefined

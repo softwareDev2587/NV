@@ -23,6 +23,7 @@
     :limit="limit"
     :total="total"
     @update:page="(p) => emit('update:page', p)"
+    @update:limit="(l) => emit('update:limit', l)"
   />
 </template>
 
@@ -46,7 +47,7 @@ const inputSearch = defineModel<string>('q')
 const statusFilter = defineModel<string>('statusFilter')
 
 const emit = defineEmits<{
-  (e: 'update:page', value: number): void
+  (e: 'update:page' | 'update:limit', value: number): void
   (e: 'select:place', place: CommercialPlace): void
 }>()
 

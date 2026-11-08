@@ -21,6 +21,13 @@
               fetchPlaces()
             }
           "
+          @update:limit="
+            (l) => {
+              limit = l
+              page = 1
+              fetchPlaces()
+            }
+          "
           @select:place="goToDetail"
         />
       </template>

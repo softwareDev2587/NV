@@ -40,6 +40,7 @@
     :limit="limit"
     :total="total"
     @update:page="(p) => emit('update:page', p)"
+    @update:limit="(l) => emit('update:limit', l)"
   />
 </template>
 
@@ -70,7 +71,7 @@ const props = defineProps<{
 }>()
 
 const emit = defineEmits<{
-  (e: 'update:page', value: number): void
+  (e: 'update:page' | 'update:limit', value: number): void
   (e: 'clear:filters'): void
 }>()
 

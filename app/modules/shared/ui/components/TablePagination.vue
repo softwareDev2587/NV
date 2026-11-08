@@ -1,14 +1,36 @@
 <template>
-  <div class="flex flex-wrap items-center justify-between gap-3">
+  <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 pt-1">
     <p class="text-muted text-sm" role="status">
-      {{ t('tablePagination.total', { n: formatNumber(total) }, total) }}
+      <template v-if="total > 0">{{ range }} {{ t('tablePagination.of') }} </template>
+      <span class="text-highlighted text-base font-semibold tabular-nums">
+        {{ formatNumber(total) }}
+      </span>
+      {{ t('tablePagination.records', total) }}
     </p>
 
-    <div v-if="totalPages > 1" class="flex flex-wrap items-center gap-4">
-      <UPagination v-model:page="currentPage" :items-per-page="limit" :total="total" />
+    <div v-if="total > PAGE_SIZES[0]" class="flex flex-wrap items-center gap-x-4 gap-y-2">
+      <UPagination
+        v-if="totalPages > 1"
+        v-model:page="currentPage"
+        :items-per-page="limit"
+        :total="total"
+        :sibling-count="1"
+        show-edges
+        variant="ghost"
+        active-variant="outline"
+      />
 
-      <label class="text-muted flex items-center gap-2 text-sm">
-        {{ t('tablePagination.goToPage') }}
+      <USelect
+        :model-value="limit"
+        :items="pageSizeOptions"
+        value-key="value"
+        class="w-36"
+        :aria-label="t('tablePagination.pageSizeLabel')"
+        @update:model-value="(value) => emit('update:limit', Number(value))"
+      />
+
+      <label v-if="totalPages > 1" class="text-muted flex items-center gap-2 text-sm">
+        {{ t('tablePagination.goTo') }}
         <UInput
           v-model="pageInput"
           type="number"
@@ -16,13 +38,12 @@
           min="1"
           :max="totalPages"
           step="1"
-          size="sm"
           class="w-20"
           :aria-label="t('tablePagination.goToPage')"
           @keydown.enter.prevent="goToPage"
           @blur="goToPage"
         />
-        {{ t('tablePagination.goToPageOf', { total: totalPages }) }}
+        {{ t('tablePagination.pageSuffix') }}
       </label>
     </div>
   </div>
@@ -31,6 +52,8 @@
 <script setup lang="ts">
 import { formatNumber } from '~/modules/shared/utils/number'
 
+const PAGE_SIZES = [10, 25, 50, 100]
+
 const props = defineProps<{
   page: number
   limit: number
@@ -38,7 +61,7 @@ const props = defineProps<{
 }>()
 
 const emit = defineEmits<{
-  (e: 'update:page', value: number): void
+  (e: 'update:page' | 'update:limit', value: number): void
 }>()
 
 const { t } = useI18n()
@@ -49,6 +72,20 @@ const currentPage = computed({
   get: () => props.page,
   set: (value) => emit('update:page', value)
 })
+
+// Tramo visible: «11 - 20»
+const range = computed(() => {
+  const from = (props.page - 1) * props.limit + 1
+  const to = Math.min(props.page * props.limit, props.total)
+  return `${formatNumber(from)} - ${formatNumber(to)}`
+})
+
+// Si el servidor devuelve un límite fuera de la lista, se añade para que el select lo muestre
+const pageSizeOptions = computed(() =>
+  [...new Set([...PAGE_SIZES, props.limit])]
+    .sort((a, b) => a - b)
+    .map((size) => ({ label: t('tablePagination.pageSize', { n: size }), value: size }))
+)
 
 const pageInput = ref('')
 
