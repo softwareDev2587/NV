@@ -37,6 +37,27 @@
       <UTooltip :text="blockMessage" :disabled="!blockReason">
         <div class="flex shrink-0 items-center gap-2">
           <UButton
+            v-if="saved"
+            icon="i-lucide-file-plus"
+            :aria-label="t('budgets.saved.newBudget')"
+            color="neutral"
+            variant="outline"
+            @click="emit('new')"
+          >
+            <span class="hidden sm:inline">{{ t('budgets.saved.newBudget') }}</span>
+          </UButton>
+          <UButton
+            v-else
+            icon="i-lucide-save"
+            :aria-label="t('budgets.export.save')"
+            :aria-describedby="saveBlocked ? 'budget-export-block-reason' : undefined"
+            :disabled="saveBlocked"
+            :loading="saving"
+            @click="emit('save')"
+          >
+            <span class="hidden sm:inline">{{ t('budgets.export.save') }}</span>
+          </UButton>
+          <UButton
             icon="i-lucide-eye"
             :aria-label="t('budgets.export.view')"
             color="neutral"
@@ -86,9 +107,13 @@ const props = defineProps<{
   hasErrors: boolean
   blockReason: BudgetExportBlockReason | null
   loadingAction: BudgetPdfAction | null
+  saving: boolean
+  saved: boolean
 }>()
 
 const emit = defineEmits<{
+  save: []
+  new: []
   view: []
   email: []
   download: []
@@ -104,6 +129,11 @@ const compactItems = computed(() => [
 
 const blockMessage = computed(() =>
   props.blockReason ? t(`budgets.export.blocked.${props.blockReason}`) : ''
+)
+
+// 'notSaved' solo bloquea Ver, Email y PDF; Guardar se bloquea por el resto de motivos.
+const saveBlocked = computed(
+  () => (!!props.blockReason && props.blockReason !== 'notSaved') || props.saving
 )
 
 // Mientras se genera un PDF, el resto de acciones también se bloquean.

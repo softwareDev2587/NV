@@ -1,16 +1,9 @@
 import type { BudgetDetail } from './Budget'
-import type { BudgetClientOption } from './BudgetClientOption'
-import type { BudgetLine } from './BudgetLine'
-import {
-  calculateBudgetTotals,
-  calculateLineSubtotal,
-  type BudgetSummary
-} from './budgetCalculations'
+import type { BudgetSummary } from './budgetCalculations'
 
 export type BudgetDocumentLine = {
   description: string
   quantity: number
-  packaging: string
   price: number
   erpDiscountPercent: number
   discountPercent: number
@@ -20,84 +13,43 @@ export type BudgetDocumentLine = {
 
 // Instantánea del presupuesto lista para exportar. No depende de pdfmake ni de Nuxt.
 export type BudgetDocument = {
-  number: string | null // null desde el formulario: el presupuesto aún no se guarda
+  number: string
   clientName: string
-  commercialName: string | null // null hasta que el formulario tenga comercial (SPEC 09)
+  commercialName: string
   date: string // 'YYYY-MM-DD'
   validUntil: string // 'YYYY-MM-DD'
   attention: string | null // null → la fila de contacto no se pinta
   lines: BudgetDocumentLine[]
   summary: Pick<
     BudgetSummary,
-    'linesSubtotal' | 'generalDiscount' | 'taxableBase' | 'vat' | 'total'
+    'linesSubtotal' | 'generalDiscount' | 'taxableBase' | 'vat' | 'total' | 'vatBreakdown'
   >
 }
 
-export type BuildBudgetDocumentInput = {
-  client: BudgetClientOption
-  pendingClientName: string
-  date: string
-  validUntil: string
-  attention: string
-  lines: BudgetLine[]
-  summary: BudgetSummary
-  number?: string | null
-  commercialName?: string | null
-}
-
-export const buildBudgetDocument = (input: BuildBudgetDocumentInput): BudgetDocument => {
-  const { linesSubtotal, generalDiscount, taxableBase, vat, total } = input.summary
-
-  return {
-    number: input.number ?? null,
-    clientName: input.client.type === 'client' ? input.client.client.name : input.pendingClientName,
-    commercialName: input.commercialName ?? null,
-    date: input.date,
-    validUntil: input.validUntil,
-    attention: input.attention.trim() || null,
-    lines: input.lines.map((line) => ({
-      description: line.description,
-      quantity: line.quantity,
-      packaging: line.packaging,
-      price: line.price,
-      erpDiscountPercent: line.erpDiscountPercent,
-      discountPercent: line.discountPercent,
-      discountAmount: line.discountAmount,
-      subtotal: calculateLineSubtotal(line)
-    })),
-    summary: { linesSubtotal, generalDiscount, taxableBase, vat, total }
-  }
-}
-
+// Siempre sale del presupuesto guardado: los importes son los del servidor (RN-25).
 export const buildBudgetDocumentFromDetail = (
   detail: BudgetDetail,
   pendingClientName: string
-): BudgetDocument => {
-  const lines = detail.lines.map((line) => ({
+): BudgetDocument => ({
+  number: detail.number,
+  clientName: detail.clientName ?? pendingClientName,
+  commercialName: detail.commercial.fullName,
+  date: detail.date,
+  validUntil: detail.validUntil,
+  attention: detail.attention?.trim() || null,
+  lines: detail.lines.map((line) => ({
     description: line.description,
     quantity: line.quantity,
-    packaging: line.packaging,
     price: line.price,
     erpDiscountPercent: line.erpDiscountPercent,
     discountPercent: line.discountPercent,
     discountAmount: line.discountAmount,
-    subtotal: calculateLineSubtotal(line)
-  }))
-  const linesSubtotal = lines.reduce((sum, line) => sum + line.subtotal, 0)
+    subtotal: line.subtotal
+  })),
+  summary: { ...detail.summary }
+})
 
-  return {
-    number: detail.number,
-    clientName: detail.clientName ?? pendingClientName,
-    commercialName: detail.commercial.fullName,
-    date: detail.date,
-    validUntil: detail.validUntil,
-    attention: detail.attention?.trim() || null,
-    lines,
-    summary: calculateBudgetTotals(linesSubtotal, detail.generalDiscount)
-  }
-}
-
-// Minúsculas, sin tildes y con guiones: «Pendiente de alta» → 'pendiente-de-alta'.
+// Minúsculas, sin tildes y con guiones: «Frutas García» → 'frutas-garcia'.
 const slugify = (value: string): string => {
   return value
     .normalize('NFD')
@@ -110,7 +62,7 @@ const slugify = (value: string): string => {
 export const buildBudgetFileName = (document: BudgetDocument): string => {
   const parts = [
     'presupuesto',
-    document.number ? slugify(document.number) : '',
+    slugify(document.number),
     slugify(document.clientName),
     document.date
   ]

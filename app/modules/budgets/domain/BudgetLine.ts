@@ -7,7 +7,7 @@ export type BudgetPriceSource = 'rate' | 'free'
 export type BudgetLine = {
   productId: string
   description: string
-  packaging: string
+  vatRate: number
   prices: BudgetCatalogPrices
   quantity: number
   price: number
@@ -30,7 +30,7 @@ export const buildBudgetLine = (product: BudgetCatalogProduct): BudgetLine => {
   return {
     productId: product.id,
     description: product.description,
-    packaging: product.packaging,
+    vatRate: product.vatRate,
     prices: { ...product.prices },
     quantity: 1,
     price: product.prices.rate,

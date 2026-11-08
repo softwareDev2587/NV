@@ -15,6 +15,8 @@
       <BudgetLinesTable
         :lines="lines"
         :below-minimum-ids="summary.belowMinimumIds"
+        :readonly="readonly"
+        :rejected-lines="rejectedLines"
         @update-line="(productId, patch) => emit('update-line', productId, patch)"
         @apply-price="(productId, price) => emit('apply-price', productId, price)"
         @remove="emit('remove', $event)"
@@ -23,6 +25,7 @@
       <BudgetGeneralDiscount
         :general-discount="generalDiscount"
         :below-minimum-count="belowMinimumCount"
+        :readonly="readonly"
         @update="emit('update-general-discount', $event)"
       />
 
@@ -47,6 +50,8 @@ defineProps<{
   summary: BudgetSummary
   belowMinimumCount: number
   hasErrors: boolean
+  readonly?: boolean
+  rejectedLines: Record<string, string>
 }>()
 
 const emit = defineEmits<{

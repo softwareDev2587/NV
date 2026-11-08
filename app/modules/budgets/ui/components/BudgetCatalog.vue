@@ -16,6 +16,7 @@
         :key="product.id"
         :product="product"
         :added="addedProductIds.has(product.id)"
+        :disabled="readonly"
         @add="emit('add', $event)"
       />
 
@@ -32,12 +33,12 @@
 <script setup lang="ts">
 import { useInfiniteScroll } from '@vueuse/core'
 import { capitalizeWords } from '~/modules/shared/utils/text'
-import { PRODUCT_FAMILY_NONE } from '~/modules/products/domain'
 import type { BudgetCatalogProduct } from '../../domain'
 import { ALL_CATEGORIES } from '../composables/useBudgetCatalog'
 
 defineProps<{
   addedProductIds: Set<string>
+  readonly?: boolean
 }>()
 
 const emit = defineEmits<{
@@ -62,8 +63,7 @@ const categoryOptions = computed(() => [
   ...categories.value.map((category) => ({
     label: capitalizeWords(category.name),
     value: category.id
-  })),
-  { label: t('budgets.catalog.noCategory'), value: PRODUCT_FAMILY_NONE }
+  }))
 ])
 
 const list = useTemplateRef('list')

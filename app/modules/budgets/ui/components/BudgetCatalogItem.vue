@@ -23,6 +23,7 @@
       v-else
       icon="i-lucide-plus"
       size="sm"
+      :disabled="disabled"
       :aria-label="t('budgets.catalog.add')"
       @click="emit('add', product)"
     />
@@ -35,6 +36,7 @@ import type { BudgetCatalogProduct } from '../../domain'
 defineProps<{
   product: BudgetCatalogProduct
   added: boolean
+  disabled?: boolean
 }>()
 
 const emit = defineEmits<{

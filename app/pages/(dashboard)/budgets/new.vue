@@ -5,25 +5,41 @@
         <DashboardSubMenu :title="t('budgets.page.subtitle')" />
       </template>
       <template #body>
+        <UAlert
+          v-if="savedBudget"
+          color="success"
+          variant="subtle"
+          icon="i-lucide-circle-check"
+          :title="t('budgets.saved.title', { number: savedBudget.number })"
+          :description="t('budgets.saved.description')"
+        />
+
         <BudgetHeader
           v-model:client="client"
           v-model:commercial="commercial"
           v-model:date="date"
           v-model:attention="attention"
           :valid-until="validUntil"
+          :readonly="isSaved"
         />
 
         <div class="grid grid-cols-1 gap-4 lg:grid-cols-[21rem_minmax(0,1fr)]">
-          <BudgetCatalog :added-product-ids="addedProductIds" @add="addProduct" />
+          <BudgetCatalog
+            :added-product-ids="addedProductIds"
+            :readonly="isSaved"
+            @add="addProduct"
+          />
           <BudgetLinesPanel
             :lines="lines"
             :general-discount="generalDiscount"
             :summary="summary"
             :below-minimum-count="belowMinimumCount"
             :has-errors="hasErrors"
-            @update-line="updateLine"
-            @apply-price="applyPrice"
-            @remove="removeLine"
+            :readonly="isSaved"
+            :rejected-lines="rejectedLines"
+            @update-line="onUpdateLine"
+            @apply-price="onApplyPrice"
+            @remove="onRemoveLine"
             @update-general-discount="updateGeneralDiscount"
           />
         </div>
@@ -36,6 +52,10 @@
             :has-errors="hasErrors"
             :block-reason="blockReason"
             :loading-action="loadingAction"
+            :saving="saving"
+            :saved="isSaved"
+            @save="saveBudget"
+            @new="newBudget"
             @view="openPreview"
             @email="exportDocument(sendByEmail)"
             @download="exportDocument(download)"
@@ -54,10 +74,12 @@
 
 <script setup lang="ts">
 import {
-  buildBudgetDocument,
+  buildBudgetDocumentFromDetail,
   resolveBudgetExportBlockReason,
-  type BudgetDocument
+  type BudgetDocument,
+  type BudgetLinePatch
 } from '~/modules/budgets/domain'
+import type { CreateBudgetCommand } from '~/modules/budgets/infra'
 
 definePageMeta({
   layout: 'dashboard',
@@ -66,12 +88,14 @@ definePageMeta({
 })
 
 const { t } = useI18n()
+const toast = useToast()
 
 useHead({
   title: t('budgets.page.title')
 })
 
-const { client, commercial, date, validUntil, attention } = useBudgetHeader()
+const header = useBudgetHeader()
+const { client, commercial, date, validUntil, attention } = header
 const {
   lines,
   generalDiscount,
@@ -83,32 +107,93 @@ const {
   removeLine,
   updateLine,
   applyPrice,
-  updateGeneralDiscount
+  updateGeneralDiscount,
+  reset: resetLines
 } = useBudgetLines()
+const {
+  savedBudget,
+  saving,
+  rejectedLines,
+  save,
+  clearRejected,
+  reset: resetSave
+} = useBudgetSave()
 const { loadingAction, generateBlob, download, sendByEmail } = useBudgetPdf()
+
+const isSaved = computed(() => !!savedBudget.value)
 
 const blockReason = computed(() =>
   resolveBudgetExportBlockReason({
     linesCount: lines.value.length,
     hasErrors: hasErrors.value,
     client: client.value,
-    commercial: commercial.value
+    commercial: commercial.value,
+    saved: isSaved.value
   })
 )
 
-const budgetDocument = computed<BudgetDocument | null>(() => {
-  if (blockReason.value || !client.value) return null
-  return buildBudgetDocument({
-    client: client.value,
-    commercialName: commercial.value?.label,
-    pendingClientName: t('budgets.header.pendingTag'),
+// La marca de rechazo del servidor desaparece al editar o eliminar la línea.
+const onUpdateLine = (productId: string, patch: BudgetLinePatch) => {
+  clearRejected(productId)
+  updateLine(productId, patch)
+}
+const onApplyPrice = (productId: string, price: number) => {
+  clearRejected(productId)
+  applyPrice(productId, price)
+}
+const onRemoveLine = (productId: string) => {
+  clearRejected(productId)
+  removeLine(productId)
+}
+
+// El servidor admite como mucho 2 decimales.
+const round2 = (value: number) => Math.round(value * 100) / 100
+
+const buildCommand = (): CreateBudgetCommand | null => {
+  if (!client.value || !commercial.value) return null
+  return {
+    clientId: client.value.id,
+    commercialId: commercial.value.id,
     date: date.value,
-    validUntil: validUntil.value,
     attention: attention.value,
-    lines: lines.value,
-    summary: summary.value
-  })
-})
+    lines: lines.value.map((line) => ({
+      productId: line.productId,
+      quantity: line.quantity,
+      price: round2(line.price),
+      erpDiscountPercent: round2(line.erpDiscountPercent),
+      discountPercent: round2(line.discountPercent),
+      discountAmount: round2(line.discountAmount)
+    })),
+    generalDiscount: {
+      percent: round2(generalDiscount.value.percent),
+      amount: round2(generalDiscount.value.amount)
+    }
+  }
+}
+
+const saveBudget = async () => {
+  const command = buildCommand()
+  if (!command || (blockReason.value && blockReason.value !== 'notSaved')) return
+  if (await save(command)) {
+    toast.add({
+      title: t('budgets.export.saved', { number: savedBudget.value?.number }),
+      color: 'success',
+      icon: 'i-lucide-circle-check'
+    })
+  }
+}
+
+const newBudget = () => {
+  resetSave()
+  header.reset()
+  resetLines()
+}
+
+const budgetDocument = computed<BudgetDocument | null>(() =>
+  savedBudget.value
+    ? buildBudgetDocumentFromDetail(savedBudget.value, t('budgets.list.pendingClient'))
+    : null
+)
 
 const previewBlob = ref<Blob | null>(null)
 

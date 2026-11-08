@@ -12,8 +12,8 @@ export type BudgetCatalogProduct = {
   reference: string
   description: string
   format: string
-  packaging: string
-  categoryId: string
+  categoryId: string | null
+  vatRate: number
   isPromotion: boolean
   erpDiscount: number
   prices: BudgetCatalogPrices
@@ -25,8 +25,8 @@ export const buildBudgetCatalogProduct = (dto: BudgetCatalogProductDto): BudgetC
     reference: dto.reference,
     description: dto.description,
     format: dto.format ?? '',
-    packaging: dto.packaging ?? '',
     categoryId: dto.categoryId,
+    vatRate: dto.vatRate,
     isPromotion: dto.isPromotion,
     erpDiscount: dto.erpDiscount,
     prices: {

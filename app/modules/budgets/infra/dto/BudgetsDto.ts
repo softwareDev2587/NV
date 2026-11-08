@@ -1,9 +1,9 @@
-export type BudgetStatusDto = 'in_progress' | 'finished'
+export type BudgetStatusDto = 'active' | 'expired'
 
 export type BudgetListItemDto = {
   id: string
   number: string // 'PRE-2026-0001'
-  clientName: string | null // null = cliente «Pendiente de alta»
+  clientName: string | null
   date: string // 'YYYY-MM-DD'
   validUntil: string // 'YYYY-MM-DD'
   commercial: { id: string; fullName: string }
@@ -28,10 +28,30 @@ export type BudgetDetailLineDto = {
   erpDiscountPercent: number
   discountPercent: number
   discountAmount: number
+  vatRate: number
+  subtotal: number // tras los descuentos de línea, antes del general
+  generalDiscountShare: number
+  taxableBase: number
+  vat: number
+}
+
+export type BudgetVatBreakdownDto = {
+  vatRate: number
+  taxableBase: number
+  vat: number
+  total: number
 }
 
 export type BudgetDetailDto = BudgetListItemDto & {
   attention: string | null
   lines: BudgetDetailLineDto[]
   generalDiscount: { percent: number; amount: number }
+  summary: {
+    linesSubtotal: number
+    generalDiscount: number
+    taxableBase: number
+    vat: number
+    total: number
+    vatBreakdown: BudgetVatBreakdownDto[]
+  }
 }

@@ -8,6 +8,7 @@
           class="w-full"
           :color="hasError ? 'error' : 'primary'"
           :highlight="hasError"
+          :disabled="readonly"
           @update:model-value="emit('update', { percent: $event })"
         />
       </UFormField>
@@ -18,6 +19,7 @@
           class="w-full"
           :color="hasError ? 'error' : 'primary'"
           :highlight="hasError"
+          :disabled="readonly"
           @update:model-value="emit('update', { amount: $event })"
         />
       </UFormField>
@@ -36,6 +38,7 @@ import type { BudgetGeneralDiscount } from '../../domain'
 const props = defineProps<{
   generalDiscount: BudgetGeneralDiscount
   belowMinimumCount: number
+  readonly?: boolean
 }>()
 
 const emit = defineEmits<{

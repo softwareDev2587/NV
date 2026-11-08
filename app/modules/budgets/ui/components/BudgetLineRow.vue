@@ -6,10 +6,15 @@
         <UIcon name="i-lucide-triangle-alert" class="size-3.5" />
         {{ t('budgets.lines.belowMinimum') }}
       </p>
+      <p v-else-if="rejectedCode" class="text-error mt-1 flex items-center gap-1 text-xs">
+        <UIcon name="i-lucide-triangle-alert" class="size-3.5" />
+        {{ rejectedMessage }}
+      </p>
     </td>
 
     <td class="px-2 py-2">
       <BudgetNumberInput
+        :disabled="readonly"
         :model-value="line.quantity"
         :min="1"
         :step="1"
@@ -19,8 +24,6 @@
         @update:model-value="emit('update', { quantity: $event })"
       />
     </td>
-
-    <td class="text-muted px-2 py-2 text-xs whitespace-nowrap">{{ line.packaging }}</td>
 
     <td class="px-2 py-2">
       <div class="flex items-center gap-1.5">
@@ -35,11 +38,12 @@
           }}
         </UBadge>
         <BudgetNumberInput
+          :disabled="readonly"
           :model-value="line.price"
           size="xs"
           class="w-20"
-          :color="belowMinimum ? 'error' : 'primary'"
-          :highlight="belowMinimum"
+          :color="hasError ? 'error' : 'primary'"
+          :highlight="hasError"
           :aria-label="t('budgets.lines.columns.price')"
           @update:model-value="emit('update', { price: $event })"
         />
@@ -53,6 +57,7 @@
 
     <td class="px-2 py-2">
       <BudgetNumberInput
+        :disabled="readonly"
         :model-value="line.erpDiscountPercent"
         :max="100"
         size="xs"
@@ -64,6 +69,7 @@
 
     <td class="px-2 py-2">
       <BudgetNumberInput
+        :disabled="readonly"
         :model-value="line.discountPercent"
         :max="100"
         size="xs"
@@ -75,6 +81,7 @@
 
     <td class="px-2 py-2">
       <BudgetNumberInput
+        :disabled="readonly"
         :model-value="line.discountAmount"
         size="xs"
         class="w-16"
@@ -96,6 +103,7 @@
         color="neutral"
         variant="ghost"
         size="sm"
+        :disabled="readonly"
         :aria-label="t('budgets.lines.remove')"
         @click="emit('remove')"
       />
@@ -110,6 +118,9 @@ import { formatCurrency } from '~/modules/shared/utils/currency'
 const props = defineProps<{
   line: BudgetLine
   belowMinimum: boolean
+  readonly?: boolean
+  // errorCode con el que el servidor rechazó la línea al guardar
+  rejectedCode?: string | null
 }>()
 
 const emit = defineEmits<{
@@ -121,5 +132,10 @@ const emit = defineEmits<{
 const { t } = useI18n()
 
 const subtotal = computed(() => calculateLineSubtotal(props.line))
-const hasError = computed(() => props.belowMinimum)
+const hasError = computed(() => props.belowMinimum || !!props.rejectedCode)
+const rejectedMessage = computed(() =>
+  props.rejectedCode === 'BUDGET_PRODUCT_NOT_QUOTABLE'
+    ? t('budgets.lines.notQuotable')
+    : t('budgets.lines.belowMinimum')
+)
 </script>

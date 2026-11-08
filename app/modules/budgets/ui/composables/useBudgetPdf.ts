@@ -1,5 +1,5 @@
 import type { TCreatedPdf, TDocumentDefinitions } from 'pdfmake/interfaces'
-import { BUDGET_VAT_RATE, buildBudgetFileName, type BudgetDocument } from '../../domain'
+import { buildBudgetFileName, type BudgetDocument } from '../../domain'
 import { buildBudgetPdfDefinition, type BudgetPdfTexts } from '../pdf/buildBudgetPdfDefinition'
 import { formatCurrency } from '~/modules/shared/utils/currency'
 import { formatInputDate } from '~/modules/shared/utils/date'
@@ -73,7 +73,6 @@ export const useBudgetPdf = () => {
     columns: {
       product: t('budgets.lines.columns.product'),
       quantity: t('budgets.lines.columns.quantity'),
-      packaging: t('budgets.lines.columns.packaging'),
       price: t('budgets.lines.columns.price'),
       erpDiscount: t('budgets.lines.columns.erpDiscount'),
       discountPercent: t('budgets.lines.columns.discountPercent'),
@@ -84,7 +83,8 @@ export const useBudgetPdf = () => {
       linesSubtotal: t('budgets.summary.linesSubtotal'),
       generalDiscount: t('budgets.summary.generalDiscount'),
       taxableBase: t('budgets.summary.taxableBase'),
-      vat: t('budgets.summary.vat', { rate: BUDGET_VAT_RATE * 100 }),
+      vat: (rate, base) =>
+        `${t('budgets.summary.vatRate', { rate })} (${t('budgets.summary.vatRateBase', { base })})`,
       total: t('budgets.summary.total')
     }
   })
