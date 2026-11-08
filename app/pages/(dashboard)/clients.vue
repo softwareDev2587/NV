@@ -12,9 +12,17 @@
           :page="page"
           :limit="limit"
           :total="total"
+          @clear:filters="clearFilters"
           @update:page="
             (p) => {
               page = p
+              fetchClients()
+            }
+          "
+          @update:limit="
+            (l) => {
+              limit = l
+              page = 1
               fetchClients()
             }
           "
@@ -37,7 +45,7 @@ useHead({
   title: t('clientsPage.title')
 })
 
-const { clients, fetchClients, loading, page, limit, total, filters } = useClients()
+const { clients, fetchClients, loading, page, limit, total, filters, clearFilters } = useClients()
 
 onMounted(async () => {
   await fetchClients()

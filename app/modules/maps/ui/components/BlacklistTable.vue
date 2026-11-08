@@ -13,27 +13,28 @@
       value-key="value"
       class="w-48"
     />
+    <ClearFiltersButton :count="activeFilters" @click="clearFilters" />
   </div>
 
   <UTable size="sm" :loading="loading" :data="items" :columns="columns" class="w-full" />
 
-  <div class="flex justify-end">
-    <UPagination
-      v-model="currentPage"
-      :page-count="limit"
-      :total="total"
-      @update:page="(p) => emit('update:page', p)"
-    />
-  </div>
+  <TablePagination
+    :page="page"
+    :limit="limit"
+    :total="total"
+    @update:page="(p) => emit('update:page', p)"
+    @update:limit="(l) => emit('update:limit', l)"
+  />
 </template>
 
 <script setup lang="ts">
+import { countActiveFilters } from '~/modules/shared/utils/filters'
 import { h, resolveComponent, computed } from 'vue'
 import type { TableColumn } from '@nuxt/ui'
 import type { BlacklistPlace } from '~/modules/maps/domain'
 import { formatDate } from '~/modules/shared/utils/date'
 
-const props = defineProps<{
+defineProps<{
   items: BlacklistPlace[]
   loading: boolean
   page: number
@@ -45,17 +46,18 @@ const inputSearch = defineModel<string>('q')
 const orderFilter = defineModel<'ASC' | 'DESC'>('orderFilter')
 
 const emit = defineEmits<{
-  (e: 'update:page', value: number): void
+  (e: 'update:page' | 'update:limit', value: number): void
   (e: 'remove' | 'view', place: BlacklistPlace): void
 }>()
 
 const { t } = useI18n()
-const UButton = resolveComponent('UButton')
 
-const currentPage = computed({
-  get: () => props.page,
-  set: (value) => emit('update:page', value)
-})
+const activeFilters = computed(() => countActiveFilters([inputSearch.value]))
+
+const clearFilters = () => {
+  inputSearch.value = ''
+}
+const UButton = resolveComponent('UButton')
 
 const orderOptions = computed(() => [
   { label: t('mapsPage.blacklist.table.sortDesc'), value: 'DESC' },

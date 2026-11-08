@@ -23,6 +23,13 @@
               fetchBlacklist()
             }
           "
+          @update:limit="
+            (l) => {
+              limit = l
+              page = 1
+              fetchBlacklist()
+            }
+          "
           @view="(place) => navigateTo(`/maps/${place.id}?from=blacklist`)"
           @remove="handleRemove"
         />

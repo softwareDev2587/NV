@@ -30,6 +30,13 @@
               fetchBudgets()
             }
           "
+          @update:limit="
+            (l) => {
+              limit = l
+              page = 1
+              fetchBudgets()
+            }
+          "
           @select="(budget) => openPreview(budget.id)"
         />
       </template>

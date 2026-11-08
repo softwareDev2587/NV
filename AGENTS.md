@@ -147,6 +147,10 @@ Usan `zod` para validación de formularios si es necesario.
 
 **Módulos actuales:** `ai`, `auth`, `budgets`, `claims` (reclamaciones públicas e incidencias), `clients`, `commercial-management`, `maps`, `products`, `shared` (composables, utilidades y componentes comunes) y `users`. Las páginas (`app/pages/`) solo componen componentes de los módulos; no contienen lógica de negocio.
 
+### 3.1 Tablas y filtros compartidos
+
+Las tablas paginadas usan los componentes de `shared`: `TablePagination` (tramo y total de registros, paginador, selector de registros por página y campo «Ir a página»; emite `update:page` y `update:limit`) y `ClearFiltersButton` (botón con el número de filtros aplicados, desactivado sin filtros; se apoya en `countActiveFilters` de `shared/utils/filters.ts`). La lupa solo va en el primer filtro de cada tabla. La raíz `/` no tiene contenido: redirige a `getHomePath(role)` (`/clients` para `admin` y `commercial`, `/maps` para el resto).
+
 ### 4. Mocks de backend
 
 Cuando el backend aún no expone un endpoint, el repositorio elige entre mock y API real con un flag de `runtimeConfig.public`, de forma que la UI no cambia al migrar:

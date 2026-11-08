@@ -13,21 +13,22 @@
       value-key="value"
       class="w-48"
     />
+    <ClearFiltersButton :count="activeFilters" @click="clearFilters" />
   </div>
 
   <UTable size="sm" :loading="loading" :data="places" :columns="columns" class="w-full" />
 
-  <div class="flex justify-end">
-    <UPagination
-      v-model="currentPage"
-      :page-count="limit"
-      :total="total"
-      @update:page="(p) => emit('update:page', p)"
-    />
-  </div>
+  <TablePagination
+    :page="page"
+    :limit="limit"
+    :total="total"
+    @update:page="(p) => emit('update:page', p)"
+    @update:limit="(l) => emit('update:limit', l)"
+  />
 </template>
 
 <script setup lang="ts">
+import { countActiveFilters } from '~/modules/shared/utils/filters'
 import { h, resolveComponent, computed } from 'vue'
 import type { TableColumn } from '@nuxt/ui'
 import type { CommercialPlace } from '~/modules/commercial-management/domain'
@@ -46,17 +47,19 @@ const inputSearch = defineModel<string>('q')
 const statusFilter = defineModel<string>('statusFilter')
 
 const emit = defineEmits<{
-  (e: 'update:page', value: number): void
+  (e: 'update:page' | 'update:limit', value: number): void
   (e: 'select:place', place: CommercialPlace): void
 }>()
 
 const { t } = useI18n()
-const UBadge = resolveComponent('UBadge')
 
-const currentPage = computed({
-  get: () => props.page,
-  set: (value) => emit('update:page', value)
-})
+const activeFilters = computed(() => countActiveFilters([inputSearch.value, statusFilter.value]))
+
+const clearFilters = () => {
+  inputSearch.value = ''
+  statusFilter.value = 'all'
+}
+const UBadge = resolveComponent('UBadge')
 
 const statusOptions = computed(() => [
   { label: t('commercialManagementTable.filters.allStatuses'), value: 'all' },

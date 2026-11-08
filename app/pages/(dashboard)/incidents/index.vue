@@ -19,6 +19,13 @@
               fetchIncidents()
             }
           "
+          @update:limit="
+            (l) => {
+              limit = l
+              page = 1
+              fetchIncidents()
+            }
+          "
         />
       </template>
     </UDashboardPanel>

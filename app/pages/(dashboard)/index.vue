@@ -1,35 +1,16 @@
+<!-- La raíz no tiene contenido: lleva a la primera página disponible según el rol -->
 <template>
-  <div class="w-full overflow-y-auto">
-    <UDashboardPanel>
-      <template #header>
-        <DashboardSubMenu title="Dashboard">
-          <template #right>
-            <UButton variant="outline" color="primary" icon="i-lucide-log-out">
-              Cerrar sesión
-            </UButton>
-          </template>
-        </DashboardSubMenu>
-      </template>
-      <template #body>
-        <UCard v-if="user" class="w-full max-w-md">
-          <template #header>
-            <h3 class="text-lg font-semibold">Información de usuario</h3>
-          </template>
-          <div class="space-y-2">
-            <p><strong>Email:</strong> {{ user.email }}</p>
-            <p><strong>Nombre:</strong> {{ user.fullName }}</p>
-            <p><strong>ID:</strong> {{ user.id }}</p>
-          </div>
-        </UCard>
-      </template>
-    </UDashboardPanel>
-  </div>
+  <div />
 </template>
 
 <script lang="ts" setup>
-definePageMeta({
-  layout: 'dashboard'
-})
+import { getHomePath } from '~/modules/auth/domain'
 
-const { user } = useAuth()
+definePageMeta({
+  layout: 'dashboard',
+  middleware: () => {
+    const { user } = useUserSession()
+    return navigateTo(getHomePath(user.value?.role), { replace: true })
+  }
+})
 </script>

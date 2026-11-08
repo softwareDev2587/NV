@@ -1,6 +1,9 @@
 <template>
   <UCard :ui="{ body: 'flex flex-col gap-3' }">
-    <h2 class="font-semibold">{{ t('budgets.catalog.title') }}</h2>
+    <div class="flex items-center justify-between gap-2">
+      <h2 class="font-semibold">{{ t('budgets.catalog.title') }}</h2>
+      <ClearFiltersButton compact :count="activeFilters" @clear="clearFilters" />
+    </div>
 
     <UInput
       v-model="description"
@@ -32,6 +35,7 @@
 
 <script setup lang="ts">
 import { useInfiniteScroll } from '@vueuse/core'
+import { countActiveFilters } from '~/modules/shared/utils/filters'
 import { capitalizeWords } from '~/modules/shared/utils/text'
 import type { BudgetCatalogProduct } from '../../domain'
 import { ALL_CATEGORIES } from '../composables/useBudgetCatalog'
@@ -65,6 +69,13 @@ const categoryOptions = computed(() => [
     value: category.id
   }))
 ])
+
+const activeFilters = computed(() => countActiveFilters([description.value, categoryId.value]))
+
+const clearFilters = () => {
+  description.value = ''
+  categoryId.value = ALL_CATEGORIES
+}
 
 const list = useTemplateRef('list')
 

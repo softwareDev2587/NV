@@ -32,6 +32,13 @@
               fetchUsers()
             }
           "
+          @update:limit="
+            (l) => {
+              limit = l
+              page = 1
+              fetchUsers()
+            }
+          "
           @edit:user="
             (user) => {
               selectedUser = user

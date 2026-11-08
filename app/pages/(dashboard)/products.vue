@@ -17,6 +17,7 @@
           :limit="limit"
           :total="total"
           @update:page="changePage"
+          @update:limit="changeLimit"
         />
       </template>
     </UDashboardPanel>
@@ -40,6 +41,12 @@ const { products, fetchProducts, loading, page, limit, total, filters } = usePro
 
 const changePage = async (newPage: number) => {
   page.value = newPage
+  await fetchProducts()
+}
+
+const changeLimit = async (newLimit: number) => {
+  limit.value = newLimit
+  page.value = 1
   await fetchProducts()
 }
 

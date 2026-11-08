@@ -2,7 +2,7 @@ export default {
   login: {
     title: 'Iniciar sesión',
     logoAlt: 'Nicolás y Valero',
-    panelTitle: 'Panel de gestión',
+    panelTitle: 'Gestión interna avanzada',
     email: 'Correo electrónico',
     password: 'Contraseña',
     submitCta: 'Iniciar sesión'
