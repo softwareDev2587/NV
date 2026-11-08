@@ -46,7 +46,7 @@
 
 <script setup lang="ts">
 import { countActiveFilters } from '~/modules/shared/utils/filters'
-import { h, computed } from 'vue'
+import { h, computed, resolveComponent } from 'vue'
 import type { TableColumn } from '@nuxt/ui'
 import type { Client } from '~/modules/clients/domain'
 
@@ -76,6 +76,7 @@ const emit = defineEmits<{
 }>()
 
 const { t } = useI18n()
+const UBadge = resolveComponent('UBadge')
 
 const activeFilters = computed(() => countActiveFilters(Object.values(props.filters)))
 
@@ -144,14 +145,7 @@ const columns = computed<TableColumn<Client>[]>(() => [
     cell: ({ row }) => {
       const type = row.getValue('type') as string | null
       if (!type) return h('span', '-')
-      return h(
-        'span',
-        {
-          class:
-            'inline-flex items-center rounded-full bg-primary-50 px-2 py-0.5 text-xs font-medium text-primary-700 ring-1 ring-inset ring-primary-600/20'
-        },
-        type
-      )
+      return h(UBadge, { color: 'primary', variant: 'subtle' }, () => type)
     }
   }
 ])
