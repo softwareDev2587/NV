@@ -7,7 +7,7 @@
         class="w-56 object-contain"
       />
       <h2
-        class="max-w-xs text-5xl font-bold leading-none tracking-tight text-balance text-copri-300 uppercase"
+        class="max-w-xs text-4xl font-bold leading-none tracking-tight text-balance text-copri-300 uppercase"
       >
         {{ $t('auth.login.panelTitle') }}
       </h2>
