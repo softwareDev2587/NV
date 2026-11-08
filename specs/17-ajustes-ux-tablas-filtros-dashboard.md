@@ -111,5 +111,5 @@
 - **Pie de tabla (`TablePagination`):** «11 - 20 de **41.592** registros» con el total en negrita y mayor tamaño; paginador con primera y última página y puntos suspensivos (`show-edges`, `sibling-count=1`, variante fantasma con la activa en contorno); `USelect` «10 / página» con 10, 25, 50 y 100 (si el servidor devuelve otro límite, se añade a la lista); campo «Ir a [n] página». El selector aparece con más de 10 registros; paginador y salto, con más de una página.
 - **Cambio de límite:** emite `update:limit`; cada página fija `limit`, vuelve a la página 1 y recarga. El límite que devuelve el servidor sigue mandando (los composables lo releen de `pagination.limit`). El máximo de 100 coincide con el contrato de incidencias; en el resto de listados queda por confirmar con backend.
 - **«Limpiar filtros» de las tablas:** `color="primary"` y `variant="soft"` (fondo claro, sin llegar a botón sólido).
-- **Catálogo de presupuestos:** el botón de icono pasa a `variant="outline"` para que se note que es un botón.
+- **Catálogo de presupuestos:** el botón de icono reutiliza `ClearFiltersButton compact` (mismo tono primario suave que las tablas, con borde fino y el número de filtros aplicados).
 - **Texto:** «Añade productos al presupuesto para poder exportarlo o guardarlo» (`budgets.export.blocked.noLines`).

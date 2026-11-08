@@ -49,7 +49,6 @@ export default {
     catalog: {
       title: 'Catálogo',
       searchPlaceholder: 'Buscar producto...',
-      clearFilters: 'Limpiar filtros',
       allCategories: 'Todas las categorías',
       empty: 'No hay productos que coincidan con la búsqueda',
       add: 'Añadir al presupuesto',

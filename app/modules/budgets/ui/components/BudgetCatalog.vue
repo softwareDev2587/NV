@@ -2,16 +2,7 @@
   <UCard :ui="{ body: 'flex flex-col gap-3' }">
     <div class="flex items-center justify-between gap-2">
       <h2 class="font-semibold">{{ t('budgets.catalog.title') }}</h2>
-      <UButton
-        icon="i-lucide-filter-x"
-        color="neutral"
-        variant="outline"
-        size="sm"
-        :disabled="activeFilters === 0"
-        :aria-label="t('budgets.catalog.clearFilters')"
-        :title="t('budgets.catalog.clearFilters')"
-        @click="clearFilters"
-      />
+      <ClearFiltersButton compact :count="activeFilters" @clear="clearFilters" />
     </div>
 
     <UInput
