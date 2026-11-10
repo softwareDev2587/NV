@@ -7,7 +7,7 @@
       </span>
     </div>
 
-    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+    <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
       <UButton
         block
         size="xl"
@@ -27,6 +27,16 @@
         :disabled="!canAdd"
         @click="galleryInput?.click()"
       />
+      <UButton
+        block
+        size="xl"
+        color="neutral"
+        variant="outline"
+        icon="i-lucide-file-text"
+        :label="t('recommender.photos.uploadPdf')"
+        :disabled="!canAdd"
+        @click="pdfInput?.click()"
+      />
     </div>
 
     <input
@@ -45,6 +55,13 @@
       class="hidden"
       @change="onChange"
     />
+    <input
+      ref="pdfInput"
+      type="file"
+      accept="application/pdf"
+      class="hidden"
+      @change="onPdfChange"
+    />
 
     <p v-if="!photos.length" class="text-muted text-sm">{{ t('recommender.photos.hint') }}</p>
 
@@ -56,9 +73,20 @@
       >
         <img
           :src="photo.previewUrl"
-          :alt="t('recommender.photos.alt', { n: index + 1 })"
+          :alt="
+            photo.origin === 'pdf'
+              ? t('recommender.photos.pdfAlt', { page: photo.page })
+              : t('recommender.photos.alt', { n: index + 1 })
+          "
           class="size-full object-cover"
         />
+        <span
+          v-if="photo.origin === 'pdf'"
+          class="bg-inverted/80 text-inverted absolute inset-x-0 bottom-0 px-1.5 py-1 text-center text-xs font-medium"
+          aria-hidden="true"
+        >
+          {{ t('recommender.photos.pdfBadge', { page: photo.page }) }}
+        </span>
         <UButton
           icon="i-lucide-x"
           size="xs"
@@ -88,6 +116,7 @@ interface Props {
 const props = defineProps<Props>()
 const emit = defineEmits<{
   add: [files: File[]]
+  'add-pdf': [file: File]
   remove: [id: string]
 }>()
 
@@ -95,12 +124,20 @@ const { t } = useI18n()
 
 const cameraInput = ref<HTMLInputElement | null>(null)
 const galleryInput = ref<HTMLInputElement | null>(null)
+const pdfInput = ref<HTMLInputElement | null>(null)
 const full = computed(() => props.photos.length >= props.max)
 
 const onChange = (event: Event) => {
   const input = event.target as HTMLInputElement
   emit('add', Array.from(input.files ?? []))
   // Permite volver a elegir la misma foto.
+  input.value = ''
+}
+
+const onPdfChange = (event: Event) => {
+  const input = event.target as HTMLInputElement
+  const file = input.files?.[0]
+  if (file) emit('add-pdf', file)
   input.value = ''
 }
 </script>

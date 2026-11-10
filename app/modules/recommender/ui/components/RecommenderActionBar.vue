@@ -30,13 +30,22 @@
         @click="emit('retry')"
       />
       <UButton
+        v-else-if="analyzing"
+        block
+        size="xl"
+        color="neutral"
+        variant="outline"
+        icon="i-lucide-x"
+        :label="t('recommender.actions.cancel')"
+        @click="emit('cancel')"
+      />
+      <UButton
         v-else
         block
         size="xl"
         icon="i-lucide-sparkles"
         :label="t('recommender.actions.analyze')"
-        :disabled="!hasPhotos || analyzing"
-        :loading="analyzing"
+        :disabled="!hasPhotos"
         @click="emit('analyze')"
       />
     </div>
@@ -56,6 +65,7 @@ interface Props {
 defineProps<Props>()
 const emit = defineEmits<{
   analyze: []
+  cancel: []
   retry: []
   reset: []
   'create-budget': []

@@ -6,20 +6,11 @@
       </template>
       <template #body>
         <div class="mx-auto flex w-full max-w-3xl flex-col gap-6 pb-4">
-          <div
-            v-if="analyzing"
-            role="status"
-            class="flex flex-col items-center gap-3 py-12 text-center"
-          >
-            <UIcon name="i-lucide-loader-circle" class="text-primary size-8 animate-spin" />
-            <p class="font-medium">
-              {{
-                status === 'reading'
-                  ? t('recommender.progress.reading')
-                  : t('recommender.progress.matching')
-              }}
-            </p>
-          </div>
+          <RecommenderProgress
+            v-if="status === 'reading' || status === 'matching'"
+            :status="status"
+            :photos="photos"
+          />
 
           <template v-else>
             <RecommenderResult
@@ -27,6 +18,8 @@
               :recommendation="recommendation"
               :selected-ids="selectedIds"
               @toggle="toggleSelection"
+              @select-all="selectAll"
+              @deselect-all="deselectAll"
             />
 
             <UEmpty
@@ -73,6 +66,7 @@
                 :can-edit="canEditPhotos"
                 :processing="processingPhotos"
                 @add="addPhotos"
+                @add-pdf="addPdf"
                 @remove="removePhoto"
               />
             </template>
@@ -87,6 +81,7 @@
           :analyzing="analyzing"
           :selected-count="selectedProducts.length"
           @analyze="analyze"
+          @cancel="cancel"
           @retry="retry"
           @reset="reset"
           @create-budget="createBudget"
@@ -122,10 +117,14 @@ const {
   canAddPhotos,
   canEditPhotos,
   addPhotos,
+  addPdf,
   removePhoto,
   analyze,
   retry,
+  cancel,
   toggleSelection,
+  selectAll,
+  deselectAll,
   backToPhotos,
   reset,
   createBudget
