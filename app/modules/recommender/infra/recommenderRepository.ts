@@ -14,13 +14,18 @@ export const recommenderRepository = () => {
   const { $refreshAccessToken } = useNuxtApp()
   const { clear } = useUserSession()
 
-  // Ante un 401 renueva el token y reintenta una vez; si no se puede, vuelve a /login como $api
-  const post = async <T>(path: string, body: Record<string, unknown>): Promise<T> => {
-    const request = () => $fetch(path, { method: 'POST', body }) as Promise<T>
+  // Ante un 401 renueva el token y reintenta una vez; si no se puede, vuelve a /login como $api.
+  // `signal` permite cancelar el análisis (también al salir de la página).
+  const post = async <T>(
+    path: string,
+    body: Record<string, unknown>,
+    signal?: AbortSignal
+  ): Promise<T> => {
+    const request = () => $fetch(path, { method: 'POST', body, signal }) as Promise<T>
     try {
       return await request()
     } catch (err) {
-      if ((err as FetchError).response?.status !== 401) throw err
+      if ((err as FetchError).response?.status !== 401 || signal?.aborted) throw err
 
       if (!(await $refreshAccessToken())) {
         await clear()
@@ -32,17 +37,21 @@ export const recommenderRepository = () => {
     }
   }
 
-  const analyzeMenu = async (command: AnalyzeMenuCommand): Promise<MenuAnalysis> => {
-    const response = await post<MenuAnalysisDto>(RECOMMENDER_API_PATHS.menuExtract, command)
+  const analyzeMenu = async (
+    command: AnalyzeMenuCommand,
+    signal?: AbortSignal
+  ): Promise<MenuAnalysis> => {
+    const response = await post<MenuAnalysisDto>(RECOMMENDER_API_PATHS.menuExtract, command, signal)
 
     return buildMenuAnalysis(response)
   }
 
   const matchMenu = async (
     command: MatchMenuCommand,
-    analysis: MenuAnalysis
+    analysis: MenuAnalysis,
+    signal?: AbortSignal
   ): Promise<Recommendation> => {
-    const response = await post<MenuMatchDto>(RECOMMENDER_API_PATHS.menuMatch, command)
+    const response = await post<MenuMatchDto>(RECOMMENDER_API_PATHS.menuMatch, command, signal)
 
     return buildRecommendation(response, analysis)
   }

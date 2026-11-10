@@ -16,6 +16,8 @@ export type RecommendationItem = {
 
 export type Recommendation = {
   cuisine: string
+  summary: string
+  tags: string[]
   dishes: MenuDish[]
   items: RecommendationItem[]
 }
@@ -23,6 +25,8 @@ export type Recommendation = {
 export const buildRecommendation = (dto: MenuMatchDto, analysis: MenuAnalysis): Recommendation => {
   return {
     cuisine: analysis.cuisine,
+    summary: analysis.summary,
+    tags: analysis.tags,
     dishes: analysis.dishes,
     items: [
       ...dto.direct.map((item): RecommendationItem => ({
@@ -40,3 +44,7 @@ export const buildRecommendation = (dto: MenuMatchDto, analysis: MenuAnalysis): 
     ]
   }
 }
+
+// Nombres de los platos que justifican algún producto directo (cobertura de la carta)
+export const coveredDishes = (items: RecommendationItem[]): Set<string> =>
+  new Set(items.filter((item) => item.kind === 'direct').flatMap((item) => item.dishes))
