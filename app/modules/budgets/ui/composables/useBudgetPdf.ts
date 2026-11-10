@@ -100,8 +100,7 @@ export const useBudgetPdf = () => {
     loadingAction.value = action
     try {
       return await task()
-    } catch (error) {
-      console.error(error)
+    } catch {
       showError('budgets.export.generationError')
       return null
     } finally {

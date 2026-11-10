@@ -1,4 +1,4 @@
-// Modelo de Gemini compartido por las rutas de IA de chat y análisis de reseñas
+// Modelo de Gemini de la ruta de análisis de reseñas (review-analyzer)
 export const AI_MODEL = 'gemini-3.8-flash'
 
 // Modelos de OpenRouter del recomendador. Uno por ruta: la extracción lee fotos (necesita visión)

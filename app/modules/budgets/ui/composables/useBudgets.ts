@@ -1,5 +1,5 @@
-import type { Budgets } from '../../domain'
-import { budgetsRepository, type BudgetStatusDto } from '../../infra'
+import type { Budgets, BudgetStatus } from '../../domain'
+import { budgetsRepository } from '../../infra'
 import type { FetchError } from 'ofetch'
 import type { Error } from '~/modules/shared/infra/Error'
 
@@ -10,7 +10,7 @@ export const useBudgets = () => {
   const limit = ref(10)
   const loading = ref(false)
   const q = ref('')
-  const statusFilter = ref<BudgetStatusDto | 'all'>('all')
+  const statusFilter = ref<BudgetStatus | 'all'>('all')
   const repository = budgetsRepository()
   const { showError } = useErrorToast()
 

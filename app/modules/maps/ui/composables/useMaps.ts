@@ -1,6 +1,5 @@
-import { mapsRepository } from '../../infra/mapsRepository'
-import type { Place, PlaceDetail } from '../../domain'
-import type { CommercialListItem } from '../../domain/PlaceDetail'
+import { mapsRepository } from '../../infra'
+import type { CommercialListItem, Place, PlaceDetail } from '../../domain'
 
 export const useMaps = () => {
   const repository = mapsRepository()

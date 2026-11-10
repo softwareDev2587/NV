@@ -39,11 +39,10 @@ export default defineNuxtConfig({
       path: '~/modules',
       pattern: '**/components/**/*.vue',
       pathPrefix: false
-    },
-    '~/components'
+    }
   ],
   imports: {
-    dirs: ['~/app/composables', '~/modules/**/composables/**']
+    dirs: ['~/modules/**/composables/**']
   },
   i18n,
   // Lucide se sirve en local, sin salto a api.iconify.design, que la CSP bloquea. Los iconos
@@ -101,7 +100,7 @@ export default defineNuxtConfig({
         requestSizeLimiter: { maxRequestSizeInBytes: 100 * KB }
       }
     },
-    // Hasta 6 JPEG de 500 KB en base64; 4,5 MB es el máximo de Vercel
+    // Hasta 6 JPEG de 600 KB y 3 MB en total, en base64; 4,5 MB es el máximo de Vercel
     '/api/ai/menu-extract': {
       security: {
         rateLimiter: AI_RATE_LIMIT,

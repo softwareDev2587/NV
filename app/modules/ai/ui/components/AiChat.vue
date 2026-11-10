@@ -17,6 +17,8 @@
       >
         <template v-for="(part, i) in message.parts" :key="`${message.id}-${part.type}-${i}`">
           <span v-if="part.type === 'text' && message.role === 'user'">{{ part.text }}</span>
+          <!-- renderMarkdown pasa el HTML de marked por DOMPurify antes de pintarlo -->
+          <!-- eslint-disable-next-line vue/no-v-html -->
           <span v-else-if="part.type === 'text'" v-html="renderMarkdown(part.text)" />
         </template>
       </AiMessage>

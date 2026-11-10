@@ -45,7 +45,7 @@
 </template>
 
 <script setup lang="ts">
-import type { PlaceInteraction } from '../composables/useCommercialPlaceDetail'
+import type { PlaceInteraction } from '../../domain'
 import { formatDate } from '~/modules/shared/utils/date'
 
 defineProps<{

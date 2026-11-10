@@ -1,6 +1,9 @@
 import {
   buildBudgetLine,
   calculateBudgetSummary,
+  isValidAmount,
+  isValidPercent,
+  isValidQuantity,
   resolvePriceSource,
   type BudgetCatalogProduct,
   type BudgetGeneralDiscount,
@@ -8,10 +11,6 @@ import {
   type BudgetLineEditableField,
   type BudgetLinePatch
 } from '../../domain'
-
-const isValidQuantity = (value: number) => Number.isInteger(value) && value >= 1
-const isValidAmount = (value: number) => Number.isFinite(value) && value >= 0
-const isValidPercent = (value: number) => isValidAmount(value) && value <= 100
 
 const LINE_VALIDATORS: Record<BudgetLineEditableField, (value: number) => boolean> = {
   quantity: isValidQuantity,

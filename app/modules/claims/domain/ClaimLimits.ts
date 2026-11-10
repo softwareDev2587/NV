@@ -1,6 +1,8 @@
 export const CLAIM_LIMITS = Object.freeze({
   maxItems: 100,
   maxDescriptionLength: 2000,
+  // Comentario interno de una incidencia
+  maxCommentLength: 1000,
   maxPhotoSizeBytes: 10 * 1024 * 1024,
   maxPhotosPerProduct: 3,
   maxPhotosPerClaim: 20,

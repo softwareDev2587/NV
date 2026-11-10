@@ -1,5 +1,5 @@
-import type { BlacklistPlace } from '../../domain/BlacklistPlace'
-import { blacklistRepository } from '../../infra/blacklistRepository'
+import type { BlacklistPlace } from '../../domain'
+import { blacklistRepository } from '../../infra'
 import type { FetchError } from 'ofetch'
 import type { Error } from '~/modules/shared/infra/Error'
 

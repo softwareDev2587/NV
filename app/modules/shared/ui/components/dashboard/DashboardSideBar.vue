@@ -29,7 +29,7 @@
         <template #content>
           <div class="p-2">
             <UButton
-              label="Cerrar sesión"
+              :label="t('common.logout')"
               icon="i-lucide-log-out"
               variant="ghost"
               color="error"

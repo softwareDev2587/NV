@@ -1,4 +1,4 @@
-import type { BudgetCatalogProductDto } from '~/modules/budgets/infra/dto'
+import type { BudgetCatalogProductDto } from '~/modules/budgets'
 
 export type MenuMatchDto = {
   // Máx. 40, por relevancia

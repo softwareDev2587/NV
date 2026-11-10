@@ -1,15 +1,10 @@
-import {
-  commercialManagementRepository,
-  type CreateInteractionDto,
-  type PlaceInteractionsDto
-} from '../../infra'
+import type { PlaceInteraction, PlaceInteractions } from '../../domain'
+import { commercialManagementRepository, type CreateInteractionCommand } from '../../infra'
 import type { FetchError } from 'ofetch'
 import type { Error } from '~/modules/shared/infra/Error'
 
-export type PlaceInteraction = PlaceInteractionsDto['items'][number]
-
 export const useCommercialPlaceDetail = () => {
-  const place = ref<PlaceInteractionsDto['place'] | null>(null)
+  const place = ref<PlaceInteractions['place'] | null>(null)
   const interactions = ref<PlaceInteraction[]>([])
   const loading = ref(false)
   const saving = ref(false)
@@ -30,7 +25,7 @@ export const useCommercialPlaceDetail = () => {
     }
   }
 
-  const createInteraction = async (placeId: string, body: CreateInteractionDto) => {
+  const createInteraction = async (placeId: string, body: CreateInteractionCommand) => {
     saving.value = true
     try {
       await repository.createInteraction(placeId, body)

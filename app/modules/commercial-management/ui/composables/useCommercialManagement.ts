@@ -2,7 +2,7 @@ import type { CommercialPlaces } from '../../domain'
 import {
   commercialManagementRepository,
   type CommercialPlacesQuery,
-  type CreateInteractionDto
+  type CreateInteractionCommand
 } from '../../infra'
 import type { FetchError } from 'ofetch'
 import type { Error } from '~/modules/shared/infra/Error'
@@ -73,7 +73,7 @@ export const useCommercialManagement = () => {
     fetchPlaces()
   })
 
-  const createInteraction = async (placeId: string, body: CreateInteractionDto) => {
+  const createInteraction = async (placeId: string, body: CreateInteractionCommand) => {
     try {
       await repository.createInteraction(placeId, body)
       await fetchPlaces()

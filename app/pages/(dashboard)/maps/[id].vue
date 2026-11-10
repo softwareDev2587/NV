@@ -147,17 +147,6 @@
 </template>
 
 <script setup lang="ts">
-import { useMaps } from '~/modules/maps/ui/composables/useMaps'
-import { useAuth } from '~/modules/auth/ui/composables/useAuth'
-import { useBlacklist } from '~/modules/maps/ui/composables/useBlacklist'
-import PlaceReviews from '~/modules/maps/ui/components/PlaceReviews.vue'
-import PlaceBentoGrid from '~/modules/maps/ui/components/PlaceBentoGrid.vue'
-import PlaceInfoSummary from '~/modules/maps/ui/components/PlaceInfoSummary.vue'
-import PlaceCommercialAssignment from '~/modules/maps/ui/components/PlaceCommercialAssignment.vue'
-import PlaceSelectCommercialModal from '~/modules/maps/ui/components/PlaceSelectCommercialModal.vue'
-import AiChat from '~/modules/ai/ui/components/AiChat.vue'
-import PlaceClientAssignment from '~/modules/maps/ui/components/PlaceClientAssignment.vue'
-
 definePageMeta({
   layout: 'dashboard'
 })

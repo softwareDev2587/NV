@@ -21,12 +21,13 @@ app/modules/[nombre-modulo]/
 │   ├── [nombre]ApiPaths.ts  # Constantes con endpoints de API
 │   ├── [nombre]Repository.ts# Implementación de llamadas HTTP -> Retorna Entidades de Dominio
 │   └── index.ts             # Barrel file
-└── ui/                      # 3. Capa de Presentación (Vue/Nuxt)
-    ├── components/          # Componentes Vue tontos o inteligentes
-    ├── composables/         # Lógica de estado UI, llamadas al repo y gestión de errores
-    ├── pdf/                 # (Opcional) Definiciones de documentos PDF (pdfmake)
-    ├── [nombre].es.ts       # Archivo de internacionalización/textos (i18n)
-    └── index.ts             # (Opcional) Exportaciones públicas del módulo
+├── ui/                      # 3. Capa de Presentación (Vue/Nuxt)
+│   ├── components/          # Componentes Vue tontos o inteligentes
+│   ├── composables/         # Lógica de estado UI, llamadas al repo y gestión de errores
+│   ├── pdf/                 # (Opcional) Definiciones de documentos PDF (pdfmake)
+│   ├── utils/               # (Opcional) Utilidades de navegador (p. ej. compressImage, pdfToImages)
+│   └── [nombre].es.ts       # Archivo de internacionalización/textos (i18n)
+└── index.ts                 # (Opcional) API pública para otros módulos (ver 3.2)
 ```
 
 ---
@@ -150,6 +151,23 @@ Usan `zod` para validación de formularios si es necesario.
 ### 3.1 Tablas y filtros compartidos
 
 Las tablas paginadas usan los componentes de `shared`: `TablePagination` (tramo y total de registros, paginador, selector de registros por página y campo «Ir a página»; emite `update:page` y `update:limit`) y `ClearFiltersButton` (botón con el número de filtros aplicados, desactivado sin filtros; se apoya en `countActiveFilters` de `shared/utils/filters.ts`). La lupa solo va en el primer filtro de cada tabla. La raíz `/` no tiene contenido: redirige a `getHomePath(role)` (`/clients` para `admin` y `commercial`, `/maps` para el resto).
+
+### 3.2 Dependencias entre módulos
+
+Solo se permiten estas dependencias, y siempre a través del `index.ts` raíz del módulo de destino (`~/modules/budgets`, nunca `~/modules/budgets/domain`):
+
+- `recommender → budgets` (`BudgetCatalogProduct`, `buildBudgetCatalogProduct`, `BudgetCatalogProductDto`, `useBudgetPreload`).
+- `budgets → clients` (`Client`, `clientsRepository`) y `budgets → users` (`User`, `usersRepository`).
+- `auth → users` (`UserRole`, `User`).
+- Todos → `shared`. `shared` no tiene `index.ts`: se importa por ruta (`shared/utils/*`, `shared/infra/Error`), y sus componentes y composables se autoimportan.
+
+Una dependencia nueva se añade aquí y en el `index.ts` del módulo de destino, que expone solo lo que se usa fuera.
+
+`server/` puede importar de `app/modules` solo constantes, tipos y mappers puros (rutas de API, límites, DTOs, `buildSession`, `normalizeDishName`), por ruta de archivo y nunca por un barrel que reexporte un repositorio o un composable: Nitro no tiene `useNuxtApp`. Por eso `auth/domain/User.ts` y `auth/infra/dto/userDto.ts`, que alcanza `server/api/auth/login`, importan `users` por ruta interna: es la única excepción a la regla del `index.ts` raíz.
+
+### 3.3 Comprobación de tipos
+
+`pnpm typecheck` (`nuxt typecheck`, con `vue-tsc`) comprueba la app y `server/`. Pásalo junto con `pnpm lint` antes de cerrar una spec, sobre todo al mover tipos o archivos. Los tipos de Google Maps vienen de `@types/google.maps` (`app/types/google-maps.d.ts`).
 
 ### 4. Mocks de backend
 

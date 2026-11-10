@@ -1,4 +1,5 @@
 import type { FetchError } from 'ofetch'
+import { useBudgetPreload } from '~/modules/budgets'
 import {
   RECOMMENDER_MAX_PHOTOS,
   type MenuAnalysis,

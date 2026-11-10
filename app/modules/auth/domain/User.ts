@@ -1,4 +1,6 @@
 import type { UserDto } from '../infra'
+// Ruta interna a propósito: server/api/auth/login importa este archivo y el index.ts de users
+// arrastraría usersRepository (useNuxtApp) a Nitro. Ver «Dependencias entre módulos» en AGENTS.md
 import { buildUserRole, type UserRole } from '~/modules/users/domain/UserRole'
 
 export type User = {

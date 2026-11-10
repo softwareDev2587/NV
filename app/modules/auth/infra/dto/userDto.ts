@@ -1,4 +1,5 @@
-import type { UserRoleDto } from '~/modules/users/infra'
+// Ruta interna a propósito: la alcanza server/api/auth/login (ver auth/domain/User.ts)
+import type { UserRoleDto } from '~/modules/users/infra/dto'
 export type UserDto = {
   id: string
   email: string
