@@ -1,5 +1,6 @@
 import { streamText, type UIMessage, convertToModelMessages } from 'ai'
 import { createGoogleGenerativeAI } from '@ai-sdk/google'
+import { AI_MODEL } from '../../ai/model'
 import { buildReviewAnalyzerPrompt } from '../../ai/prompts/reviewAnalyzer'
 
 interface ReviewAnalyzerBody {
@@ -32,7 +33,7 @@ export default defineLazyEventHandler(async () => {
     }
 
     const result = streamText({
-      model: google('gemini-2.0-flash'),
+      model: google(AI_MODEL),
       system: buildReviewAnalyzerPrompt(body.context),
       messages: await convertToModelMessages(body.messages)
     })

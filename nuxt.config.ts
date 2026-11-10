@@ -28,8 +28,17 @@ export default defineNuxtConfig({
     dirs: ['~/app/composables', '~/modules/**/composables/**']
   },
   i18n,
+  nitro: {
+    // Las rutas de IA con fotos tardan más que el valor por defecto de Vercel (SPEC 18)
+    vercel: {
+      functions: {
+        maxDuration: 90
+      }
+    }
+  },
   runtimeConfig: {
     googleGenerativeAiApiKey: '',
+    openrouterApiKey: '',
     public: {
       apiBase: '',
       googleMapsApiKey: '',

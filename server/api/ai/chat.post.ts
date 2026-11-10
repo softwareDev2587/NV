@@ -1,5 +1,6 @@
 import { streamText, type UIMessage, convertToModelMessages } from 'ai'
 import { createGoogleGenerativeAI } from '@ai-sdk/google'
+import { AI_MODEL } from '../../ai/model'
 
 export default defineLazyEventHandler(async () => {
   const { googleGenerativeAiApiKey } = useRuntimeConfig()
@@ -18,7 +19,7 @@ export default defineLazyEventHandler(async () => {
     }
 
     const result = streamText({
-      model: google('gemini-2.0-flash'),
+      model: google(AI_MODEL),
       messages: await convertToModelMessages(body.messages)
     })
 
