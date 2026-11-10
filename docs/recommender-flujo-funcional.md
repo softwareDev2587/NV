@@ -26,7 +26,7 @@ Estados vacíos: «No se ha reconocido ninguna carta» (conserva las fotos), «N
 
 Rotan cada 3 s y se quedan en el último. Durante `reading` las miniaturas llevan un barrido de escaneo; con `prefers-reduced-motion` no hay barrido ni giro del indicador. A los 25 s aparece «Las cartas largas pueden tardar hasta un minuto». Solo el cambio de paso se anuncia (`aria-live="polite"`).
 
-«Cancelar» (en la barra fija) aborta la petición con un `AbortController` y vuelve al paso de fotos conservándolas. Salir de la página también aborta. En el servidor, las dos rutas combinan el tiempo máximo con una señal que se activa al cerrarse la conexión del cliente (`AbortSignal.any([AbortSignal.timeout(60_000), señal de cierre])`), así que se deja de esperar al modelo; una cancelación no se registra como fallo del modelo.
+«Cancelar» (en la barra fija) aborta la petición con un `AbortController` y vuelve al paso de fotos conservándolas. Salir de la página también aborta. En el servidor, las dos rutas combinan el tiempo máximo con una señal que se activa al cerrarse la conexión del cliente (`modelAbortSignal` de `server/utils/aiRoute.ts`: `AbortSignal.any([AbortSignal.timeout(60_000), señal de cierre])`), así que se deja de esperar al modelo; una cancelación no se registra como fallo del modelo.
 
 Un `429` muestra «Has hecho muchos análisis seguidos. Espera un minuto y reintenta» y conserva las fotos.
 
@@ -59,7 +59,7 @@ Las dos rutas usan OpenRouter (`NUXT_OPENROUTER_API_KEY`) con los modelos `MENU_
 
 Ambos exigen sesión (`requireUserSession`): sin sesión `401`. Los errores llevan un mensaje fijo; nunca se reenvía el error del proveedor ni del backend.
 
-Renovación del token (SPEC 19): `recommenderRepository` llama a las rutas con `$fetch`, no con `$api`. Ante un `401` pide `$refreshAccessToken` (la misma renovación única del plugin `api.ts`) y reintenta **una vez**. Si la renovación falla, borra la sesión, va a `/login` y el composable muestra «La sesión ha caducado». No se renueva dentro de `backendFetch`: competiría con la renovación del cliente.
+Renovación del token (SPEC 19, SPEC 22): `recommenderRepository` llama a las rutas con `$serverApi` del plugin `api.ts`, no con `$api`. Ante un `401` usa la misma renovación única que `$api` y reintenta **una vez**; no renueva si la petición se ha cancelado. Si la renovación falla, borra la sesión, va a `/login` y el composable muestra «La sesión ha caducado». No se renueva dentro de `backendFetch`: competiría con la renovación del cliente.
 
 Límites (`nuxt-security`, en `nuxt.config.ts`): 10 peticiones por minuto, IP y ruta (cada ruta tiene su contador, así que caben 10 análisis por minuto) y tamaño de cuerpo de 4,5 MB en `menu-extract` y 256 KB en `menu-match`. Al pasar el límite de peticiones la respuesta es `429`; al pasar el de tamaño, `413`.
 

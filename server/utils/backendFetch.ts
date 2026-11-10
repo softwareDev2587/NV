@@ -1,7 +1,12 @@
 import type { H3Event } from 'h3'
 import type { NitroFetchOptions, NitroFetchRequest } from 'nitropack'
 
-type BackendFetchOptions = NitroFetchOptions<NitroFetchRequest>
+type BackendFetchOptions = NitroFetchOptions<NitroFetchRequest> & {
+  // Mensaje del 502 cuando el backend falla por otro motivo
+  errorMessage?: string
+}
+
+const DEFAULT_ERROR_MESSAGE = 'No se ha podido consultar el catálogo'
 
 const AUTH_MESSAGES: Record<number, string> = {
   401: 'La sesión no es válida o ha caducado',
@@ -15,19 +20,18 @@ const AUTH_MESSAGES: Record<number, string> = {
 export const backendFetch = async <T>(
   event: H3Event,
   path: string,
-  options: BackendFetchOptions = {}
+  { errorMessage = DEFAULT_ERROR_MESSAGE, ...options }: BackendFetchOptions = {}
 ): Promise<T> => {
   const session = await requireUserSession(event)
-  const config = useRuntimeConfig(event)
 
   try {
-    return (await $fetch<T>(`${config.public.apiBase.replace(/\/+$/, '')}${path}`, {
+    return (await $fetch<T>(backendUrl(path), {
       ...options,
       headers: {
         ...(options.headers as Record<string, string> | undefined),
         Authorization: `Bearer ${session.tokens?.accessToken}`
       }
-    } as BackendFetchOptions)) as T
+    } as NitroFetchOptions<NitroFetchRequest>)) as T
   } catch (error) {
     const status =
       (error as { statusCode?: number; response?: { status?: number } })?.response?.status ??
@@ -37,6 +41,6 @@ export const backendFetch = async <T>(
       throw createError({ statusCode: status, message: AUTH_MESSAGES[status] })
     }
 
-    throw createError({ statusCode: 502, message: 'No se ha podido consultar el catálogo' })
+    throw createError({ statusCode: 502, message: errorMessage })
   }
 }

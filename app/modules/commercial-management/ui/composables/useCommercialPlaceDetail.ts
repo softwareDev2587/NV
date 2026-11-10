@@ -1,7 +1,6 @@
 import type { PlaceInteraction, PlaceInteractions } from '../../domain'
 import { commercialManagementRepository, type CreateInteractionCommand } from '../../infra'
-import type { FetchError } from 'ofetch'
-import type { Error } from '~/modules/shared/infra/Error'
+import { getErrorCode } from '~/modules/shared/utils/errors'
 
 export const useCommercialPlaceDetail = () => {
   const place = ref<PlaceInteractions['place'] | null>(null)
@@ -18,8 +17,7 @@ export const useCommercialPlaceDetail = () => {
       place.value = response.place
       interactions.value = response.items
     } catch (err) {
-      const error = err as FetchError<Error>
-      showError(error.data?.errorCode || '')
+      showError(getErrorCode(err))
     } finally {
       loading.value = false
     }
@@ -31,8 +29,7 @@ export const useCommercialPlaceDetail = () => {
       await repository.createInteraction(placeId, body)
       await fetchPlaceInteractions(placeId)
     } catch (err) {
-      const error = err as FetchError<Error>
-      showError(error.data?.errorCode || '')
+      showError(getErrorCode(err))
       throw err
     } finally {
       saving.value = false
@@ -43,8 +40,7 @@ export const useCommercialPlaceDetail = () => {
     try {
       await repository.updatePlaceStatus(placeId, { commercialStatus })
     } catch (err) {
-      const error = err as FetchError<Error>
-      showError(error.data?.errorCode || '')
+      showError(getErrorCode(err))
       throw err
     }
   }

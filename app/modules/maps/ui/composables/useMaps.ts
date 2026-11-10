@@ -1,5 +1,6 @@
 import { mapsRepository } from '../../infra'
 import type { CommercialListItem, Place, PlaceDetail } from '../../domain'
+import { getErrorCode } from '~/modules/shared/utils/errors'
 
 export const useMaps = () => {
   const repository = mapsRepository()
@@ -193,8 +194,8 @@ export const useMaps = () => {
         color: 'success'
       })
     } catch (error: unknown) {
-      const err = error as { data?: { errorCode?: string; message?: string } }
-      const errorMessage = err?.data?.errorCode || err?.data?.message || ''
+      const err = error as { data?: { message?: string } }
+      const errorMessage = getErrorCode(error) || err?.data?.message || ''
 
       console.error(error)
       toast.add({
@@ -222,8 +223,8 @@ export const useMaps = () => {
         color: 'success'
       })
     } catch (error: unknown) {
-      const err = error as { data?: { errorCode?: string; message?: string } }
-      const errorMessage = err?.data?.errorCode || err?.data?.message || ''
+      const err = error as { data?: { message?: string } }
+      const errorMessage = getErrorCode(error) || err?.data?.message || ''
       toast.add({
         title: 'Error',
         description: errorMessage || t('mapsPage.commercial.error'),
@@ -255,8 +256,8 @@ export const useMaps = () => {
         color: 'success'
       })
     } catch (error: unknown) {
-      const err = error as { data?: { errorCode?: string; message?: string } }
-      const errorMessage = err?.data?.errorCode || err?.data?.message || ''
+      const err = error as { data?: { message?: string } }
+      const errorMessage = getErrorCode(error) || err?.data?.message || ''
       toast.add({
         title: 'Error',
         description: errorMessage || t('mapsPage.client.error'),
@@ -273,7 +274,7 @@ export const useMaps = () => {
       commercials.value = await repository.getCommercials()
     } catch (error: unknown) {
       console.error('Error fetching commercials:', error)
-      const errorCode = (error as { data?: { errorCode?: string } })?.data?.errorCode || ''
+      const errorCode = getErrorCode(error)
       toast.add({
         title: 'Error',
         description:

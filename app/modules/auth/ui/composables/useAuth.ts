@@ -1,7 +1,7 @@
 import type { UserRole } from '~/modules/users'
 import { authRepository, type LoginCommand } from '../../infra'
-import type { Error } from '~/modules/shared/infra/Error'
 import type { FetchError } from 'ofetch'
+import { getErrorCode } from '~/modules/shared/utils/errors'
 
 export const useAuth = () => {
   const { loggedIn, user, fetch: fetchSession } = useUserSession()
@@ -23,8 +23,7 @@ export const useAuth = () => {
       await router.push('/')
     } catch (err) {
       // /api/auth/login responde con el errorCode del backend en `data`
-      const error = err as FetchError<{ data?: Pick<Error, 'errorCode'> }>
-      showError(error.data?.data?.errorCode || '')
+      showError(getErrorCode((err as FetchError).data))
     } finally {
       loading.value = false
     }

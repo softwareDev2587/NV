@@ -4,8 +4,7 @@ import {
   type CommercialPlacesQuery,
   type CreateInteractionCommand
 } from '../../infra'
-import type { FetchError } from 'ofetch'
-import type { Error } from '~/modules/shared/infra/Error'
+import { getErrorCode } from '~/modules/shared/utils/errors'
 
 export const useCommercialManagement = () => {
   const places = ref<CommercialPlaces['places']>([])
@@ -42,8 +41,7 @@ export const useCommercialManagement = () => {
       page.value = response.pagination.page
       limit.value = response.pagination.limit
     } catch (err) {
-      const error = err as FetchError<Error>
-      showError(error.data?.errorCode || '')
+      showError(getErrorCode(err))
     } finally {
       loading.value = false
     }
@@ -54,18 +52,15 @@ export const useCommercialManagement = () => {
       const response = await repository.getPlaceStatuses()
       statuses.value = response
     } catch (err) {
-      const error = err as FetchError<Error>
-      showError(error.data?.errorCode || '')
+      showError(getErrorCode(err))
     }
   }
 
-  let searchTimeout: NodeJS.Timeout
-  watch(q, () => {
-    clearTimeout(searchTimeout)
-    searchTimeout = setTimeout(() => {
-      page.value = 1
-      fetchPlaces()
-    }, 300)
+  const { changePage, changeLimit } = usePaginatedList({
+    page,
+    limit,
+    filters: q,
+    fetch: fetchPlaces
   })
 
   watch(statusFilter, () => {
@@ -78,8 +73,7 @@ export const useCommercialManagement = () => {
       await repository.createInteraction(placeId, body)
       await fetchPlaces()
     } catch (err) {
-      const error = err as FetchError<Error>
-      showError(error.data?.errorCode || '')
+      showError(getErrorCode(err))
       throw err
     }
   }
@@ -96,6 +90,8 @@ export const useCommercialManagement = () => {
     statusFilter,
     fetchPlaces,
     fetchStatuses,
-    createInteraction
+    createInteraction,
+    changePage,
+    changeLimit
   }
 }

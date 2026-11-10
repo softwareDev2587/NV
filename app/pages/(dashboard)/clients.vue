@@ -13,19 +13,8 @@
           :limit="limit"
           :total="total"
           @clear:filters="clearFilters"
-          @update:page="
-            (p) => {
-              page = p
-              fetchClients()
-            }
-          "
-          @update:limit="
-            (l) => {
-              limit = l
-              page = 1
-              fetchClients()
-            }
-          "
+          @update:page="changePage"
+          @update:limit="changeLimit"
         />
       </template>
     </UDashboardPanel>
@@ -45,7 +34,18 @@ useHead({
   title: t('clientsPage.title')
 })
 
-const { clients, fetchClients, loading, page, limit, total, filters, clearFilters } = useClients()
+const {
+  clients,
+  fetchClients,
+  loading,
+  page,
+  limit,
+  total,
+  filters,
+  clearFilters,
+  changePage,
+  changeLimit
+} = useClients()
 
 onMounted(async () => {
   await fetchClients()

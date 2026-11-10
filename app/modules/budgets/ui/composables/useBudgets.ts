@@ -1,7 +1,6 @@
 import type { Budgets, BudgetStatus } from '../../domain'
 import { budgetsRepository } from '../../infra'
-import type { FetchError } from 'ofetch'
-import type { Error } from '~/modules/shared/infra/Error'
+import { getErrorCode } from '~/modules/shared/utils/errors'
 
 export const useBudgets = () => {
   const budgets = ref<Budgets['budgets']>([])
@@ -29,20 +28,17 @@ export const useBudgets = () => {
       page.value = response.pagination.page
       limit.value = response.pagination.limit
     } catch (err) {
-      const error = err as FetchError<Error>
-      showError(error.data?.errorCode || '')
+      showError(getErrorCode(err))
     } finally {
       loading.value = false
     }
   }
 
-  let searchTimeout: NodeJS.Timeout
-  watch(q, () => {
-    clearTimeout(searchTimeout)
-    searchTimeout = setTimeout(() => {
-      page.value = 1
-      fetchBudgets()
-    }, 300)
+  const { changePage, changeLimit } = usePaginatedList({
+    page,
+    limit,
+    filters: q,
+    fetch: fetchBudgets
   })
 
   watch(statusFilter, () => {
@@ -58,6 +54,8 @@ export const useBudgets = () => {
     loading,
     q,
     statusFilter,
-    fetchBudgets
+    fetchBudgets,
+    changePage,
+    changeLimit
   }
 }

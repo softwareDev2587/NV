@@ -3,7 +3,6 @@ import { AUTH_API_PATHS } from '~/modules/auth/infra/authApiPaths'
 const REFRESH_ERROR = 'Unable to refresh session'
 
 export default defineEventHandler(async (event) => {
-  const config = useRuntimeConfig(event)
   const session = await getUserSession(event)
   const refreshToken = session.secure?.refreshToken
 
@@ -14,7 +13,7 @@ export default defineEventHandler(async (event) => {
 
   try {
     const refreshedToken = await $fetch<{ accessToken: string; refreshToken: string }>(
-      `${config.public.apiBase.replace(/\/+$/, '')}${AUTH_API_PATHS.refreshToken}`,
+      backendUrl(AUTH_API_PATHS.refreshToken),
       {
         method: 'POST',
         body: { refreshToken }

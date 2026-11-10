@@ -1,5 +1,6 @@
 import type { FetchError } from 'ofetch'
 import type { Error } from '~/modules/shared/infra/Error'
+import { getErrorCode, getErrorStatus, resolveErrorKey } from '~/modules/shared/utils/errors'
 import { claimRepository } from '../../infra'
 import {
   buildClaimFieldErrors,
@@ -79,11 +80,8 @@ export const useClaimFlow = () => {
     { deep: true }
   )
 
-  const getErrorCode = (error: FetchError<Error>) => {
-    const status = error.statusCode ?? error.response?.status
-
-    return error.data?.errorCode || (status === 429 ? 'RATE_LIMITED' : '')
-  }
+  const getClaimErrorCode = (error: FetchError<Error>) =>
+    getErrorCode(error) || (getErrorStatus(error) === 429 ? 'RATE_LIMITED' : '')
 
   const getRetryAfterSeconds = (error: FetchError<Error>) => {
     const seconds = Number.parseInt(error.response?.headers?.get('Retry-After') ?? '', 10)
@@ -92,11 +90,10 @@ export const useClaimFlow = () => {
   }
 
   const showClaimError = (error: FetchError<Error>, fallbackCode = '') => {
-    const errorCode = getErrorCode(error) || fallbackCode
-    const key = `claims.errors.${errorCode}`
+    const errorCode = getClaimErrorCode(error) || fallbackCode
 
     showError(
-      te(key) ? key : errorCode,
+      resolveErrorKey(errorCode, 'claims.errors', te),
       errorCode === 'RATE_LIMITED' ? { seconds: getRetryAfterSeconds(error) } : undefined
     )
   }
@@ -116,7 +113,7 @@ export const useClaimFlow = () => {
     } catch (err) {
       const error = err as FetchError<Error>
 
-      if (error.data?.errorCode === 'DELIVERY_NOTE_NOT_FOUND') {
+      if (getErrorCode(error) === 'DELIVERY_NOTE_NOT_FOUND') {
         hasError.value = true
       } else {
         showClaimError(error)
@@ -262,7 +259,7 @@ export const useClaimFlow = () => {
       const error = err as FetchError<Error>
       const errors = error.data?.errors
 
-      if (getErrorCode(error) === 'CLAIM_VALIDATION_ERROR' && errors) {
+      if (getClaimErrorCode(error) === 'CLAIM_VALIDATION_ERROR' && errors) {
         fieldErrors.value = buildClaimFieldErrors(
           errors,
           submittedProducts.map((product) => product.id)

@@ -13,19 +13,8 @@
           :page="page"
           :limit="limit"
           :total="total"
-          @update:page="
-            (p) => {
-              page = p
-              fetchIncidents()
-            }
-          "
-          @update:limit="
-            (l) => {
-              limit = l
-              page = 1
-              fetchIncidents()
-            }
-          "
+          @update:page="changePage"
+          @update:limit="changeLimit"
         />
       </template>
     </UDashboardPanel>
@@ -45,8 +34,18 @@ useHead({
   title: t('claims.incidents.page.title')
 })
 
-const { incidents, fetchIncidents, loading, page, limit, total, client, statusFilter } =
-  useIncidents()
+const {
+  incidents,
+  fetchIncidents,
+  loading,
+  page,
+  limit,
+  total,
+  client,
+  statusFilter,
+  changePage,
+  changeLimit
+} = useIncidents()
 
 onMounted(async () => {
   await fetchIncidents()

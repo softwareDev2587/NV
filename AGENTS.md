@@ -150,7 +150,7 @@ Usan `zod` para validación de formularios si es necesario.
 
 ### 3.1 Tablas y filtros compartidos
 
-Las tablas paginadas usan los componentes de `shared`: `TablePagination` (tramo y total de registros, paginador, selector de registros por página y campo «Ir a página»; emite `update:page` y `update:limit`) y `ClearFiltersButton` (botón con el número de filtros aplicados, desactivado sin filtros; se apoya en `countActiveFilters` de `shared/utils/filters.ts`). La lupa solo va en el primer filtro de cada tabla. La raíz `/` no tiene contenido: redirige a `getHomePath(role)` (`/clients` para `admin` y `commercial`, `/maps` para el resto).
+Las tablas paginadas usan los componentes de `shared`: `TablePagination` (tramo y total de registros, paginador, selector de registros por página y campo «Ir a página»; emite `update:page` y `update:limit`) y `ClearFiltersButton` (botón con el número de filtros aplicados, desactivado sin filtros; se apoya en `countActiveFilters` de `shared/utils/filters.ts`). El estado de paginación lo gestiona `usePaginatedList` (`shared/ui/composables`): recibe `page`, `limit`, `filters` y `fetch`, expone `changePage` y `changeLimit` (que vuelve a la página 1), y recarga con un debounce de 300 ms al cambiar `filters`; las páginas lo conectan con `@update:page="changePage"` y `@update:limit="changeLimit"`, nunca con manejadores en línea. Los errores del backend se leen con `shared/utils/errors.ts` (`getErrorCode`, `getErrorStatus` y `resolveErrorKey`, que da la clave i18n del módulo si existe o el propio código), nunca con `data?.errorCode` directamente. La lupa solo va en el primer filtro de cada tabla. La raíz `/` no tiene contenido: redirige a `getHomePath(role)` (`/clients` para `admin` y `commercial`, `/maps` para el resto).
 
 ### 3.2 Dependencias entre módulos
 
@@ -201,7 +201,8 @@ Reglas de la SPEC 19. Las cabeceras, la CSP y los límites están en `nuxt.confi
 
 - Toda ruta de `server/api/` exige `requireUserSession`, salvo `auth/login`, `auth/refresh` y `auth/logout`.
 - Una ruta de IA restringida por rol valida el token contra el backend (`backendFetch`) antes de llamar al modelo. El rol de la cookie solo decide qué ve la UI.
-- Toda ruta de IA valida la entrada con zod, limita la salida del modelo con `.max()` y no reenvía errores del proveedor.
+- Toda ruta de IA valida la entrada con zod, limita la salida del modelo con `.max()` y no reenvía errores del proveedor. Usa `server/utils/aiRoute.ts`: `parseBody` (400 con mensaje fijo), `modelAbortSignal` (tiempo máximo y cancelación del cliente) y `handleModelError` (499 sin log si el cliente canceló; si no, log recortado y 502). Las URL del backend se construyen con `backendUrl` (`server/utils/backendUrl.ts`).
+- El cliente llama a las rutas de Nitro con `$serverApi` (`plugins/api.ts`), que renueva el token ante un 401 como `$api`; un repositorio no gestiona la sesión ni navega.
 - El cliente nunca escribe la sesión: la crea `POST /api/auth/login` tras validar las credenciales con el backend.
 - `v-html` solo con contenido pasado por `DOMPurify`. El texto que devuelve un modelo, salvo el markdown del chat, se pinta con interpolación.
 - El `refreshToken` vive en `secure` (`SecureSessionData`) y nunca llega al navegador. En `tokens` solo va el `accessToken`.

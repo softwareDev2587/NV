@@ -5,8 +5,7 @@ import type {
   UsersChangePasswordCommand,
   UsersUpdateUserCommand
 } from '../../infra/command'
-import type { FetchError } from 'ofetch'
-import type { Error } from '~/modules/shared/infra/Error'
+import { getErrorCode } from '~/modules/shared/utils/errors'
 
 export const useUsers = () => {
   const toast = useToast()
@@ -48,8 +47,7 @@ export const useUsers = () => {
       page.value = response.pagination.page
       limit.value = response.pagination.limit
     } catch (err) {
-      const error = err as FetchError<Error>
-      showError(error.data?.errorCode || '')
+      showError(getErrorCode(err))
     } finally {
       loading.value = false
     }
@@ -62,8 +60,7 @@ export const useUsers = () => {
       const response = await repository.getRoles()
       roles.value = response
     } catch (err) {
-      const error = err as FetchError<Error>
-      showError(error.data?.errorCode || '')
+      showError(getErrorCode(err))
     } finally {
       loading.value = false
     }
@@ -76,8 +73,7 @@ export const useUsers = () => {
       await fetchUsers()
       return true
     } catch (err) {
-      const error = err as FetchError<Error>
-      showError(error.data?.errorCode || '')
+      showError(getErrorCode(err))
       return false
     } finally {
       loading.value = false
@@ -94,8 +90,7 @@ export const useUsers = () => {
       })
       return true
     } catch (err) {
-      const error = err as FetchError<Error>
-      showError(error.data?.errorCode || '')
+      showError(getErrorCode(err))
       return false
     } finally {
       loading.value = false
@@ -113,21 +108,18 @@ export const useUsers = () => {
       await fetchUsers()
       return true
     } catch (err) {
-      const error = err as FetchError<Error>
-      showError(error.data?.errorCode || '')
+      showError(getErrorCode(err))
       return false
     } finally {
       loading.value = false
     }
   }
 
-  let searchTimeout: NodeJS.Timeout
-  watch(q, () => {
-    clearTimeout(searchTimeout)
-    searchTimeout = setTimeout(() => {
-      page.value = 1
-      fetchUsers()
-    }, 300)
+  const { changePage, changeLimit } = usePaginatedList({
+    page,
+    limit,
+    filters: q,
+    fetch: fetchUsers
   })
 
   watch([roleFilter, statusFilter], () => {
@@ -150,6 +142,8 @@ export const useUsers = () => {
     fetchRoles,
     createUser,
     changePassword,
-    updateUser
+    updateUser,
+    changePage,
+    changeLimit
   }
 }
