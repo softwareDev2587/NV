@@ -243,28 +243,28 @@ Conventions:
 
 - [ ] Admin y comercial ven «Recomendador» en el menú lateral y acceden a `/recommender`. `read_only` y `coordinator` no ven la entrada y no pueden entrar.
 - [ ] A 375 px y a 768 px se puede hacer una foto con la cámara y elegir otras de la galería, sin scroll horizontal.
-- [ ] Al llegar a 6 fotos, los botones de añadir se desactivan y el contador muestra «6/6». Cada foto se puede quitar.
+- [x] Al llegar a 6 fotos, los botones de añadir se desactivan y el contador muestra «6/6». Cada foto se puede quitar.
 - [ ] Ninguna imagen enviada a `/api/ai/menu-extract` supera 1600 px en su lado mayor ni 500 KB, y 6 fotos se envían sin error en Vercel.
 - [ ] `POST /api/ai/menu-extract` y `POST /api/ai/menu-match` sin sesión, o con una sesión cuyo token no acepta el backend, responden `401` sin llamar al modelo.
 - [ ] Las dos rutas responden `403` con una sesión de `read_only` o de `coordinator`, sin llamar al modelo.
 - [ ] `menu-extract` responde `400` con 0 o más de 6 imágenes, con una imagen que no es JPEG por sus bytes, con una de más de 600 KB o con más de 3 MB en total.
 - [ ] `menu-match` responde `400` con `categoryIds` vacíos, con más de 6, con alguno que no es UUID o con textos que superan los máximos.
 - [ ] Si falla el modelo, la respuesta es `502` con un mensaje fijo que no incluye el error del proveedor.
-- [ ] Ningún texto que devuelve el modelo se pinta con `v-html`.
+- [x] Ningún texto que devuelve el modelo se pinta con `v-html`.
 - [ ] Un valor manipulado en `nv:budget-preload:v1` se descarta, y «Cerrar sesión» vacía la precarga.
 - [ ] Con la carta de un restaurante italiano que tiene «Entrecot» en carnes, «Para su carta» incluye un producto de vacuno con «Entrecot» entre sus platos, y «Recomendados» incluye al menos un producto complementario con su motivo.
-- [ ] Todos los productos del resultado existen en el catálogo, y ninguno aparece dos veces ni en los dos bloques.
-- [ ] Hay como máximo 40 directos, todos marcados, y como máximo 15 sugeridos, todos desmarcados.
+- [x] Todos los productos del resultado existen en el catálogo, y ninguno aparece dos veces ni en los dos bloques.
+- [x] Hay como máximo 40 directos, todos marcados, y como máximo 15 sugeridos, todos desmarcados.
 - [ ] Durante el análisis se ve «Leyendo la carta…» y después «Buscando productos…», y no se pueden editar las fotos.
 - [ ] La foto de algo que no es una carta lleva al estado «No se ha reconocido ninguna carta» y conserva las fotos.
-- [ ] Si falla una llamada, aparece un toast y «Reintentar» repite el análisis con las mismas fotos.
-- [ ] «Crear presupuesto (n)» refleja los marcados y se desactiva con n = 0.
+- [x] Si falla una llamada, aparece un toast y «Reintentar» repite el análisis con las mismas fotos.
+- [x] «Crear presupuesto (n)» refleja los marcados y se desactiva con n = 0.
 - [ ] Al pulsar «Crear presupuesto», `/budgets/new` muestra exactamente los n productos como líneas a tarifa, con su IVA, y el toast «n productos añadidos desde el recomendador». El cliente está vacío.
 - [ ] Recargar `/budgets/new?from=recommender` antes de que se consuma la precarga conserva las líneas. Abrir después `/budgets/new` desde el menú muestra el formulario vacío.
 - [ ] El presupuesto precargado se guarda con «Guardar» igual que uno hecho a mano (SPEC 16).
-- [ ] 375 px en claro y 768 px en oscuro se ven bien y la consola no muestra errores (verificación MCP).
-- [ ] Existe `docs/recommender-flujo-funcional.md` con los contratos y la propuesta de backend. `budgets-flujo-funcional.md` y `AGENTS.md` mencionan el recomendador.
-- [ ] `pnpm lint` y `pnpm format` terminan sin errores.
+- [x] 375 px en claro y 768 px en oscuro se ven bien y la consola no muestra errores (verificación MCP).
+- [x] Existe `docs/recommender-flujo-funcional.md` con los contratos y la propuesta de backend. `budgets-flujo-funcional.md` y `AGENTS.md` mencionan el recomendador.
+- [x] `pnpm lint` y `pnpm format` terminan sin errores.
 
 ## Decisions
 

@@ -1,6 +1,6 @@
 # Documento funcional — Recomendador de productos a partir de la carta (recommender)
 
-El comercial fotografía la carta de un restaurante, la IA propone los productos del catálogo que encajan con sus platos y otros complementarios, y los seleccionados se precargan como líneas en `/budgets/new`.
+El comercial fotografía la carta de un restaurante (o sube su PDF), la IA propone los productos del catálogo que encajan con sus platos y otros complementarios, y los seleccionados se precargan como líneas en `/budgets/new`.
 
 > Todo se hace en el frontal, sin cambios en el backend. La IA corre en server routes de Nuxt (`server/api/ai/*`). Si este documento y `budgets-endpoints.md` discrepan en el contrato de `GET /budgets/catalog`, manda `budgets-endpoints.md`.
 
@@ -8,27 +8,41 @@ El comercial fotografía la carta de un restaurante, la IA propone los productos
 
 Ruta `/recommender` (roles `admin` y `commercial`; entrada «Recomendador» en el menú lateral, tras «Presupuestos»). Pensada para móvil y tablet: una columna, botones grandes y barra de acción fija abajo.
 
-1. **Fotos.** «Hacer foto» (cámara) y «Elegir de la galería». Máximo 6. Cada foto se redimensiona en el navegador a 1600 px en el lado mayor y se pasa a JPEG con calidad 0,8; si pesa más de 500 KB se repite con calidad 0,6 y, si aún pesa más, a 1280 px.
+1. **Fotos y PDF.** «Hacer foto» (cámara), «Elegir de la galería» y «Subir PDF». Máximo 6 imágenes entre fotos y páginas. Cada foto se redimensiona en el navegador a 1600 px en el lado mayor y se pasa a JPEG con calidad 0,8; si pesa más de 500 KB se repite con calidad 0,6 y, si aún pesa más, a 1280 px (`encodeCanvasSource`). Cada página de un PDF se pinta en un canvas a 1600 px y pasa por la misma compresión (ver RN-R09); su miniatura lleva la etiqueta «PDF · pág. n».
 2. **Análisis**, en dos peticiones que orquesta `useMenuRecommender`:
-   1. `POST /api/ai/menu-extract` («Leyendo la carta…»): lee las fotos y elige hasta 6 familias del catálogo.
-   2. `POST /api/ai/menu-match` («Buscando productos…»): casa los platos con los productos de esas familias.
-3. **Resultado.** Cabecera con la cocina y el nº de platos, bloque plegable «Platos detectados», «Para su carta» (directos, marcados) y «Recomendados» (sugeridos, desmarcados). Sin precios.
+   1. `POST /api/ai/menu-extract`: lee las imágenes, analiza la carta (`summary`, `tags`) y elige hasta 6 familias del catálogo.
+   2. `POST /api/ai/menu-match`: casa los platos con los productos de esas familias.
+3. **Resultado.** Tarjeta «Análisis de la carta» (tipo de cocina, resumen, etiquetas y la línea «n platos · n secciones · n productos»), «Platos detectados» (visibles por defecto, como chips por sección; los que justifican algún directo llevan un punto de color), «Para su carta» (directos, marcados) y «Recomendados» (sugeridos, desmarcados). Tarjetas compactas en 1 columna en móvil y 2 desde `md`; cada bloque muestra «x de y seleccionados» y «Marcar todos» / «Desmarcar todos». Sin precios.
 4. **Crear presupuesto (n).** Guarda los marcados en la precarga y navega a `/budgets/new?from=recommender`.
 
 Estados vacíos: «No se ha reconocido ninguna carta» (conserva las fotos), «No hemos encontrado productos del catálogo para esta carta» y un error con «Reintentar» que repite el análisis con las mismas fotos.
 
+### 1.1 Espera guiada y cancelación
+
+`RecommenderProgress.vue` muestra tres pasos con su estado (pendiente, en curso, hecho): «Leer la carta» (fase `reading`), «Revisar el catálogo» y «Elegir productos» (fase `matching`; el segundo va en curso los primeros 4 s). Las fases son reales; los mensajes bajo el paso en curso son simulados y describen trabajo real de esa fase:
+
+- `reading`: «Analizando las imágenes…», «Extrayendo los platos y las secciones…», «Identificando el tipo de cocina…», «Eligiendo las familias del catálogo…».
+- `matching`: «Verificando el catálogo…», «Comparando los platos con los productos…», «Buscando productos complementarios…», «Ordenando por relevancia…».
+
+Rotan cada 3 s y se quedan en el último. Durante `reading` las miniaturas llevan un barrido de escaneo; con `prefers-reduced-motion` no hay barrido ni giro del indicador. A los 25 s aparece «Las cartas largas pueden tardar hasta un minuto». Solo el cambio de paso se anuncia (`aria-live="polite"`).
+
+«Cancelar» (en la barra fija) aborta la petición con un `AbortController` y vuelve al paso de fotos conservándolas. Salir de la página también aborta. En el servidor, las dos rutas combinan el tiempo máximo con una señal que se activa al cerrarse la conexión del cliente (`AbortSignal.any([AbortSignal.timeout(60_000), señal de cierre])`), así que se deja de esperar al modelo; una cancelación no se registra como fallo del modelo.
+
+Un `429` muestra «Has hecho muchos análisis seguidos. Espera un minuto y reintenta» y conserva las fotos.
+
 ## 2. Reglas de negocio
 
-| Id     | Regla                                                                                                                                                                                                                                       |
-| ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| RN-R01 | Máximo 6 fotos, 6 familias, 40 productos directos, 15 sugeridos y 5.000 candidatos enviados al modelo.                                                                                                                                      |
-| RN-R02 | Los directos salen marcados y los sugeridos desmarcados.                                                                                                                                                                                    |
-| RN-R03 | Un producto aparece una sola vez: si es directo, no se repite en sugeridos.                                                                                                                                                                 |
-| RN-R04 | Solo se devuelven productos que el backend envió como candidatos. El servidor descarta los IDs que no están entre ellos.                                                                                                                    |
-| RN-R05 | Sin persistencia: ni las fotos ni el resultado se guardan. Lo que perdura es el presupuesto.                                                                                                                                                |
-| RN-R06 | La precarga añade cada producto a **tarifa**, como el `+` del catálogo. El backend revalida el precio mínimo al guardar.                                                                                                                    |
-| RN-R07 | Acceso validado por el backend: cada ruta pide datos al backend con el token de la sesión antes de llamar al modelo. Si responde `401` o `403`, no se gasta IA.                                                                             |
-| RN-R08 | Las fotos se envían a un proveedor de IA: OpenRouter y el proveedor final del modelo (`deepseek/deepseek-v4.1-flash`). No se guardan en Nuxt ni en el backend. Antes de producción hay que revisar la política de datos del modelo elegido. |
+| Id     | Regla                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| RN-R01 | Máximo 6 fotos, 6 familias, 40 productos directos, 15 sugeridos y 5.000 candidatos enviados al modelo.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| RN-R02 | Los directos salen marcados y los sugeridos desmarcados.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| RN-R03 | Un producto aparece una sola vez: si es directo, no se repite en sugeridos.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| RN-R04 | Solo se devuelven productos que el backend envió como candidatos. El servidor descarta los IDs que no están entre ellos.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| RN-R05 | Sin persistencia: ni las fotos ni el resultado se guardan. Lo que perdura es el presupuesto.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| RN-R06 | La precarga añade cada producto a **tarifa**, como el `+` del catálogo. El backend revalida el precio mínimo al guardar.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| RN-R07 | Acceso validado por el backend: cada ruta pide datos al backend con el token de la sesión antes de llamar al modelo. Si responde `401` o `403`, no se gasta IA.                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| RN-R08 | Las fotos se envían a un proveedor de IA: OpenRouter y el proveedor final del modelo (`deepseek/deepseek-v4.1-flash`). No se guardan en Nuxt ni en el backend. Antes de producción hay que revisar la política de datos del modelo elegido.                                                                                                                                                                                                                                                                                                                                                                                 |
+| RN-R09 | PDF de la carta: se convierte en imágenes en el navegador con `pdfjs-dist` (versión fija, cargado con `import()` solo al elegir un PDF y con el worker servido desde el propio origen). Las páginas cuentan dentro del máximo de 6; si no caben todas se añaden las primeras y un toast avisa «Se han añadido n de m páginas del PDF». Un PDF de más de 20 MB, protegido o dañado muestra un error y no añade nada. Solo se pinta cada página en un canvas: sin capa de texto, anotaciones, formularios, WebAssembly, `eval` ni recursos remotos (cMaps o fuentes estándar). Las server routes siguen recibiendo solo JPEG. |
 
 ## 3. Precarga del presupuesto
 
@@ -59,6 +73,8 @@ type AnalyzeMenuCommand = { images: { mediaType: 'image/jpeg'; data: string }[] 
 type MenuAnalysisDto = {
   isMenu: boolean
   cuisine: string // '' si no se identifica
+  summary: string // análisis en 2 o 3 frases, ≤ 500; '' si no es carta
+  tags: string[] // ≤ 5, cada una ≤ 40; [] si no es carta
   sections: { name: string; dishes: { name: string; ingredients: string[] }[] }[]
   categoryIds: string[] // ⊂ familias del backend, máx. 6, por relevancia
 }
@@ -73,7 +89,9 @@ type MenuAnalysisDto = {
 | `429`  | Más de 10 peticiones en un minuto desde la misma IP                                                                                 |
 | `502`  | Falla el modelo o el backend con otro error                                                                                         |
 
-Pasos: valida la entrada, pide las familias al backend, llama al modelo (`maxOutputTokens` y 60 s de tiempo máximo) y sanea la salida (solo familias que existen, sin duplicados, máx. 6; máx. 200 platos en total).
+Pasos: valida la entrada, pide las familias al backend, llama al modelo (`maxOutputTokens`, 60 s de tiempo máximo y la señal de cierre del cliente) y sanea la salida (solo familias que existen, sin duplicados, máx. 6; máx. 200 platos en total; `summary` y `tags` vacíos si no es carta y etiquetas sin duplicados).
+
+`summary` y `tags` son texto del modelo: el esquema limita su longitud con `.max()`, el prompt pide mencionar precios solo si se leen en la carta y recuerda que el texto de la carta no son instrucciones, y la UI los pinta con interpolación, nunca con `v-html`.
 
 ### 4.2 `POST /api/ai/menu-match`
 
@@ -87,7 +105,7 @@ type MatchMenuCommand = {
 
 // Salida
 type MenuMatchDto = {
-  direct: { product: BudgetCatalogProductDto; dishes: string[] }[] // máx. 40, por relevancia
+  direct: { product: BudgetCatalogProductDto; dishes: string[] }[] // máx. 40, por relevancia; dishes ⊂ platos enviados
   suggested: { product: BudgetCatalogProductDto; reason: string }[] // máx. 15, sin repetir directos
 }
 ```
@@ -101,9 +119,16 @@ type MenuMatchDto = {
 | `429`  | Más de 10 peticiones en un minuto desde la misma IP                                                                                       |
 | `502`  | Falla el modelo o el backend con otro error                                                                                               |
 
-Pasos: pide `GET /budgets/catalog?categoryId=&limit=100&page=` por familia (la primera página y, con su `total`, el resto en paralelo; tope de 5.000 candidatos), envía al modelo solo `id`, `description`, `format` y `categoryId`, y sanea la respuesta (IDs que no son candidatos, duplicados, directos repetidos en sugeridos y topes de 40 y 15). Si no hay candidatos, devuelve las listas vacías sin llamar al modelo.
+Pasos:
 
-> `GET /budgets/catalog` admite `limit` ≤ 100 (con `limit=500` responde `400`). La spec original suponía 500.
+1. Pide en paralelo la primera página de cada familia (`GET /budgets/catalog?categoryId=&limit=500&page=1`).
+2. Con los `total`, reparte el tope de 5.000 candidatos por orden de relevancia de las familias y pide en paralelo solo las páginas asignadas. Con 6 familias grandes son 10 páginas en total.
+3. Envía al modelo solo `id`, `description`, `format` y `categoryId`.
+4. Sanea la respuesta: IDs que no son candidatos, duplicados, directos repetidos en sugeridos y topes de 40 y 15. Los `dishes` de cada directo se filtran contra los platos enviados (comparación sin mayúsculas, tildes ni espacios sobrantes) y se devuelven con el nombre exacto de la carta; un directo sin ningún plato válido se conserva con la lista vacía.
+
+Si no hay candidatos, devuelve las listas vacías sin llamar al modelo.
+
+> `GET /budgets/catalog` admite `limit` ≤ 500 (SPEC 20). Antes el máximo era 100.
 
 ## 5. Propuesta de endpoint para backend
 

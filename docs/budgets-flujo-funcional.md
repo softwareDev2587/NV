@@ -207,7 +207,7 @@ Productos del catálogo con sus precios, paginados. El frontend los pide con scr
 | Param         | Tipo     | Obligatorio | Descripción                                                                                            |
 | ------------- | -------- | ----------- | ------------------------------------------------------------------------------------------------------ |
 | `page`        | `number` | No (1)      | Página, base 1                                                                                         |
-| `limit`       | `number` | No (20)     | Tamaño de página. Máximo 100: con un valor mayor responde `400` (el recomendador pide 100)             |
+| `limit`       | `number` | No (20)     | Tamaño de página. Máximo 500: con un valor mayor responde `400` (el recomendador pide 500)             |
 | `description` | `string` | No          | Coincidencia parcial sobre `description`, sin distinguir mayúsculas (y sin acentos si es posible)      |
 | `categoryId`  | `string` | No          | UUID de una categoría. Se combina con `description` (AND). Cualquier valor que no sea un UUID da `400` |
 
