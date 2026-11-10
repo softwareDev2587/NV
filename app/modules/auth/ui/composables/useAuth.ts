@@ -1,22 +1,22 @@
-import { authRepository } from '~/modules/auth/infra'
 import type { UserRole } from '~/modules/users/domain/UserRole'
 import type { LoginCommand } from '~/modules/auth/infra/command'
 import type { Error } from '~/modules/shared/infra/Error'
 import type { FetchError } from 'ofetch'
 
 export const useAuth = () => {
-  const { loggedIn, user, clear, fetch: fetchSession } = useUserSession()
+  const { loggedIn, user, fetch: fetchSession } = useUserSession()
   const router = useRouter()
   const loading = ref(false)
+  const { showError } = useErrorToast()
+
   const login = async (credentials: LoginCommand) => {
     loading.value = true
 
     try {
-      const userSession = await authRepository().login(credentials)
-
-      await $fetch('/api/auth/session', {
+      // La sesión la crea el servidor tras validar las credenciales con el backend
+      await $fetch('/api/auth/login', {
         method: 'POST',
-        body: userSession
+        body: credentials
       })
 
       await fetchSession()
@@ -24,9 +24,9 @@ export const useAuth = () => {
 
       await router.push('/')
     } catch (err) {
-      const { showError } = useErrorToast()
-      const error = err as FetchError<Error>
-      showError(error.data?.errorCode || '')
+      // /api/auth/login responde con el errorCode del backend en `data`
+      const error = err as FetchError<{ data?: Pick<Error, 'errorCode'> }>
+      showError(error.data?.data?.errorCode || '')
     } finally {
       loading.value = false
     }
@@ -35,7 +35,9 @@ export const useAuth = () => {
   const logout = async () => {
     // Una tablet puede compartirse: la precarga de presupuesto no debe sobrevivir a la sesión
     useBudgetPreload().clear()
-    await clear()
+    // Revoca los tokens en el backend y borra la sesión; responde siempre con éxito
+    await $fetch('/api/auth/logout', { method: 'POST' }).catch(() => {})
+    await fetchSession()
     await router.push('/login')
   }
 

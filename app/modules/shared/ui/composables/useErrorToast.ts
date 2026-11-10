@@ -1,6 +1,7 @@
 export const useErrorToast = () => {
   const toast = useToast()
-  const { t } = useI18n()
+  // $i18n y no useI18n: también vale fuera de setup (p. ej. useAuth dentro del middleware role)
+  const { t } = useNuxtApp().$i18n
 
   const showError = (errorMessage: string, params?: Record<string, unknown>) => {
     toast.add({

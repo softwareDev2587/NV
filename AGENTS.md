@@ -177,6 +177,19 @@ Una sola librería: **Lucide** (`i-lucide-*`), instalada como `@iconify-json/luc
 
 Las notificaciones aparecen abajo a la derecha y desaparecen solas a los **1,5 s**. La duración es global y se define en `app/app.vue` (`<UApp :toaster="{ duration: 1500 }">`); no pongas `duration` en cada `toast.add` salvo que un caso concreto necesite más tiempo (p. ej. un error largo).
 
+### 9. Seguridad
+
+Reglas de la SPEC 19. Las cabeceras, la CSP y los límites están en `nuxt.config.ts` (`security` y `routeRules`, con `nuxt-security`), nunca en cada ruta.
+
+- Toda ruta de `server/api/` exige `requireUserSession`, salvo `auth/login`, `auth/refresh` y `auth/logout`.
+- Una ruta de IA restringida por rol valida el token contra el backend (`backendFetch`) antes de llamar al modelo. El rol de la cookie solo decide qué ve la UI.
+- Toda ruta de IA valida la entrada con zod, limita la salida del modelo con `.max()` y no reenvía errores del proveedor.
+- El cliente nunca escribe la sesión: la crea `POST /api/auth/login` tras validar las credenciales con el backend.
+- `v-html` solo con contenido pasado por `DOMPurify`. El texto que devuelve un modelo, salvo el markdown del chat, se pinta con interpolación.
+- El `refreshToken` vive en `secure` (`SecureSessionData`) y nunca llega al navegador. En `tokens` solo va el `accessToken`.
+- Una ruta nueva de `server/api/ai/` con un cuerpo de más de 100 KB necesita su `requestSizeLimiter` propio en `routeRules`.
+- Un origen externo nuevo (imágenes, `fetch`, scripts) se añade a la CSP de `nuxt.config.ts`; si no, el navegador lo bloquea.
+
 ---
 
 ## Flujo de Trabajo para Nuevas Funcionalidades

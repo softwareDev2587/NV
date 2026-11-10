@@ -1,3 +1,4 @@
+import type { FetchError } from 'ofetch'
 import {
   buildMenuAnalysis,
   buildRecommendation,
@@ -10,11 +11,29 @@ import { RECOMMENDER_API_PATHS } from './recommenderApiPaths'
 
 // Llama a los server routes de Nuxt con $fetch, no a la API del backend con $api
 export const recommenderRepository = () => {
+  const { $refreshAccessToken } = useNuxtApp()
+  const { clear } = useUserSession()
+
+  // Ante un 401 renueva el token y reintenta una vez; si no se puede, vuelve a /login como $api
+  const post = async <T>(path: string, body: Record<string, unknown>): Promise<T> => {
+    const request = () => $fetch(path, { method: 'POST', body }) as Promise<T>
+    try {
+      return await request()
+    } catch (err) {
+      if ((err as FetchError).response?.status !== 401) throw err
+
+      if (!(await $refreshAccessToken())) {
+        await clear()
+        await navigateTo('/login')
+        throw err
+      }
+
+      return await request()
+    }
+  }
+
   const analyzeMenu = async (command: AnalyzeMenuCommand): Promise<MenuAnalysis> => {
-    const response = await $fetch<MenuAnalysisDto>(RECOMMENDER_API_PATHS.menuExtract, {
-      method: 'POST',
-      body: command
-    })
+    const response = await post<MenuAnalysisDto>(RECOMMENDER_API_PATHS.menuExtract, command)
 
     return buildMenuAnalysis(response)
   }
@@ -23,10 +42,7 @@ export const recommenderRepository = () => {
     command: MatchMenuCommand,
     analysis: MenuAnalysis
   ): Promise<Recommendation> => {
-    const response = await $fetch<MenuMatchDto>(RECOMMENDER_API_PATHS.menuMatch, {
-      method: 'POST',
-      body: command
-    })
+    const response = await post<MenuMatchDto>(RECOMMENDER_API_PATHS.menuMatch, command)
 
     return buildRecommendation(response, analysis)
   }

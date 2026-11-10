@@ -13,7 +13,9 @@ El backend es externo (API REST con JWT). Este repositorio es solo el frontend.
 - **Zod** — validación de formularios
 - **pdfmake** — generación del PDF de presupuestos en el navegador
 - **vue3-google-map** — mapa de prospección
-- **Vercel AI SDK (`ai`, `@ai-sdk/google`)** — chat y análisis de reseñas con Gemini, servido desde `server/api/ai`
+- **Vercel AI SDK (`ai`, `@ai-sdk/google`, `@openrouter/ai-sdk-provider`)** — análisis de reseñas con Gemini y recomendador con OpenRouter, servidos desde `server/api/ai`
+- **nuxt-security** — cabeceras de seguridad, CSP y límites de peticiones y de tamaño
+- **DOMPurify** — saneado del markdown del asistente antes de pintarlo
 - **ESLint + Prettier**
 - **pnpm** como gestor de paquetes
 
@@ -55,7 +57,7 @@ La aplicación queda en `http://localhost:3000`. El script `dev` carga `.env.loc
 | ----------------------------------- | ---------------------------------------------------------------------------------------------------- |
 | `NUXT_PUBLIC_API_BASE`              | URL base del backend                                                                                 |
 | `NUXT_APP_SECRET`                   | Contraseña de cifrado de sesión (mín. 32 caracteres; `openssl rand -base64 32`)                      |
-| `NUXT_GOOGLE_GENERATIVE_AI_API_KEY` | API key de Gemini para `server/api/ai/*`. Sin ella el handler de chat lanza error al iniciarse       |
+| `NUXT_GOOGLE_GENERATIVE_AI_API_KEY` | API key de Gemini para `server/api/ai/review-analyzer`. Sin ella la ruta lanza error al iniciarse    |
 | `NUXT_PUBLIC_GOOGLE_MAPS_API_KEY`   | API key de Google Maps para la prospección (`/maps`)                                                 |
 | `NUXT_PUBLIC_USE_CLAIM_MOCKS`       | `true` sirve reclamaciones e incidencias (incluidos comentarios) desde mocks locales                 |
 | `NUXT_PUBLIC_USE_BUDGET_MOCKS`      | `true` sirve catálogo, categorías y listado/detalle de presupuestos desde mocks (por defecto `true`) |
@@ -77,8 +79,8 @@ app/
 ├── pages/            # (auth)/, (dashboard)/, (public)/
 └── plugins/api.ts    # $api: inyecta el JWT y gestiona 401/refresh
 server/
-├── api/auth/         # session, refresh
-├── api/ai/           # chat y review-analyzer (Gemini)
+├── api/auth/         # login, logout, refresh
+├── api/ai/           # review-analyzer (Gemini), menu-extract y menu-match (OpenRouter)
 └── ai/prompts/
 docs/                 # contratos de backend y documentos funcionales
 specs/                # especificaciones numeradas (01 a 12) de cada funcionalidad
@@ -119,7 +121,7 @@ pnpm format:fix   # formatear con Prettier
 
 ## 🔐 Autenticación
 
-Login contra el backend externo, sesión en cookie HTTP-only cifrada y refresh automático (`server/api/auth/refresh.post.ts`). El plugin `$api` añade el token a cada petición.
+El login pasa por el servidor: `POST /api/auth/login` valida las credenciales con el backend y crea la sesión en una cookie HTTP-only cifrada. El cliente nunca escribe la sesión. El `refreshToken` vive en la parte `secure` de la sesión y no llega al navegador; el `accessToken` sí, porque el plugin `$api` lo añade a cada petición. La renovación es automática (`server/api/auth/refresh.post.ts`) y `POST /api/auth/logout` revoca los tokens en el backend y borra la sesión aunque el backend falle.
 
 ```typescript
 const { user, loggedIn, isAdmin, isCommercial, hasRole, login, logout } = useAuth()
@@ -138,3 +140,18 @@ pnpm build
 ```
 
 > No subas `.env.local` al repositorio ni compartas las claves.
+
+### Comprobaciones de producción (SPEC 19)
+
+Antes de cada despliegue a producción, y al cambiar de claves:
+
+- **Google Maps:** restringe `NUXT_PUBLIC_GOOGLE_MAPS_API_KEY` en GCP por dominio (referentes HTTP de producción) y por API (solo las que usa `/maps`). La app envía `Referrer-Policy: strict-origin-when-cross-origin` para que Google pueda validar el dominio.
+- **Gemini:** la clave de producción debe ser del **nivel de pago**: en el gratuito Google puede usar los datos enviados (reseñas y preguntas). En desarrollo vale una clave gratuita.
+- **OpenRouter** (recomendador, SPEC 18):
+  - en la configuración de privacidad de la cuenta, desactiva los proveedores que entrenan con los datos o guardan las peticiones;
+  - comprueba la política de datos del proveedor final de `deepseek/deepseek-v4.1-flash`;
+  - fija un límite de crédito en la clave de producción;
+  - usa claves distintas para desarrollo y producción, solo en las variables de entorno de Vercel.
+- **IP real detrás de Vercel:** `nuxt-security` cuenta las peticiones por IP con `x-forwarded-for`. Comprueba en producción que ve la IP del cliente y no la del proxy (si no, todos comparten el límite). Los contadores viven en memoria de cada instancia, así que en Vercel el límite es orientativo, no estricto.
+
+Límites configurados en `nuxt.config.ts`: 150 peticiones por minuto e IP en general; 10 por minuto, IP y ruta en `/api/ai/**` (`429` al pasarlo); cuerpo máximo de 100 KB en `/api/ai/**`, 4,5 MB en `menu-extract` y 256 KB en `menu-match` (`413`).

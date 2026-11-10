@@ -52,18 +52,18 @@
 <script setup lang="ts">
 import { Chat } from '@ai-sdk/vue'
 import { DefaultChatTransport } from 'ai'
+import DOMPurify from 'dompurify'
 import { marked } from 'marked'
 
 const props = withDefaults(
   defineProps<{
-    endpoint?: string
+    endpoint: string
     placeholder?: string
     emptyState?: string
     disabled?: boolean
     body?: Record<string, unknown> | (() => Record<string, unknown>)
   }>(),
   {
-    endpoint: '/api/ai/chat',
     placeholder: undefined,
     emptyState: undefined,
     disabled: false,
@@ -77,8 +77,9 @@ const getMessageFrom = (role: string): 'user' | 'assistant' => role as 'user' | 
 
 marked.setOptions({ breaks: true, gfm: true })
 
+// La respuesta del modelo puede llevar HTML inyectado desde una reseña: se sanea antes del v-html
 function renderMarkdown(text: string): string {
-  return marked.parse(text, { async: false }) as string
+  return DOMPurify.sanitize(marked.parse(text, { async: false }) as string)
 }
 
 const chat = new Chat({

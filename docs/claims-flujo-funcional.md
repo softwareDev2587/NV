@@ -555,7 +555,7 @@ Ficheros del frontend que definen el comportamiento descrito:
 | `app/modules/claims/ui/claims.es.ts`                          | i18n: motivos, estados, errores y textos                                                          |
 | `app/modules/shared/infra/Error.ts`                           | Contrato común de error                                                                           |
 | `app/middleware/auth.global.ts` y `app/middleware/role.ts`    | Protección de rutas (sesión y rol)                                                                |
-| `app/plugins/api.ts`                                          | Bearer, refresh de token y logout ante `401`                                                      |
+| `app/plugins/api.ts`                                          | Bearer, refresh de token (`/api/auth/refresh`) y logout ante `401`                                |
 
 Mapa specs → secciones de este documento:
 

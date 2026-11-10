@@ -22,6 +22,7 @@ export default defineNuxtPlugin(() => {
     }
   })
 
+  // Una sola renovación en curso a la vez; también la usan las rutas de Nitro (SPEC 19)
   const refreshAccessToken = async () => {
     if (refreshPromise) {
       return refreshPromise
@@ -87,7 +88,8 @@ export default defineNuxtPlugin(() => {
 
   return {
     provide: {
-      api
+      api,
+      refreshAccessToken
     }
   }
 })
