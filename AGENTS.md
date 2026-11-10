@@ -145,7 +145,7 @@ export const useAuth = () => {
 Deben ser lo más declarativos posible, delegando lógica compleja a los composables.
 Usan `zod` para validación de formularios si es necesario.
 
-**Módulos actuales:** `ai`, `auth`, `budgets`, `claims` (reclamaciones públicas e incidencias), `clients`, `commercial-management`, `maps`, `products`, `shared` (composables, utilidades y componentes comunes) y `users`. Las páginas (`app/pages/`) solo componen componentes de los módulos; no contienen lógica de negocio.
+**Módulos actuales:** `ai`, `auth`, `budgets`, `claims` (reclamaciones públicas e incidencias), `clients`, `commercial-management`, `maps`, `products`, `recommender` (recomendador de productos a partir de la carta del restaurante), `shared` (composables, utilidades y componentes comunes) y `users`. Las páginas (`app/pages/`) solo componen componentes de los módulos; no contienen lógica de negocio.
 
 ### 3.1 Tablas y filtros compartidos
 
@@ -197,5 +197,6 @@ Las notificaciones aparecen abajo a la derecha y desaparecen solas a los **1,5 s
 - La documentación de referencia está en `docs/`:
   - `claims-flujo-funcional.md`, `claims-endpoints.md`, `claims-incidents-endpoints.md`, `claims-incidents-comments-backend.md` (reclamaciones, incidencias y comentarios internos).
   - `budgets-flujo-funcional.md`, `budgets-endpoints.md` (presupuestos).
+  - `recommender-flujo-funcional.md` (recomendador: flujo, reglas, contratos de los server routes de IA).
 - **Al cambiar el comportamiento de una funcionalidad, actualiza el `docs/*-flujo-funcional.md` correspondiente** (y el contrato de endpoints si cambian payloads). Si ambos discrepan, manda el contrato de endpoints.
 - Lee el documento funcional del módulo antes de modificarlo: contiene las reglas de negocio acordadas (p. ej. cálculo de descuentos y precio mínimo en presupuestos, o permisos de comentarios en incidencias).

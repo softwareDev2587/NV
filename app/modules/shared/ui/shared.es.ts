@@ -4,6 +4,7 @@ export default {
     clients: 'Clientes',
     products: 'Productos',
     budget: 'Presupuestos',
+    recommender: 'Recomendador',
     maps: 'Prospección',
     incidents: 'Incidencias',
     commercialManagement: 'Gestión Comercial',

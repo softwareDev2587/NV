@@ -89,6 +89,8 @@ definePageMeta({
 
 const { t } = useI18n()
 const toast = useToast()
+const route = useRoute()
+const router = useRouter()
 
 useHead({
   title: t('budgets.page.title')
@@ -121,6 +123,26 @@ const {
 const { loadingAction, generateBlob, download, sendByEmail } = useBudgetPdf()
 
 const isSaved = computed(() => !!savedBudget.value)
+
+// Con ?from=recommender se consumen una sola vez los productos que dejó el recomendador.
+const { consume: consumePreload } = useBudgetPreload()
+
+onMounted(() => {
+  if (route.query.from !== 'recommender') return
+
+  const products = consumePreload()
+  products.forEach(addProduct)
+  if (products.length) {
+    toast.add({
+      title: t('budgets.preload.added', { n: products.length }, products.length),
+      color: 'success',
+      icon: 'i-lucide-circle-check'
+    })
+  }
+
+  const { from: _from, ...query } = route.query
+  router.replace({ query })
+})
 
 const blockReason = computed(() =>
   resolveBudgetExportBlockReason({

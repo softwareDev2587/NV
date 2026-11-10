@@ -33,6 +33,8 @@ export const useAuth = () => {
   }
 
   const logout = async () => {
+    // Una tablet puede compartirse: la precarga de presupuesto no debe sobrevivir a la sesión
+    useBudgetPreload().clear()
     await clear()
     await router.push('/login')
   }

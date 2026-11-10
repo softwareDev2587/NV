@@ -30,6 +30,10 @@ export default {
       pendingClient: 'Pendiente de alta',
       empty: 'No hay presupuestos que coincidan con la búsqueda'
     },
+    preload: {
+      added:
+        '{n} producto añadido desde el recomendador | {n} productos añadidos desde el recomendador'
+    },
     page: {
       title: 'Generar Presupuesto',
       subtitle: 'Generar Presupuesto'
