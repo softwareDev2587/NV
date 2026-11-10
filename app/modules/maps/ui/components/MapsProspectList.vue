@@ -116,8 +116,6 @@
 
 <script setup lang="ts">
 import type { Place } from '../../domain'
-import { useMatchScore } from '../../ui/composables/useMatchScore'
-import { usePinColor } from '../../ui/composables/usePinColor'
 
 const { push } = useRouter()
 const { matchScoreColor } = useMatchScore()

@@ -1,6 +1,7 @@
 import type { TCreatedPdf, TDocumentDefinitions } from 'pdfmake/interfaces'
 import { buildBudgetFileName, type BudgetDocument } from '../../domain'
 import { buildBudgetPdfDefinition, type BudgetPdfTexts } from '../pdf/buildBudgetPdfDefinition'
+import { blobToDataUrl } from '~/modules/shared/utils/blob'
 import { formatCurrency } from '~/modules/shared/utils/currency'
 import { formatInputDate } from '~/modules/shared/utils/date'
 
@@ -36,15 +37,7 @@ const loadLogo = (): Promise<string> => {
       if (!response.ok) throw new Error(`No se ha podido cargar ${LOGO_URL}`)
       return response.blob()
     })
-    .then(
-      (blob) =>
-        new Promise<string>((resolve, reject) => {
-          const reader = new FileReader()
-          reader.onload = () => resolve(reader.result as string)
-          reader.onerror = () => reject(reader.error)
-          reader.readAsDataURL(blob)
-        })
-    )
+    .then(blobToDataUrl)
   logoPromise.catch(() => (logoPromise = null))
   return logoPromise
 }
@@ -100,8 +93,7 @@ export const useBudgetPdf = () => {
     loadingAction.value = action
     try {
       return await task()
-    } catch (error) {
-      console.error(error)
+    } catch {
       showError('budgets.export.generationError')
       return null
     } finally {

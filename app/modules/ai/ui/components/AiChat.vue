@@ -1,6 +1,6 @@
 <template>
   <div class="flex flex-col h-full" :class="$attrs.class">
-    <AiConversation ref="conversationRef">
+    <AiConversation ref="scrollContainer">
       <template v-if="chat.messages.length === 0">
         <div
           class="flex flex-col items-center justify-center h-full text-center text-(--ui-text-muted) gap-2 py-12"
@@ -17,6 +17,8 @@
       >
         <template v-for="(part, i) in message.parts" :key="`${message.id}-${part.type}-${i}`">
           <span v-if="part.type === 'text' && message.role === 'user'">{{ part.text }}</span>
+          <!-- renderMarkdown pasa el HTML de marked por DOMPurify antes de pintarlo -->
+          <!-- eslint-disable-next-line vue/no-v-html -->
           <span v-else-if="part.type === 'text'" v-html="renderMarkdown(part.text)" />
         </template>
       </AiMessage>
@@ -50,11 +52,6 @@
 </template>
 
 <script setup lang="ts">
-import { Chat } from '@ai-sdk/vue'
-import { DefaultChatTransport } from 'ai'
-import DOMPurify from 'dompurify'
-import { marked } from 'marked'
-
 const props = withDefaults(
   defineProps<{
     endpoint: string
@@ -73,60 +70,17 @@ const props = withDefaults(
 
 const { t } = useI18n()
 
+const { chat, send, renderMarkdown, scrollContainer, isStreaming, lastMessageIsAssistant } =
+  useAiChat({ endpoint: props.endpoint, body: props.body })
+
 const getMessageFrom = (role: string): 'user' | 'assistant' => role as 'user' | 'assistant'
 
-marked.setOptions({ breaks: true, gfm: true })
-
-// La respuesta del modelo puede llevar HTML inyectado desde una reseña: se sanea antes del v-html
-function renderMarkdown(text: string): string {
-  return DOMPurify.sanitize(marked.parse(text, { async: false }) as string)
-}
-
-const chat = new Chat({
-  transport: new DefaultChatTransport({ api: props.endpoint, body: props.body })
-})
 const input = ref('')
-
-const conversationRef = ref<{ scrollToBottom: () => void; isNearBottom: boolean } | null>(null)
-
-const isStreaming = computed(() => chat.status === 'streaming' || chat.status === 'submitted')
-
-const lastMessageIsAssistant = computed(() => {
-  const msgs = chat.messages
-  const last = msgs[msgs.length - 1]
-  return last?.role === 'assistant'
-})
 
 function onSubmit() {
   const text = input.value.trim()
   if (!text || isStreaming.value || props.disabled) return
-  chat.sendMessage({ text })
+  send(text)
   input.value = ''
-  scrollAfterMessage()
 }
-
-function scrollAfterMessage() {
-  nextTick(() => {
-    conversationRef.value?.scrollToBottom()
-  })
-}
-
-watch(
-  () => chat.messages.length,
-  () => {
-    if (conversationRef.value?.isNearBottom) {
-      scrollAfterMessage()
-    }
-  }
-)
-
-watch(
-  () => chat.messages[chat.messages.length - 1]?.parts,
-  () => {
-    if (conversationRef.value?.isNearBottom) {
-      scrollAfterMessage()
-    }
-  },
-  { deep: true }
-)
 </script>

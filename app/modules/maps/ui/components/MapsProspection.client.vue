@@ -38,7 +38,7 @@
 import MapsFilters from './MapsFilters.vue'
 import MapsProspectList from './MapsProspectList.vue'
 import MapsView from './MapsView.vue'
-import { useMaps } from '../composables/useMaps'
+import { useMapsSearch } from '../composables/useMapsSearch'
 
 defineProps<{ showMapMobile: boolean }>()
 
@@ -54,5 +54,5 @@ const {
   userLocation,
   searchQuery,
   hoveredProspectId
-} = useMaps()
+} = useMapsSearch()
 </script>

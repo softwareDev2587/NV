@@ -1,4 +1,4 @@
-import { buildBudgetCatalogProduct, type BudgetCatalogProduct } from '~/modules/budgets/domain'
+import { buildBudgetCatalogProduct, type BudgetCatalogProduct } from '~/modules/budgets'
 import type { MenuMatchDto } from '../infra'
 import type { MenuAnalysis, MenuDish } from './MenuAnalysis'
 

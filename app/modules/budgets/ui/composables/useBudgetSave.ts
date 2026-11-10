@@ -2,6 +2,7 @@ import type { FetchError } from 'ofetch'
 import type { BudgetDetail } from '../../domain'
 import { budgetsRepository, type CreateBudgetCommand } from '../../infra'
 import type { Error } from '~/modules/shared/infra/Error'
+import { getErrorCode } from '~/modules/shared/utils/errors'
 
 type BudgetSaveError = Error & { context?: { productIds?: string[] } }
 
@@ -33,7 +34,7 @@ export const useBudgetSave = () => {
       return true
     } catch (err) {
       const { data } = err as FetchError<BudgetSaveError>
-      const errorCode = data?.errorCode || ''
+      const errorCode = getErrorCode(err)
       if (LINE_ERROR_CODES.includes(errorCode)) {
         rejectedLines.value = Object.fromEntries(
           (data?.context?.productIds ?? []).map((id) => [id, errorCode])

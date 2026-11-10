@@ -73,7 +73,7 @@ import { formatDate } from '~/modules/shared/utils/date'
 
 const props = withDefaults(
   defineProps<{
-    reviews: PlaceReview[]
+    reviews?: PlaceReview[]
     loading?: boolean
     maxItems?: number
     userRatingCount?: number

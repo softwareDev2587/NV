@@ -1,7 +1,6 @@
-import type { BlacklistPlace } from '../../domain/BlacklistPlace'
-import { blacklistRepository } from '../../infra/blacklistRepository'
-import type { FetchError } from 'ofetch'
-import type { Error } from '~/modules/shared/infra/Error'
+import type { BlacklistPlace } from '../../domain'
+import { blacklistRepository } from '../../infra'
+import { getErrorCode } from '~/modules/shared/utils/errors'
 
 export const useBlacklist = () => {
   const repository = blacklistRepository()
@@ -40,21 +39,18 @@ export const useBlacklist = () => {
       page.value = response.pagination.page
       limit.value = response.pagination.limit
     } catch (err) {
-      const error = err as FetchError<Error>
-      showError(error.data?.errorCode || '')
+      showError(getErrorCode(err))
     } finally {
       loading.value = false
     }
   }
 
-  // Debounced search by name (COMP-03) — 300ms, matching useUsers pattern
-  let searchTimeout: NodeJS.Timeout
-  watch(q, () => {
-    clearTimeout(searchTimeout)
-    searchTimeout = setTimeout(() => {
-      page.value = 1
-      fetchBlacklist()
-    }, 300)
+  // Debounced search by name (COMP-03)
+  const { changePage, changeLimit } = usePaginatedList({
+    page,
+    limit,
+    filters: q,
+    fetch: fetchBlacklist
   })
 
   // Immediate filter watcher (COMP-04)
@@ -74,8 +70,7 @@ export const useBlacklist = () => {
       }
       return true
     } catch (err) {
-      const error = err as FetchError<Error>
-      showError(error.data?.errorCode || '')
+      showError(getErrorCode(err))
       return false
     } finally {
       loading.value = false
@@ -93,8 +88,7 @@ export const useBlacklist = () => {
       await fetchBlacklist()
       return true
     } catch (err) {
-      const error = err as FetchError<Error>
-      showError(error.data?.errorCode || '')
+      showError(getErrorCode(err))
       return false
     } finally {
       loading.value = false
@@ -111,6 +105,8 @@ export const useBlacklist = () => {
     orderFilter,
     fetchBlacklist,
     addToBlacklist,
-    removeFromBlacklist
+    removeFromBlacklist,
+    changePage,
+    changeLimit
   }
 }

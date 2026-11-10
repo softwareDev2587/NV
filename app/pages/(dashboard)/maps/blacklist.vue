@@ -17,19 +17,8 @@
           :page="page"
           :limit="limit"
           :total="total"
-          @update:page="
-            (p) => {
-              page = p
-              fetchBlacklist()
-            }
-          "
-          @update:limit="
-            (l) => {
-              limit = l
-              page = 1
-              fetchBlacklist()
-            }
-          "
+          @update:page="changePage"
+          @update:limit="changeLimit"
           @view="(place) => navigateTo(`/maps/${place.id}?from=blacklist`)"
           @remove="handleRemove"
         />
@@ -52,8 +41,19 @@ useHead({
   title: t('mapsPage.blacklist.subtitle')
 })
 
-const { items, total, page, limit, loading, q, orderFilter, fetchBlacklist, removeFromBlacklist } =
-  useBlacklist()
+const {
+  items,
+  total,
+  page,
+  limit,
+  loading,
+  q,
+  orderFilter,
+  fetchBlacklist,
+  removeFromBlacklist,
+  changePage,
+  changeLimit
+} = useBlacklist()
 
 const handleRemove = async (place: BlacklistPlace) => {
   const success = await removeFromBlacklist(place.id)

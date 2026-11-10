@@ -15,7 +15,7 @@
               />
               <UButton
                 v-if="!showMapMobile"
-                label="Mapa"
+                :label="t('mapsPage.prospection.showMap')"
                 icon="i-lucide-map"
                 size="sm"
                 class="md:hidden"
@@ -23,7 +23,7 @@
               />
               <UButton
                 v-else
-                label="Ver lista"
+                :label="t('mapsPage.prospection.showList')"
                 icon="i-lucide-list"
                 size="sm"
                 class="md:hidden"

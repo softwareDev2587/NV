@@ -52,7 +52,7 @@
 <script setup lang="ts">
 import { formatNumber } from '~/modules/shared/utils/number'
 
-const PAGE_SIZES = [10, 25, 50, 100]
+const PAGE_SIZES = [10, 25, 50, 100] as const
 
 const props = defineProps<{
   page: number

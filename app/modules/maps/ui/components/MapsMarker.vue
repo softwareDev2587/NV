@@ -53,7 +53,6 @@
 <script setup lang="ts">
 import { CustomMarker } from 'vue3-google-map'
 import type { Place } from '../../domain'
-import { usePinColor } from '../composables/usePinColor'
 
 const props = defineProps<{
   prospect: Place

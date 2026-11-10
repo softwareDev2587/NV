@@ -1,5 +1,4 @@
 import { streamText, type UIMessage, convertToModelMessages } from 'ai'
-import { createGoogleGenerativeAI } from '@ai-sdk/google'
 import { z } from 'zod'
 import { AI_MODEL } from '../../ai/model'
 import { buildReviewAnalyzerPrompt } from '../../ai/prompts/reviewAnalyzer'
@@ -54,23 +53,13 @@ const bodySchema = z.object({
 })
 
 export default defineLazyEventHandler(async () => {
-  const { googleGenerativeAiApiKey } = useRuntimeConfig()
-
-  if (!googleGenerativeAiApiKey) {
-    throw new Error('Missing GOOGLE_GENERATIVE_AI_API_KEY in runtimeConfig')
-  }
-
-  const google = createGoogleGenerativeAI({ apiKey: googleGenerativeAiApiKey })
+  const google = createGoogleProvider()
 
   return defineEventHandler(async (event) => {
     // Cualquier rol con sesión: /maps lo ven todos los roles
     await requireUserSession(event)
 
-    const parsed = bodySchema.safeParse(await readBody(event))
-    if (!parsed.success) {
-      throw createError({ statusCode: 400, message: 'Invalid request' })
-    }
-    const { messages, context } = parsed.data
+    const { messages, context } = await parseBody(event, bodySchema, 'Invalid request')
 
     const result = streamText({
       model: google(AI_MODEL),

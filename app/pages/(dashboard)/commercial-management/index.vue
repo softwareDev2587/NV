@@ -15,19 +15,8 @@
           :limit="limit"
           :total="total"
           :statuses="statuses"
-          @update:page="
-            (p) => {
-              page = p
-              fetchPlaces()
-            }
-          "
-          @update:limit="
-            (l) => {
-              limit = l
-              page = 1
-              fetchPlaces()
-            }
-          "
+          @update:page="changePage"
+          @update:limit="changeLimit"
           @select:place="goToDetail"
         />
       </template>
@@ -62,7 +51,9 @@ const {
   limit,
   total,
   q,
-  statusFilter
+  statusFilter,
+  changePage,
+  changeLimit
 } = useCommercialManagement()
 
 const goToDetail = (place: CommercialPlace) => {

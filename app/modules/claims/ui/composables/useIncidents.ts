@@ -37,13 +37,11 @@ export const useIncidents = () => {
     }
   }
 
-  let filtersTimeout: NodeJS.Timeout
-  watch([client, statusFilter], () => {
-    clearTimeout(filtersTimeout)
-    filtersTimeout = setTimeout(() => {
-      page.value = 1
-      fetchIncidents()
-    }, 300)
+  const { changePage, changeLimit } = usePaginatedList({
+    page,
+    limit,
+    filters: [client, statusFilter],
+    fetch: fetchIncidents
   })
 
   return {
@@ -54,6 +52,8 @@ export const useIncidents = () => {
     loading,
     client,
     statusFilter,
-    fetchIncidents
+    fetchIncidents,
+    changePage,
+    changeLimit
   }
 }

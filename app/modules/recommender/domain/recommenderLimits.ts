@@ -9,3 +9,7 @@ export const RECOMMENDER_MAX_PDF_BYTES = 20 * 1024 * 1024
 export const RECOMMENDER_SUMMARY_MAX = 500
 export const RECOMMENDER_MAX_TAGS = 5
 export const RECOMMENDER_TAG_MAX = 40
+// Platos que acepta y devuelve el análisis de la carta
+export const RECOMMENDER_MAX_DISHES = 200
+// Espera máxima al modelo en las rutas de IA del recomendador
+export const RECOMMENDER_MODEL_TIMEOUT_MS = 60_000

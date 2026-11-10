@@ -1,3 +1,5 @@
+import { blobToDataUrl } from '~/modules/shared/utils/blob'
+
 const MAX_SIDE = 1600
 const FALLBACK_SIDE = 1280
 const MAX_BYTES = 500 * 1024
@@ -29,13 +31,9 @@ const encode = async (source: CanvasSource, maxSide: number, quality: number): P
   })
 }
 
-const toBase64 = (blob: Blob): Promise<string> =>
-  new Promise((resolve, reject) => {
-    const reader = new FileReader()
-    reader.onload = () => resolve(String(reader.result).split(',')[1] ?? '')
-    reader.onerror = () => reject(reader.error)
-    reader.readAsDataURL(blob)
-  })
+// Solo el base64, sin el prefijo `data:image/jpeg;base64,`
+const toBase64 = async (blob: Blob): Promise<string> =>
+  (await blobToDataUrl(blob)).split(',')[1] ?? ''
 
 /**
  * Redimensiona a 1600 px en el lado mayor y pasa a JPEG (calidad 0,8).

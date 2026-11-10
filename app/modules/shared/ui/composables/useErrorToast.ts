@@ -5,7 +5,7 @@ export const useErrorToast = () => {
 
   const showError = (errorMessage: string, params?: Record<string, unknown>) => {
     toast.add({
-      title: 'Error',
+      title: t('common.error'),
       description: params ? t(errorMessage, params) : t(errorMessage),
       closeIcon: true,
       color: 'error'

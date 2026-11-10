@@ -1,8 +1,7 @@
 import { watchDebounced } from '@vueuse/core'
-import type { FetchError } from 'ofetch'
 import type { BudgetCategory } from '../../domain'
 import { budgetCatalogRepository, type BudgetCatalogQuery } from '../../infra'
-import type { Error } from '~/modules/shared/infra/Error'
+import { getErrorCode } from '~/modules/shared/utils/errors'
 
 export const ALL_CATEGORIES = 'all'
 
@@ -44,8 +43,7 @@ export const useBudgetCatalog = () => {
     try {
       categories.value = await repository.getCategories()
     } catch (err) {
-      const error = err as FetchError<Error>
-      showError(error.data?.errorCode || '')
+      showError(getErrorCode(err))
     }
   }
 

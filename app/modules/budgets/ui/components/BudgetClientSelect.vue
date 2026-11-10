@@ -1,7 +1,7 @@
 <template>
   <USelectMenu
     ref="selectMenu"
-    v-model="client"
+    v-model.nullable="client"
     v-model:search-term="searchTerm"
     :items="options"
     by="id"

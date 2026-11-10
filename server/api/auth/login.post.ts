@@ -15,14 +15,12 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 400, message: 'Invalid credentials format' })
   }
 
-  const config = useRuntimeConfig(event)
-
   let response: SessionDto
   try {
-    response = await $fetch<SessionDto>(
-      `${config.public.apiBase.replace(/\/+$/, '')}${AUTH_API_PATHS.login}`,
-      { method: 'POST', body: parsed.data }
-    )
+    response = await $fetch<SessionDto>(backendUrl(AUTH_API_PATHS.login), {
+      method: 'POST',
+      body: parsed.data
+    })
   } catch (error) {
     // Solo se reenvía el statusCode y el errorCode, para que useAuth muestre su toast
     const { statusCode, data } = error as { statusCode?: number; data?: { errorCode?: string } }

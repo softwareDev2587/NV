@@ -26,19 +26,8 @@
           :limit="limit"
           :total="total"
           :roles="roles"
-          @update:page="
-            (p) => {
-              page = p
-              fetchUsers()
-            }
-          "
-          @update:limit="
-            (l) => {
-              limit = l
-              page = 1
-              fetchUsers()
-            }
-          "
+          @update:page="changePage"
+          @update:limit="changeLimit"
           @edit:user="
             (user) => {
               selectedUser = user
@@ -97,7 +86,9 @@ const {
   roleFilter,
   statusFilter,
   roles,
-  fetchRoles
+  fetchRoles,
+  changePage,
+  changeLimit
 } = useUsers()
 
 onMounted(async () => {

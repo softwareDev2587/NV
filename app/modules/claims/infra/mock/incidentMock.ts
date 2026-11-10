@@ -1,3 +1,4 @@
+import { CLAIM_LIMITS } from '../../domain/ClaimLimits'
 import type {
   IncidentCommentDto,
   IncidentDetailDto,
@@ -34,8 +35,6 @@ type MockComment = {
   author: MockAuthor | 'me'
 }
 
-const MAX_COMMENT_LENGTH = 1000
-
 type MockIncident = {
   id: string
   incidentNumber: string
@@ -58,12 +57,12 @@ type MockIncident = {
 type SeedRow = {
   id: string
   incidentNumber: string
-  clientName: string
+  clientName: keyof typeof CLIENTS
   daysAgo: number
   hour: number
   minute: number
   status: IncidentStatusDto
-  productReference: string
+  productReference: keyof typeof PRODUCTS
   affectedUnits: number
   incidentReason: string
   description: string
@@ -72,7 +71,7 @@ type SeedRow = {
   includeHeicPhoto?: boolean
 }
 
-const CLIENTS: Record<string, MockClient> = {
+const CLIENTS = {
   'Sabor Andaluz': {
     idClient: 552,
     name: 'Sabor Andaluz',
@@ -121,15 +120,15 @@ const CLIENTS: Record<string, MockClient> = {
     email: 'cocina@puertoazul.example',
     phone: '950 334 118'
   }
-}
+} satisfies Record<string, MockClient>
 
-const PRODUCTS: Record<string, { name: string; reference: string }> = {
+const PRODUCTS = {
   'AOVE-001': { name: 'Aceite de oliva virgen extra 1 L  ', reference: 'AOVE-001 ' },
   'JB-100': { name: 'Jamón ibérico de cebo loncheado', reference: 'JB-100' },
   'QMC-300': { name: 'Queso manchego curado 3 kg', reference: 'QMC-300' },
   'ANC-050': { name: 'Anchoas del Cantábrico 00', reference: 'ANC-050' },
   'AOV-500': { name: 'Aceite de oliva virgen extra 5 L', reference: 'AOV-500' }
-}
+} satisfies Record<string, { name: string; reference: string }>
 
 const SEED: SeedRow[] = [
   {
@@ -566,7 +565,7 @@ const findOwnComment = (
 const validateCommentText = (text: string | undefined, path: string, method: string): string => {
   const trimmed = text?.trim() ?? ''
 
-  if (!trimmed || trimmed.length > MAX_COMMENT_LENGTH) {
+  if (!trimmed || trimmed.length > CLAIM_LIMITS.maxCommentLength) {
     throw createIncidentError(
       400,
       'INCIDENT_COMMENT_INVALID',

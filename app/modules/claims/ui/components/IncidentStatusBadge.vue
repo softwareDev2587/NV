@@ -5,7 +5,7 @@
 </template>
 
 <script setup lang="ts">
-import type { IncidentStatus } from '../domain'
+import type { IncidentStatus } from '../../domain'
 
 const { status, size = 'md' } = defineProps<{
   status: IncidentStatus

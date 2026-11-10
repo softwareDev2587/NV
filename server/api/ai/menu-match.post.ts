@@ -11,13 +11,12 @@ import {
   RECOMMENDER_MAX_CANDIDATES,
   RECOMMENDER_MAX_CATEGORIES,
   RECOMMENDER_MAX_DIRECT,
+  RECOMMENDER_MAX_DISHES,
   RECOMMENDER_MAX_SUGGESTED
 } from '~/modules/recommender/domain/recommenderLimits'
 
-const MAX_DISHES = 200
 const MAX_TEXT = 200
 const MAX_INGREDIENTS = 30
-const MODEL_TIMEOUT_MS = 60_000
 
 const text = z.string().max(MAX_TEXT)
 
@@ -32,7 +31,7 @@ const bodySchema = z.object({
       })
     )
     .min(1)
-    .max(MAX_DISHES),
+    .max(RECOMMENDER_MAX_DISHES),
   // guid y no uuid: el backend solo exige el formato 8-4-4-4-12, no una versión concreta
   categoryIds: z.array(z.guid()).min(1).max(RECOMMENDER_MAX_CATEGORIES)
 })
@@ -103,11 +102,11 @@ export default defineLazyEventHandler(async () => {
   return defineEventHandler(async (event) => {
     await requireUserSession(event)
 
-    const parsed = bodySchema.safeParse(await readBody(event))
-    if (!parsed.success) {
-      throw createError({ statusCode: 400, message: 'Los datos de la carta no son válidos' })
-    }
-    const { cuisine, dishes, categoryIds } = parsed.data
+    const { cuisine, dishes, categoryIds } = await parseBody(
+      event,
+      bodySchema,
+      'Los datos de la carta no son válidos'
+    )
     const clientClosed = getRequestAbortSignal(event)
 
     // El backend valida token y rol antes de gastar IA: un 401/403 corta aquí sin llamar al modelo.
@@ -137,7 +136,7 @@ export default defineLazyEventHandler(async () => {
         ),
         messages: [{ role: 'user', content: 'Elige los productos para esta carta.' }],
         maxOutputTokens: 16384,
-        abortSignal: AbortSignal.any([AbortSignal.timeout(MODEL_TIMEOUT_MS), clientClosed])
+        abortSignal: modelAbortSignal(clientClosed)
       })
 
       // Solo productos que el backend ha enviado, sin duplicados y sin repetir entre bloques
@@ -184,15 +183,7 @@ export default defineLazyEventHandler(async () => {
         }))
       }
     } catch (error) {
-      // Una cancelación del cliente no es un fallo del modelo: no se registra
-      if (clientClosed.aborted) {
-        throw createError({ statusCode: 499, message: 'Análisis cancelado' })
-      }
-      console.error(
-        '[menu-match] fallo del modelo',
-        error instanceof Error ? `${error.name}: ${error.message.slice(0, 200)}` : ''
-      )
-      throw createError({ statusCode: 502, message: 'No se han podido buscar los productos' })
+      handleModelError('menu-match', error, clientClosed, 'No se han podido buscar los productos')
     }
   })
 })

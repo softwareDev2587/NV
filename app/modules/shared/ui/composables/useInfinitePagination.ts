@@ -1,5 +1,4 @@
-import type { FetchError } from 'ofetch'
-import type { Error } from '~/modules/shared/infra/Error'
+import { getErrorCode } from '~/modules/shared/utils/errors'
 
 export type InfinitePage<T> = {
   items: T[]
@@ -33,8 +32,7 @@ export const useInfinitePagination = <T>(
       page.value = nextPage
     } catch (err) {
       if (requestId !== lastRequestId) return
-      const error = err as FetchError<Error>
-      showError(error.data?.errorCode || '')
+      showError(getErrorCode(err))
     } finally {
       if (requestId === lastRequestId) loading.value = false
     }

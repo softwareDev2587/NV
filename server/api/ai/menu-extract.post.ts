@@ -5,6 +5,7 @@ import { buildMenuExtractPrompt } from '../../ai/prompts/menuExtract'
 import { BUDGETS_API_PATHS } from '~/modules/budgets/infra/budgetsApiPaths'
 import {
   RECOMMENDER_MAX_CATEGORIES,
+  RECOMMENDER_MAX_DISHES,
   RECOMMENDER_MAX_TAGS,
   RECOMMENDER_SUMMARY_MAX,
   RECOMMENDER_TAG_MAX
@@ -14,8 +15,6 @@ const MAX_IMAGE_BYTES = 600 * 1024
 const MAX_TOTAL_BYTES = 3 * 1024 * 1024
 // Longitud máxima del base64 de una imagen de MAX_IMAGE_BYTES, para no decodificar basura enorme
 const MAX_IMAGE_BASE64_LENGTH = Math.ceil(MAX_IMAGE_BYTES / 3) * 4
-const MAX_DISHES = 200
-const MODEL_TIMEOUT_MS = 60_000
 
 const JPEG_SIGNATURE = [0xff, 0xd8, 0xff]
 
@@ -78,10 +77,7 @@ export default defineLazyEventHandler(async () => {
   return defineEventHandler(async (event) => {
     await requireUserSession(event)
 
-    const parsed = bodySchema.safeParse(await readBody(event))
-    if (!parsed.success) {
-      throw createError({ statusCode: 400, message: 'Las imágenes no son válidas' })
-    }
+    const { images } = await parseBody(event, bodySchema, 'Las imágenes no son válidas')
 
     const clientClosed = getRequestAbortSignal(event)
 
@@ -102,7 +98,7 @@ export default defineLazyEventHandler(async () => {
           {
             role: 'user',
             content: [
-              ...parsed.data.images.map((image) => ({
+              ...images.map((image) => ({
                 type: 'file' as const,
                 data: image.data,
                 mediaType: image.mediaType
@@ -112,11 +108,11 @@ export default defineLazyEventHandler(async () => {
           }
         ],
         maxOutputTokens: 16384,
-        abortSignal: AbortSignal.any([AbortSignal.timeout(MODEL_TIMEOUT_MS), clientClosed])
+        abortSignal: modelAbortSignal(clientClosed)
       })
 
       const validIds = new Set(categories.map((category) => category.id))
-      let remainingDishes = MAX_DISHES
+      let remainingDishes = RECOMMENDER_MAX_DISHES
 
       // Sin datos del modelo que no cuadren con el backend: solo familias que existen, sin duplicados
       return {
@@ -139,16 +135,7 @@ export default defineLazyEventHandler(async () => {
           .slice(0, RECOMMENDER_MAX_CATEGORIES)
       }
     } catch (error) {
-      // Una cancelación del cliente no es un fallo del modelo: no se registra
-      if (clientClosed.aborted) {
-        throw createError({ statusCode: 499, message: 'Análisis cancelado' })
-      }
-      // Nunca se registran las imágenes ni el error del proveedor
-      console.error(
-        '[menu-extract] fallo del modelo',
-        error instanceof Error ? `${error.name}: ${error.message.slice(0, 200)}` : ''
-      )
-      throw createError({ statusCode: 502, message: 'No se ha podido analizar la carta' })
+      handleModelError('menu-extract', error, clientClosed, 'No se ha podido analizar la carta')
     }
   })
 })

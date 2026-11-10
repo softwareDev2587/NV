@@ -1,4 +1,8 @@
 export default {
+  common: {
+    logout: 'Cerrar sesión',
+    error: 'Error'
+  },
   sideBar: {
     users: 'Usuarios',
     clients: 'Clientes',

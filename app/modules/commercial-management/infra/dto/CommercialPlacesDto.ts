@@ -37,12 +37,6 @@ export type PlaceStatusesDto = {
   items: string[]
 }
 
-export type CreateInteractionDto = {
-  id: string
-  type: string
-  comment: string
-}
-
 export type PlaceInteractionDto = {
   type: string
   comment: string
@@ -62,8 +56,4 @@ export type PlaceInteractionsDto = {
     address: string
   }
   items: PlaceInteractionDto[]
-}
-
-export type UpdatePlaceStatusDto = {
-  commercialStatus: string
 }

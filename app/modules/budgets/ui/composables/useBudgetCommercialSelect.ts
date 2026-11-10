@@ -1,6 +1,6 @@
 import { watchDebounced } from '@vueuse/core'
 import { buildBudgetCommercialOption } from '../../domain'
-import { usersRepository } from '~/modules/users/infra'
+import { usersRepository } from '~/modules/users'
 
 const COMMERCIALS_PAGE_LIMIT = 10
 const SEARCH_DEBOUNCE_MS = 300

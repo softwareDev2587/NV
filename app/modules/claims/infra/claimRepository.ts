@@ -12,16 +12,17 @@ import type { ClaimReceiptDto } from './dto/ClaimReceiptDto'
 import type { VerifyDeliveryNoteQuery } from './queries/VerifyDeliveryNoteQuery'
 import type { SubmitClaimCommand } from './command/SubmitClaimCommand'
 import { CLAIMS_API_PATHS } from './claimsApiPaths'
-import { claimMock } from './mock/claimMock'
 
 export const claimRepository = () => {
   const { $api } = useNuxtApp()
   const config = useRuntimeConfig()
   const useMocks = config.public.useClaimMocks
+  // Import dinámico: el mock solo entra en el bundle como chunk aparte y se carga con el flag activo
+  const loadMock = async () => (await import('./mock/claimMock')).claimMock
 
   const verifyDeliveryNote = async (query: VerifyDeliveryNoteQuery): Promise<DeliveryNote> => {
     const response = useMocks
-      ? await claimMock.verifyDeliveryNote(query)
+      ? await (await loadMock()).verifyDeliveryNote(query)
       : await $api<DeliveryNoteDto>(CLAIMS_API_PATHS.verifyDeliveryNote, {
           method: 'GET',
           query
@@ -32,7 +33,7 @@ export const claimRepository = () => {
 
   const getClaimReasons = async (): Promise<ClaimReason[]> => {
     const response = useMocks
-      ? await claimMock.getClaimReasons()
+      ? await (await loadMock()).getClaimReasons()
       : await $api<ClaimReasonDto[]>(CLAIMS_API_PATHS.claimReasons, {
           method: 'GET'
         })
@@ -42,7 +43,7 @@ export const claimRepository = () => {
 
   const submitClaim = async (command: SubmitClaimCommand): Promise<ClaimReceipt> => {
     if (useMocks) {
-      const response = await claimMock.submitClaim(command)
+      const response = await (await loadMock()).submitClaim(command)
 
       return buildClaimReceipt(response)
     }

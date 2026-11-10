@@ -1,29 +1,26 @@
 import type { FetchError } from 'ofetch'
 import type { Error } from '~/modules/shared/infra/Error'
+import { getErrorCode, getErrorStatus, resolveErrorKey } from '~/modules/shared/utils/errors'
 import { claimRepository } from '../../infra'
 import {
   buildClaimFieldErrors,
-  CLAIM_LIMITS,
   claimReasonRequiresPhotos,
-  isAcceptedClaimPhoto,
-  isAffectedUnitsValid,
+  isClaimSelectionValid,
+  isDeliveryNoteNumberValid,
+  isIncidentDraftComplete,
+  validateClaimPhotos,
   type ClaimFieldErrors,
   type ClaimItemField,
   type ClaimReason,
-  type DeliveryNote
+  type DeliveryNote,
+  type IncidentDraft
 } from '../../domain'
+
+export type { IncidentDraft } from '../../domain'
 
 export type ClaimStep = 1 | 2 | 3 | 4
 
-export type IncidentDraft = {
-  incidentReasonId: string
-  affectedUnits: number | null
-  description: string
-  photos: File[]
-}
-
 const DEFAULT_RETRY_AFTER_SECONDS = 60
-const DELIVERY_NOTE_NUMBER_PATTERN = /^\d+$/
 
 export const useClaimFlow = () => {
   const { showError } = useErrorToast()
@@ -53,13 +50,9 @@ export const useClaimFlow = () => {
   const canContinueStep1 = computed(
     () =>
       deliveryNoteSeries.value.trim().length > 0 &&
-      DELIVERY_NOTE_NUMBER_PATTERN.test(deliveryNoteNumber.value.trim())
+      isDeliveryNoteNumberValid(deliveryNoteNumber.value)
   )
-  const canContinueStep2 = computed(
-    () =>
-      selectedProductIds.value.length > 0 &&
-      selectedProductIds.value.length <= CLAIM_LIMITS.maxItems
-  )
+  const canContinueStep2 = computed(() => isClaimSelectionValid(selectedProductIds.value.length))
   const selectedProducts = computed(() =>
     products.value.filter((product) => selectedProductIds.value.includes(product.id))
   )
@@ -68,15 +61,9 @@ export const useClaimFlow = () => {
       selectedProducts.value.length > 0 &&
       selectedProducts.value.every((product) => {
         const draft = incidentDrafts.value[product.id]
-        if (!draft || draft.incidentReasonId.length === 0) return false
-        if (!isAffectedUnitsValid(draft.affectedUnits, product.units)) return false
+        const reason = draft ? findReasonById(draft.incidentReasonId) : undefined
 
-        const reason = findReasonById(draft.incidentReasonId)
-        const description = draft.description.trim()
-        if (!reason || description.length === 0) return false
-        if (description.length > CLAIM_LIMITS.maxDescriptionLength) return false
-
-        return !claimReasonRequiresPhotos(reason.incidentReason) || draft.photos.length > 0
+        return isIncidentDraftComplete(draft, product, reason)
       })
   )
 
@@ -93,11 +80,8 @@ export const useClaimFlow = () => {
     { deep: true }
   )
 
-  const getErrorCode = (error: FetchError<Error>) => {
-    const status = error.statusCode ?? error.response?.status
-
-    return error.data?.errorCode || (status === 429 ? 'RATE_LIMITED' : '')
-  }
+  const getClaimErrorCode = (error: FetchError<Error>) =>
+    getErrorCode(error) || (getErrorStatus(error) === 429 ? 'RATE_LIMITED' : '')
 
   const getRetryAfterSeconds = (error: FetchError<Error>) => {
     const seconds = Number.parseInt(error.response?.headers?.get('Retry-After') ?? '', 10)
@@ -106,11 +90,10 @@ export const useClaimFlow = () => {
   }
 
   const showClaimError = (error: FetchError<Error>, fallbackCode = '') => {
-    const errorCode = getErrorCode(error) || fallbackCode
-    const key = `claims.errors.${errorCode}`
+    const errorCode = getClaimErrorCode(error) || fallbackCode
 
     showError(
-      te(key) ? key : errorCode,
+      resolveErrorKey(errorCode, 'claims.errors', te),
       errorCode === 'RATE_LIMITED' ? { seconds: getRetryAfterSeconds(error) } : undefined
     )
   }
@@ -130,7 +113,7 @@ export const useClaimFlow = () => {
     } catch (err) {
       const error = err as FetchError<Error>
 
-      if (error.data?.errorCode === 'DELIVERY_NOTE_NOT_FOUND') {
+      if (getErrorCode(error) === 'DELIVERY_NOTE_NOT_FOUND') {
         hasError.value = true
       } else {
         showClaimError(error)
@@ -219,32 +202,11 @@ export const useClaimFlow = () => {
     const draft = incidentDrafts.value[productId]
     if (!draft || files.length === 0) return
 
-    if (!files.every(isAcceptedClaimPhoto)) {
-      showError('claims.step3.photoTypeError')
-      return
-    }
-
-    if (files.some((file) => file.size > CLAIM_LIMITS.maxPhotoSizeBytes)) {
-      showError('claims.step3.photoSizeError')
-      return
-    }
-
-    if (draft.photos.length + files.length > CLAIM_LIMITS.maxPhotosPerProduct) {
-      showError('claims.step3.photoLimitError')
-      return
-    }
-
     const allPhotos = Object.values(incidentDrafts.value).flatMap((item) => item.photos)
+    const photoError = validateClaimPhotos(files, draft.photos, allPhotos)
 
-    if (allPhotos.length + files.length > CLAIM_LIMITS.maxPhotosPerClaim) {
-      showError('claims.step3.photoClaimLimitError')
-      return
-    }
-
-    const totalSize = [...allPhotos, ...files].reduce((total, photo) => total + photo.size, 0)
-
-    if (totalSize > CLAIM_LIMITS.maxTotalPhotoSizeBytes) {
-      showError('claims.step3.photoTotalSizeError')
+    if (photoError) {
+      showError(photoError)
       return
     }
 
@@ -297,7 +259,7 @@ export const useClaimFlow = () => {
       const error = err as FetchError<Error>
       const errors = error.data?.errors
 
-      if (getErrorCode(error) === 'CLAIM_VALIDATION_ERROR' && errors) {
+      if (getClaimErrorCode(error) === 'CLAIM_VALIDATION_ERROR' && errors) {
         fieldErrors.value = buildClaimFieldErrors(
           errors,
           submittedProducts.map((product) => product.id)

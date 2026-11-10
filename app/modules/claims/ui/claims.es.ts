@@ -147,13 +147,13 @@ export default {
           delete: 'Eliminar',
           deleteTitle: 'Eliminar comentario',
           deleteConfirm: 'Esta acción no se puede deshacer.',
-          counter: '{count}/1000',
+          counter: '{count}/{max}',
           added: 'Comentario añadido',
           updated: 'Comentario actualizado',
           deleted: 'Comentario eliminado',
           errors: {
             required: 'Escribe un comentario.',
-            tooLong: 'El comentario no puede superar los 1000 caracteres.'
+            tooLong: 'El comentario no puede superar los {max} caracteres.'
           }
         },
         photosModal: {

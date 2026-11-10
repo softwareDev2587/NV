@@ -1,4 +1,5 @@
-import type { FetchError } from 'ofetch'
+import { useBudgetPreload } from '~/modules/budgets'
+import { getErrorStatus } from '~/modules/shared/utils/errors'
 import {
   RECOMMENDER_MAX_PHOTOS,
   type MenuAnalysis,
@@ -160,11 +161,7 @@ export const useMenuRecommender = () => {
     } catch (err) {
       // Cancelado: cancel() ya ha vuelto al paso de fotos
       if (current.signal.aborted) return
-      const error = err as FetchError
-      showError(
-        ERROR_MESSAGES[error.statusCode ?? error.response?.status ?? 0] ??
-          'recommender.errors.failed'
-      )
+      showError(ERROR_MESSAGES[getErrorStatus(err) ?? 0] ?? 'recommender.errors.failed')
       status.value = 'error'
     } finally {
       if (controller === current) controller = null

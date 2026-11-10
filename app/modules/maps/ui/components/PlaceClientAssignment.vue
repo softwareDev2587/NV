@@ -73,8 +73,6 @@
 </template>
 
 <script setup lang="ts">
-import { useMatchScore } from '~/modules/maps/ui/composables/useMatchScore'
-
 defineProps<{
   isClient: boolean
   clientName: string | null

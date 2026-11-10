@@ -37,18 +37,8 @@ useHead({
   title: t('productsPage.title')
 })
 
-const { products, fetchProducts, loading, page, limit, total, filters } = useProducts()
-
-const changePage = async (newPage: number) => {
-  page.value = newPage
-  await fetchProducts()
-}
-
-const changeLimit = async (newLimit: number) => {
-  limit.value = newLimit
-  page.value = 1
-  await fetchProducts()
-}
+const { products, fetchProducts, loading, page, limit, total, filters, changePage, changeLimit } =
+  useProducts()
 
 onMounted(fetchProducts)
 </script>
