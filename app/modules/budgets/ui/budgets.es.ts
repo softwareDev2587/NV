@@ -30,6 +30,10 @@ export default {
       pendingClient: 'Pendiente de alta',
       empty: 'No hay presupuestos que coincidan con la búsqueda'
     },
+    preload: {
+      added:
+        '{n} producto añadido desde el recomendador | {n} productos añadidos desde el recomendador'
+    },
     page: {
       title: 'Generar Presupuesto',
       subtitle: 'Generar Presupuesto'
@@ -37,6 +41,8 @@ export default {
     header: {
       client: 'Cliente',
       clientPlaceholder: 'Selecciona un cliente',
+      manualClient: 'Cliente no dado de alta (escribir nombre)',
+      manualClientPlaceholder: 'Nombre del cliente',
       clientSearchPlaceholder: 'Buscar cliente...',
       commercial: 'Comercial',
       commercialPlaceholder: 'Selecciona un comercial',

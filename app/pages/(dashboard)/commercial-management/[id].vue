@@ -43,13 +43,10 @@
             :commercial="currentCommercial"
             :current-status="currentStatus"
             :statuses="statuses"
-            @update:status="handleStatusChange"
+            @update:status="updateStatus"
           />
 
-          <CommercialPlaceDetailInteractionForm
-            :saving="saving"
-            @submit="handleCreateInteraction"
-          />
+          <CommercialPlaceDetailInteractionForm :saving="saving" @submit="createInteraction" />
 
           <CommercialPlaceDetailInteractionHistory :interactions="interactions" />
         </div>
@@ -62,13 +59,12 @@
 definePageMeta({
   layout: 'dashboard',
   middleware: ['role'],
-  allowedRoles: ['commercial']
+  allowedRoles: ['admin', 'commercial']
 })
 
 const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
-const toast = useToast()
 
 useHead({
   title: t('commercialPlaceDetail.title')
@@ -81,48 +77,14 @@ const {
   interactions,
   loading,
   saving,
-  fetchPlaceInteractions,
+  statuses,
+  currentStatus,
+  currentCommercial,
+  googleMapsUrl,
+  fetchDetail,
   createInteraction,
   updateStatus
-} = useCommercialPlaceDetail()
+} = useCommercialPlaceDetail(placeId)
 
-const { statuses, fetchStatuses, places, fetchPlaces } = useCommercialManagement()
-
-const currentPlace = computed(() => places.value.find((p) => p.id === placeId.value))
-
-const currentStatus = computed(() => currentPlace.value?.commercialStatus || '')
-const currentCommercial = computed(() => currentPlace.value?.commercial || null)
-
-const googleMapsUrl = computed(() => {
-  if (!place.value?.address) return '#'
-  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place.value.address)}`
-})
-
-const handleStatusChange = async (status: string) => {
-  try {
-    await updateStatus(placeId.value, status)
-    await fetchPlaces()
-    toast.add({
-      title: t('commercialPlaceDetail.statusUpdated'),
-      color: 'success'
-    })
-  } catch {
-    /* */
-  }
-}
-
-const handleCreateInteraction = async (payload: { type: string; comment: string }) => {
-  try {
-    await createInteraction(placeId.value, {
-      id: crypto.randomUUID(),
-      ...payload
-    })
-  } catch {
-    /* */
-  }
-}
-
-onMounted(async () => {
-  await Promise.all([fetchPlaceInteractions(placeId.value), fetchStatuses(), fetchPlaces()])
-})
+onMounted(fetchDetail)
 </script>

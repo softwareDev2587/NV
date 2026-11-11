@@ -1,7 +1,6 @@
 import type { Clients } from '../../domain'
 import { clientsRepository, type ClientsQuery } from '../../infra'
-import type { FetchError } from 'ofetch'
-import type { Error } from '~/modules/shared/infra/Error'
+import { getErrorCode } from '~/modules/shared/utils/errors'
 
 export const useClients = () => {
   const { showError } = useErrorToast()
@@ -56,20 +55,17 @@ export const useClients = () => {
       page.value = response.pagination.page
       limit.value = response.pagination.limit
     } catch (err) {
-      const error = err as FetchError<Error>
-      showError(error.data?.errorCode || '')
+      showError(getErrorCode(err))
     } finally {
       loading.value = false
     }
   }
 
-  let searchTimeout: NodeJS.Timeout
-  watch(filters, () => {
-    clearTimeout(searchTimeout)
-    searchTimeout = setTimeout(() => {
-      page.value = 1
-      fetchClients()
-    }, 300)
+  const { changePage, changeLimit } = usePaginatedList({
+    page,
+    limit,
+    filters: filters,
+    fetch: fetchClients
   })
 
   return {
@@ -80,6 +76,8 @@ export const useClients = () => {
     loading,
     filters,
     clearFilters,
-    fetchClients
+    fetchClients,
+    changePage,
+    changeLimit
   }
 }

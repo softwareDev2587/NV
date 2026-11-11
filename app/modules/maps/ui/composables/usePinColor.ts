@@ -1,19 +1,12 @@
-import type { Place } from '../../domain'
+import { getPinStatus as getPlacePinStatus, type PinStatus, type Place } from '../../domain'
 
-export type PinStatus = 'my-client' | 'client' | 'assigned-to-me' | 'assigned-to-other' | 'default'
+export type { PinStatus } from '../../domain'
 
 export function usePinColor() {
   const { user } = useUserSession()
 
-  const getPinStatus = (prospect: Place): PinStatus => {
-    const isMyProspect = prospect.commercialEmail === user.value?.email
-
-    if (prospect.isClient && isMyProspect) return 'my-client'
-    if (prospect.isClient) return 'client'
-    if (isMyProspect) return 'assigned-to-me'
-    if (prospect.commercialEmail) return 'assigned-to-other'
-    return 'default'
-  }
+  const getPinStatus = (prospect: Place): PinStatus =>
+    getPlacePinStatus(prospect, user.value?.email)
 
   const pinColors: Record<
     PinStatus,

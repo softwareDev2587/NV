@@ -18,20 +18,14 @@
 </template>
 
 <script setup lang="ts">
+import { useMediaQuery } from '@vueuse/core'
+
 const collapsed = ref(false)
 const mobileOpen = ref(false)
-const isMobile = ref(false)
-
-onMounted(() => {
-  const mq = window.matchMedia('(min-width: 1024px)')
-  isMobile.value = !mq.matches
-  mq.addEventListener('change', (e) => {
-    isMobile.value = !e.matches
-  })
-})
+const isDesktop = useMediaQuery('(min-width: 1024px)')
 
 function toggleSidebar() {
-  if (isMobile.value) {
+  if (!isDesktop.value) {
     mobileOpen.value = !mobileOpen.value
   } else {
     collapsed.value = !collapsed.value

@@ -10,7 +10,11 @@ export default {
       mapTitle: 'Mapa de Prospectos',
       searchButton: 'Buscar Negocios',
       noResults: 'No se encontraron resultados',
-      startSearch: 'Realiza una búsqueda para ver los resultados'
+      startSearch: 'Realiza una búsqueda para ver los resultados',
+      showMap: 'Mapa',
+      showList: 'Ver lista',
+      userLocation: 'Tu ubicación',
+      searchCenter: 'Zona de búsqueda'
     },
     reviews: {
       title: 'Reseñas destacadas',

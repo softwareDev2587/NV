@@ -29,7 +29,7 @@
         <template #content>
           <div class="p-2">
             <UButton
-              label="Cerrar sesión"
+              :label="t('common.logout')"
               icon="i-lucide-log-out"
               variant="ghost"
               color="error"
@@ -77,11 +77,16 @@ const items = computed<NavigationMenuItem[][]>(() => {
         icon: 'i-lucide-file-text',
         to: '/budgets',
         active: route.path.startsWith('/budgets')
+      },
+      {
+        label: t('sideBar.recommender'),
+        icon: 'i-lucide-sparkles',
+        to: '/recommender'
       }
     )
   }
 
-  if (isCommercial.value) {
+  if (isAdmin.value || isCommercial.value) {
     mainItems.push({
       label: t('sideBar.commercialManagement'),
       icon: 'i-lucide-handshake',

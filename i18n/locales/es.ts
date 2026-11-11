@@ -8,6 +8,7 @@ import commercialManagement from '../../app/modules/commercial-management/ui/com
 import products from '../../app/modules/products/ui/products.es'
 import claims from '../../app/modules/claims/ui/claims.es'
 import budgets from '../../app/modules/budgets/ui/budgets.es'
+import recommender from '../../app/modules/recommender/ui/recommender.es'
 
 export default {
   auth,
@@ -19,5 +20,6 @@ export default {
   ...commercialManagement,
   ...products,
   ...claims,
-  ...budgets
+  ...budgets,
+  ...recommender
 }

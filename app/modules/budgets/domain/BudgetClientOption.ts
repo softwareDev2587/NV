@@ -1,4 +1,4 @@
-import type { Client } from '~/modules/clients/domain'
+import type { Client } from '~/modules/clients'
 import { capitalizeWords } from '~/modules/shared/utils/text'
 
 // Cliente del presupuesto: siempre uno real del listado.

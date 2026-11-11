@@ -1,4 +1,4 @@
-import type { PlaceDetailDto } from '../infra/dto'
+import type { CommercialListItemDto, PlaceDetailDto } from '../infra/dto'
 
 export type PlaceReview = {
   relativePublishTimeDescription: string
@@ -19,6 +19,12 @@ export type CommercialListItem = {
   fullName: string
   email: string
 }
+
+export const buildCommercialListItem = (dto: CommercialListItemDto): CommercialListItem => ({
+  id: dto.id,
+  fullName: `${dto.name} ${dto.surname}${dto.surname2 ? ` ${dto.surname2}` : ''}`,
+  email: dto.email
+})
 
 export type PlaceDetail = {
   id: string

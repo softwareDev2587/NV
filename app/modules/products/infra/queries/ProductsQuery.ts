@@ -3,7 +3,6 @@ export type ProductsQuery = {
   limit?: number
   reference?: string
   description?: string
-  shortDescription?: string
   format?: string
   formatTPV?: string
   // UUID de familia o PRODUCT_FAMILY_NONE; sin valor = todas

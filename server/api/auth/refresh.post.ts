@@ -1,42 +1,37 @@
 import { AUTH_API_PATHS } from '~/modules/auth/infra/authApiPaths'
 
-export default defineEventHandler(async (event) => {
-  const config = useRuntimeConfig()
-  const session = await getUserSession(event)
+const REFRESH_ERROR = 'Unable to refresh session'
 
-  if (!session?.refreshToken) {
-    throw createError({
-      statusCode: 401,
-      statusMessage: 'Missing refresh token'
-    })
+export default defineEventHandler(async (event) => {
+  const session = await getUserSession(event)
+  const refreshToken = session.secure?.refreshToken
+
+  if (!refreshToken) {
+    await clearUserSession(event)
+    throw createError({ statusCode: 401, message: REFRESH_ERROR })
   }
 
   try {
     const refreshedToken = await $fetch<{ accessToken: string; refreshToken: string }>(
-      `${config.public.apiBase}${AUTH_API_PATHS.refreshToken}`,
+      backendUrl(AUTH_API_PATHS.refreshToken),
       {
         method: 'POST',
-        body: { refreshToken: session.refreshToken }
+        body: { refreshToken }
       }
     )
 
     await setUserSession(event, {
-      ...session,
-      accessToken: refreshedToken.accessToken,
-      refreshToken: refreshedToken.refreshToken,
+      tokens: { accessToken: refreshedToken.accessToken },
+      secure: { refreshToken: refreshedToken.refreshToken },
       loggedInAt: Date.now()
     })
 
     return {
       accessToken: refreshedToken.accessToken
     }
-  } catch (error: unknown) {
+  } catch {
+    // Nunca se reenvía el mensaje del backend
     await clearUserSession(event)
-
-    throw createError({
-      statusCode: 401,
-      statusMessage:
-        (error as { data?: { message?: string } })?.data?.message || 'Unable to refresh session'
-    })
+    throw createError({ statusCode: 401, message: REFRESH_ERROR })
   }
 })

@@ -24,19 +24,8 @@
           :page="page"
           :limit="limit"
           :total="total"
-          @update:page="
-            (p) => {
-              page = p
-              fetchBudgets()
-            }
-          "
-          @update:limit="
-            (l) => {
-              limit = l
-              page = 1
-              fetchBudgets()
-            }
-          "
+          @update:page="changePage"
+          @update:limit="changeLimit"
           @select="(budget) => openPreview(budget.id)"
         />
       </template>
@@ -63,7 +52,18 @@ useHead({
   title: t('budgets.list.title')
 })
 
-const { budgets, fetchBudgets, loading, page, limit, total, q, statusFilter } = useBudgets()
+const {
+  budgets,
+  fetchBudgets,
+  loading,
+  page,
+  limit,
+  total,
+  q,
+  statusFilter,
+  changePage,
+  changeLimit
+} = useBudgets()
 const { previewBlob, loadingBudgetId, downloading, openPreview, downloadPreview } =
   useBudgetPreview()
 

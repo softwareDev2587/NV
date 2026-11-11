@@ -1,7 +1,6 @@
 import type { Products } from '../../domain'
 import { productsRepository, type ProductsQuery } from '../../infra'
-import type { FetchError } from 'ofetch'
-import type { Error } from '~/modules/shared/infra/Error'
+import { getErrorCode } from '~/modules/shared/utils/errors'
 
 export const useProducts = () => {
   const { showError } = useErrorToast()
@@ -15,7 +14,6 @@ export const useProducts = () => {
   const filters = reactive({
     reference: '',
     description: '',
-    shortDescription: '',
     format: '',
     formatTPV: ''
   })
@@ -46,23 +44,18 @@ export const useProducts = () => {
       page.value = response.pagination.page
       limit.value = response.pagination.limit
     } catch (err) {
-      const error = err as FetchError<Error>
-      showError(error.data?.errorCode || '')
+      showError(getErrorCode(err))
     } finally {
       loading.value = false
     }
   }
 
-  let searchTimeout: ReturnType<typeof setTimeout> | undefined
-  watch(filters, () => {
-    clearTimeout(searchTimeout)
-    searchTimeout = setTimeout(() => {
-      page.value = 1
-      fetchProducts()
-    }, 300)
+  const { changePage, changeLimit } = usePaginatedList({
+    page,
+    limit,
+    filters: filters,
+    fetch: fetchProducts
   })
-
-  onUnmounted(() => clearTimeout(searchTimeout))
 
   return {
     products,
@@ -71,6 +64,8 @@ export const useProducts = () => {
     limit,
     loading,
     filters,
-    fetchProducts
+    fetchProducts,
+    changePage,
+    changeLimit
   }
 }

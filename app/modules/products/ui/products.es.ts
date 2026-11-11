@@ -6,7 +6,6 @@ export default {
   productsTable: {
     reference: 'Referencia',
     description: 'Descripción',
-    shortDescription: 'Descripción corta',
     format: 'Formato',
     formatTPV: 'Formato TPV',
     idSupplier: 'ID Proveedor',

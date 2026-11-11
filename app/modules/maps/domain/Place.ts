@@ -76,3 +76,16 @@ export function buildPlaces(dto: NearbyPlacesResponseDto): Place[] {
     isClient: !!place.client
   }))
 }
+
+export type PinStatus = 'my-client' | 'client' | 'assigned-to-me' | 'assigned-to-other' | 'default'
+
+// Estado del pin según si el lugar es cliente y a quién está asignado
+export const getPinStatus = (place: Place, currentUserEmail: string | undefined): PinStatus => {
+  const isMyProspect = place.commercialEmail === currentUserEmail
+
+  if (place.isClient && isMyProspect) return 'my-client'
+  if (place.isClient) return 'client'
+  if (isMyProspect) return 'assigned-to-me'
+  if (place.commercialEmail) return 'assigned-to-other'
+  return 'default'
+}

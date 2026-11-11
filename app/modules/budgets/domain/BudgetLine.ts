@@ -1,6 +1,11 @@
 import type { BudgetCatalogPrices, BudgetCatalogProduct } from './BudgetCatalogProduct'
 import { toCents } from '~/modules/shared/utils/currency'
 
+// Valores admitidos al editar una línea o el descuento general
+export const isValidQuantity = (value: number) => Number.isInteger(value) && value >= 1
+export const isValidAmount = (value: number) => Number.isFinite(value) && value >= 0
+export const isValidPercent = (value: number) => isValidAmount(value) && value <= 100
+
 // 'rate' pinta el tag «T» (precio de tarifa); 'free' pinta «Libre».
 export type BudgetPriceSource = 'rate' | 'free'
 

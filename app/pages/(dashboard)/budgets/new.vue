@@ -16,6 +16,7 @@
 
         <BudgetHeader
           v-model:client="client"
+          v-model:manual-client-name="manualClientName"
           v-model:commercial="commercial"
           v-model:date="date"
           v-model:attention="attention"
@@ -89,13 +90,15 @@ definePageMeta({
 
 const { t } = useI18n()
 const toast = useToast()
+const route = useRoute()
+const router = useRouter()
 
 useHead({
   title: t('budgets.page.title')
 })
 
 const header = useBudgetHeader()
-const { client, commercial, date, validUntil, attention } = header
+const { client, manualClientName, commercial, date, validUntil, attention } = header
 const {
   lines,
   generalDiscount,
@@ -122,11 +125,32 @@ const { loadingAction, generateBlob, download, sendByEmail } = useBudgetPdf()
 
 const isSaved = computed(() => !!savedBudget.value)
 
+// Con ?from=recommender se consumen una sola vez los productos que dejó el recomendador.
+const { consume: consumePreload } = useBudgetPreload()
+
+onMounted(() => {
+  if (route.query.from !== 'recommender') return
+
+  const products = consumePreload()
+  products.forEach(addProduct)
+  if (products.length) {
+    toast.add({
+      title: t('budgets.preload.added', { n: products.length }, products.length),
+      color: 'success',
+      icon: 'i-lucide-circle-check'
+    })
+  }
+
+  const { from: _from, ...query } = route.query
+  router.replace({ query })
+})
+
 const blockReason = computed(() =>
   resolveBudgetExportBlockReason({
     linesCount: lines.value.length,
     hasErrors: hasErrors.value,
     client: client.value,
+    manualClientName: manualClientName.value,
     commercial: commercial.value,
     saved: isSaved.value
   })
@@ -150,9 +174,10 @@ const onRemoveLine = (productId: string) => {
 const round2 = (value: number) => Math.round(value * 100) / 100
 
 const buildCommand = (): CreateBudgetCommand | null => {
-  if (!client.value || !commercial.value) return null
+  const manualName = manualClientName.value.trim()
+  if ((!client.value && !manualName) || !commercial.value) return null
   return {
-    clientId: client.value.id,
+    ...(client.value ? { clientId: client.value.id } : { clientName: manualName }),
     commercialId: commercial.value.id,
     date: date.value,
     attention: attention.value,

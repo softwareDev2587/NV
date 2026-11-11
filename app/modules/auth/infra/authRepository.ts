@@ -1,17 +1,19 @@
-import type { LoginCommand, SessionDto } from '.'
-import { buildSession } from '../domain'
+import type { LoginCommand } from './command'
 import { AUTH_API_PATHS } from './authApiPaths'
 
+// Habla con las rutas de server/api/auth, no con el backend: por eso usa $fetch y no $api.
+// No devuelve nada: la sesión la lee useUserSession tras cada llamada
 export const authRepository = () => {
-  const { $api } = useNuxtApp()
-
   return {
-    login: async (credentials: LoginCommand) => {
-      const response = await $api<SessionDto>(AUTH_API_PATHS.login, {
+    login: async (command: LoginCommand): Promise<void> => {
+      await $fetch(AUTH_API_PATHS.sessionLogin, {
         method: 'POST',
-        body: credentials
+        body: command
       })
-      return buildSession(response)
+    },
+
+    logout: async (): Promise<void> => {
+      await $fetch(AUTH_API_PATHS.sessionLogout, { method: 'POST' })
     }
   }
 }

@@ -7,12 +7,12 @@
 
 ## Decisiones acordadas
 
-| Tema | Decisión |
-| --- | --- |
-| Editar usuario | Se **arregla**, no se quita: la funcionalidad existe (modal + `PUT /user/:id`) pero el archivo se llama `UsersEditUsermodal.vue` (minúscula) y Nuxt no resuelve `UsersEditUserModal`. |
-| Dashboard `/` | Se **elimina** la página. `/` redirige a la primera página disponible según rol. El cierre de sesión ya existe en la barra lateral. |
-| Pie de tabla | Tramo y total de registros destacado + paginador con extremos + selector de registros por página (10/25/50/100) + campo «Ir a [n] página». Rediseñado en la iteración 2 (ver «Iteración 2»). |
-| Limpiar filtros | Solo en las 7 tablas paginadas. Maps y modales quedan fuera. |
+| Tema            | Decisión                                                                                                                                                                                     |
+| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Editar usuario  | Se **arregla**, no se quita: la funcionalidad existe (modal + `PUT /user/:id`) pero el archivo se llama `UsersEditUsermodal.vue` (minúscula) y Nuxt no resuelve `UsersEditUserModal`.        |
+| Dashboard `/`   | Se **elimina** la página. `/` redirige a la primera página disponible según rol. El cierre de sesión ya existe en la barra lateral.                                                          |
+| Pie de tabla    | Tramo y total de registros destacado + paginador con extremos + selector de registros por página (10/25/50/100) + campo «Ir a [n] página». Rediseñado en la iteración 2 (ver «Iteración 2»). |
+| Limpiar filtros | Solo en las 7 tablas paginadas. Maps y modales quedan fuera.                                                                                                                                 |
 
 ## Scope
 

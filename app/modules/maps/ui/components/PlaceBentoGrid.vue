@@ -33,7 +33,7 @@
 <script setup lang="ts">
 const props = withDefaults(
   defineProps<{
-    photos: string[]
+    photos?: string[]
     maxItems?: number
   }>(),
   {

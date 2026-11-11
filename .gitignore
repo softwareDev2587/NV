@@ -34,3 +34,6 @@ claude.md
 
 # Playwright MCP (capturas y logs locales)
 .playwright-mcp/
+
+# Credenciales locales de prueba (SPEC 19)
+.test.txt

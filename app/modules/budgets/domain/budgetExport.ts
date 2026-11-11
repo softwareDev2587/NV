@@ -8,6 +8,7 @@ type BudgetExportState = {
   linesCount: number
   hasErrors: boolean
   client: BudgetClientOption | null
+  manualClientName?: string
   commercial: BudgetCommercialOption | null
   saved: boolean
 }
@@ -19,12 +20,13 @@ export const resolveBudgetExportBlockReason = ({
   linesCount,
   hasErrors,
   client,
+  manualClientName,
   commercial,
   saved
 }: BudgetExportState): BudgetExportBlockReason | null => {
   if (linesCount === 0) return 'noLines'
   if (hasErrors) return 'hasErrors'
-  if (!client) return 'noClient'
+  if (!client && !manualClientName?.trim()) return 'noClient'
   if (!commercial) return 'noCommercial'
   if (!saved) return 'notSaved'
   return null

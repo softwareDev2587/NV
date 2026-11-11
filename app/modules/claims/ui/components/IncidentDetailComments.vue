@@ -24,7 +24,12 @@
       </UFormField>
       <div class="flex items-center justify-between gap-3">
         <span class="text-muted text-xs">
-          {{ t('claims.incidents.detail.comments.counter', { count: newComment.text.length }) }}
+          {{
+            t('claims.incidents.detail.comments.counter', {
+              count: newComment.text.length,
+              max: CLAIM_LIMITS.maxCommentLength
+            })
+          }}
         </span>
         <UButton
           type="submit"
@@ -88,7 +93,12 @@
           </UFormField>
           <div class="flex items-center justify-between gap-3">
             <span class="text-muted text-xs">
-              {{ t('claims.incidents.detail.comments.counter', { count: editState.text.length }) }}
+              {{
+                t('claims.incidents.detail.comments.counter', {
+                  count: editState.text.length,
+                  max: CLAIM_LIMITS.maxCommentLength
+                })
+              }}
             </span>
             <div class="flex gap-2">
               <UButton
@@ -140,10 +150,8 @@
 
 <script setup lang="ts">
 import * as z from 'zod'
-import type { IncidentComment } from '../../domain'
+import { CLAIM_LIMITS, type IncidentComment } from '../../domain'
 import { formatDate, formatTime } from '~/modules/shared/utils/date'
-
-const MAX_LENGTH = 1000
 
 // Las acciones son funciones (no eventos) porque el componente necesita saber si la mutación salió bien
 const { comments, canComment, currentUserId, saving, onAdd, onUpdate, onDelete } = defineProps<{
@@ -164,7 +172,10 @@ const schema = z.object({
     .string()
     .trim()
     .min(1, t('claims.incidents.detail.comments.errors.required'))
-    .max(MAX_LENGTH, t('claims.incidents.detail.comments.errors.tooLong'))
+    .max(
+      CLAIM_LIMITS.maxCommentLength,
+      t('claims.incidents.detail.comments.errors.tooLong', { max: CLAIM_LIMITS.maxCommentLength })
+    )
 })
 
 const newComment = reactive({ text: '' })

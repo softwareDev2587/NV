@@ -1,4 +1,9 @@
-import { buildBudgetCatalog, type BudgetCatalog, type BudgetCategory } from '../domain'
+import {
+  buildBudgetCatalog,
+  buildBudgetCategory,
+  type BudgetCatalog,
+  type BudgetCategory
+} from '../domain'
 import type { BudgetCatalogDto, BudgetCategoryDto } from './dto'
 import type { BudgetCatalogQuery } from './queries'
 import { BUDGETS_API_PATHS } from './budgetsApiPaths'
@@ -21,7 +26,7 @@ export const budgetCatalogRepository = () => {
       method: 'GET'
     })
 
-    return response.map((category) => ({ id: category.id, name: category.name }))
+    return response.map((category) => buildBudgetCategory(category))
   }
 
   return {

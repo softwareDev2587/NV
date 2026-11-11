@@ -23,7 +23,7 @@
         :options="{
           position: userLocation,
           icon: 'http://maps.google.com/mapfiles/ms/icons/blue-dot.png',
-          title: 'Tu ubicación'
+          title: t('mapsPage.prospection.userLocation')
         }"
       />
 
@@ -31,7 +31,7 @@
       <Marker
         :options="{
           position: center,
-          title: 'Zona de búsqueda'
+          title: t('mapsPage.prospection.searchCenter')
         }"
       />
     </GoogleMap>
@@ -40,20 +40,20 @@
 
 <script setup lang="ts">
 import { GoogleMap, Marker } from 'vue3-google-map'
+import type { Place } from '../../domain'
 
 const config = useRuntimeConfig()
+const { t } = useI18n()
 
 const props = defineProps<{
-  center: { lat: number; lng: number }
+  center: google.maps.LatLngLiteral
   zoom: number
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  prospects: any[]
-  userLocation?: { lat: number; lng: number } | null
+  prospects: Place[]
+  userLocation?: google.maps.LatLngLiteral | null
   hoveredProspectId?: string | null
 }>()
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-const mapRef = ref<any>(null)
+const mapRef = ref<InstanceType<typeof GoogleMap> | null>(null)
 
 const selectedProspectId = ref<string | null>(null)
 
@@ -65,7 +65,7 @@ const toggleSelection = (id: string) => {
   }
 }
 
-const mapStyles = [
+const mapStyles: google.maps.MapTypeStyle[] = [
   {
     featureType: 'poi',
     stylers: [{ visibility: 'off' }]
@@ -79,21 +79,17 @@ const mapStyles = [
 watch(
   () => props.prospects,
   (newProspects) => {
-    if (newProspects.length > 0 && mapRef.value?.map) {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const bounds = new (window as any).google.maps.LatLngBounds()
+    const map = mapRef.value?.map
+    if (newProspects.length > 0 && map) {
+      const bounds = new google.maps.LatLngBounds()
 
       newProspects.forEach((p) => {
         if (p.location?.latitude && p.location?.longitude) {
           bounds.extend({ lat: p.location.latitude, lng: p.location.longitude })
-        } else if (p.geometry?.location) {
-          bounds.extend(p.geometry.location)
-        } else if (p.lat && p.lng) {
-          bounds.extend({ lat: p.lat, lng: p.lng })
         }
       })
 
-      mapRef.value.map.fitBounds(bounds)
+      map.fitBounds(bounds)
     }
   },
   { deep: true }

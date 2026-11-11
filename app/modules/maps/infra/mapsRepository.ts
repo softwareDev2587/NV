@@ -1,5 +1,9 @@
-import { buildPlaces, buildPlaceDetail } from '../domain'
-import type { CommercialListItem } from '../domain/PlaceDetail'
+import {
+  buildCommercialListItem,
+  buildPlaces,
+  buildPlaceDetail,
+  type CommercialListItem
+} from '../domain'
 import type { NearbyPlacesResponseDto, PlaceDetailDto, CommercialsResponseDto } from './dto'
 import { MAPS_API_PATHS } from './mapsApiPaths'
 
@@ -50,11 +54,7 @@ export const mapsRepository = () => {
         method: 'GET'
       })
 
-      return response.items.map((dto) => ({
-        id: dto.id,
-        fullName: `${dto.name} ${dto.surname}${dto.surname2 ? ` ${dto.surname2}` : ''}`,
-        email: dto.email
-      }))
+      return response.items.map((dto) => buildCommercialListItem(dto))
     }
   }
 }

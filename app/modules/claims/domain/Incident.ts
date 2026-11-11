@@ -1,4 +1,4 @@
-import type { IncidentClientDto, IncidentDto } from '../infra/dto/IncidentDto'
+import type { IncidentClientDto, IncidentDto, IncidentsDto } from '../infra/dto/IncidentDto'
 import type { IncidentStatus } from './IncidentStatus'
 
 // Fila del listado de incidencias
@@ -19,3 +19,13 @@ export const buildIncident = (dto: IncidentDto): Incident => {
     client: { ...dto.client }
   }
 }
+
+export type Incidents = {
+  incidents: Incident[]
+  pagination: { total: number; page: number; limit: number }
+}
+
+export const buildIncidents = (dto: IncidentsDto): Incidents => ({
+  incidents: dto.items.map((incident) => buildIncident(incident)),
+  pagination: { ...dto.pagination }
+})

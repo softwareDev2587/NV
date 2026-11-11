@@ -1,8 +1,7 @@
 import { buildBudgetDocumentFromDetail, type BudgetDocument } from '../../domain'
 import { budgetsRepository } from '../../infra'
 import { useBudgetPdf } from './useBudgetPdf'
-import type { FetchError } from 'ofetch'
-import type { Error } from '~/modules/shared/infra/Error'
+import { getErrorCode } from '~/modules/shared/utils/errors'
 
 export const useBudgetPreview = () => {
   const { t } = useI18n()
@@ -28,8 +27,7 @@ export const useBudgetPreview = () => {
       previewDocument.value = document
       previewBlob.value = blob
     } catch (err) {
-      const error = err as FetchError<Error>
-      showError(error.data?.errorCode || '')
+      showError(getErrorCode(err))
     } finally {
       previewLoading.value = false
       loadingBudgetId.value = null

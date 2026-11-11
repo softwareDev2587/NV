@@ -1,6 +1,6 @@
 import { watchDebounced } from '@vueuse/core'
 import { buildBudgetClientOption } from '../../domain'
-import { clientsRepository } from '~/modules/clients/infra'
+import { clientsRepository } from '~/modules/clients'
 
 const CLIENTS_PAGE_LIMIT = 10
 const SEARCH_DEBOUNCE_MS = 300

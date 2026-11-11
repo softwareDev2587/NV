@@ -22,6 +22,7 @@ export default defineNuxtPlugin(() => {
     }
   })
 
+  // Una sola renovación en curso a la vez, compartida por $api y $serverApi
   const refreshAccessToken = async () => {
     if (refreshPromise) {
       return refreshPromise
@@ -85,9 +86,36 @@ export default defineNuxtPlugin(() => {
     }
   }
 
+  // Llama a las rutas de Nitro (/api/...), que leen la sesión de la cookie: sin baseURL ni
+  // cabecera Authorization. Ante un 401 renueva el token y reintenta una vez, salvo si la
+  // petición se ha cancelado.
+  const serverApi = async <T = unknown>(
+    request: string,
+    options: Record<string, unknown> = {}
+  ): Promise<T> => {
+    const fetchServer = () => $fetch<T>(request, options) as Promise<T>
+
+    try {
+      return await fetchServer()
+    } catch (error) {
+      const status = (error as { response?: { status: number } })?.response?.status
+      const signal = options.signal as AbortSignal | undefined
+
+      if (status !== 401 || signal?.aborted) throw error
+
+      if (await refreshAccessToken()) {
+        return await fetchServer()
+      }
+
+      await handleSessionExpired()
+      throw error
+    }
+  }
+
   return {
     provide: {
-      api
+      api,
+      serverApi
     }
   }
 })

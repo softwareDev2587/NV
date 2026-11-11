@@ -11,8 +11,8 @@
         :items="photos"
         arrows
         :start-index="startIndex"
-        :prev="{ 'aria-label': t('claims.incidents.detail.photosModal.previous') }"
-        :next="{ 'aria-label': t('claims.incidents.detail.photosModal.next') }"
+        :prev="arrowButton(t('claims.incidents.detail.photosModal.previous'))"
+        :next="arrowButton(t('claims.incidents.detail.photosModal.next'))"
         :ui="{ prev: 'sm:start-4', next: 'sm:end-4', item: 'flex justify-center' }"
         @select="onSelect"
       >
@@ -44,6 +44,7 @@
 </template>
 
 <script setup lang="ts">
+import type { ButtonProps } from '@nuxt/ui'
 import type { IncidentPhoto } from '../../domain'
 
 const open = defineModel<boolean>('open', { required: true })
@@ -54,6 +55,11 @@ const { photos, startIndex } = defineProps<{
 }>()
 
 const { t } = useI18n()
+
+// ButtonProps no declara los atributos aria: el carrusel los pasa al botón con v-bind
+const arrowButton = (label: string): ButtonProps & { 'aria-label': string } => ({
+  'aria-label': label
+})
 
 type CarouselExposed = {
   emblaApi?: {
