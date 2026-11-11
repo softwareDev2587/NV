@@ -86,7 +86,7 @@ const items = computed<NavigationMenuItem[][]>(() => {
     )
   }
 
-  if (isCommercial.value) {
+  if (isAdmin.value || isCommercial.value) {
     mainItems.push({
       label: t('sideBar.commercialManagement'),
       icon: 'i-lucide-handshake',

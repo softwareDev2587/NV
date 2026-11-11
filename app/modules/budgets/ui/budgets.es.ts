@@ -41,6 +41,8 @@ export default {
     header: {
       client: 'Cliente',
       clientPlaceholder: 'Selecciona un cliente',
+      manualClient: 'Cliente no dado de alta (escribir nombre)',
+      manualClientPlaceholder: 'Nombre del cliente',
       clientSearchPlaceholder: 'Buscar cliente...',
       commercial: 'Comercial',
       commercialPlaceholder: 'Selecciona un comercial',

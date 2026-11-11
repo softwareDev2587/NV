@@ -16,6 +16,7 @@
 
         <BudgetHeader
           v-model:client="client"
+          v-model:manual-client-name="manualClientName"
           v-model:commercial="commercial"
           v-model:date="date"
           v-model:attention="attention"
@@ -97,7 +98,7 @@ useHead({
 })
 
 const header = useBudgetHeader()
-const { client, commercial, date, validUntil, attention } = header
+const { client, manualClientName, commercial, date, validUntil, attention } = header
 const {
   lines,
   generalDiscount,
@@ -149,6 +150,7 @@ const blockReason = computed(() =>
     linesCount: lines.value.length,
     hasErrors: hasErrors.value,
     client: client.value,
+    manualClientName: manualClientName.value,
     commercial: commercial.value,
     saved: isSaved.value
   })
@@ -172,9 +174,10 @@ const onRemoveLine = (productId: string) => {
 const round2 = (value: number) => Math.round(value * 100) / 100
 
 const buildCommand = (): CreateBudgetCommand | null => {
-  if (!client.value || !commercial.value) return null
+  const manualName = manualClientName.value.trim()
+  if ((!client.value && !manualName) || !commercial.value) return null
   return {
-    clientId: client.value.id,
+    ...(client.value ? { clientId: client.value.id } : { clientName: manualName }),
     commercialId: commercial.value.id,
     date: date.value,
     attention: attention.value,

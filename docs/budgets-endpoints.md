@@ -386,7 +386,9 @@ type BudgetDetailDto = BudgetListItemDto & {
 }
 
 type CreateBudgetCommand = {
-  clientId: string
+  // Uno de los dos: clientId (cliente del listado) o clientName (nombre libre, sin dar de alta)
+  clientId?: string
+  clientName?: string
   commercialId: string
   date: string // 'YYYY-MM-DD'
   attention: string // se recorta; vacío → el servidor guarda null

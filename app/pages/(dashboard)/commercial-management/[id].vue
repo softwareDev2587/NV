@@ -59,7 +59,7 @@
 definePageMeta({
   layout: 'dashboard',
   middleware: ['role'],
-  allowedRoles: ['commercial']
+  allowedRoles: ['admin', 'commercial']
 })
 
 const { t } = useI18n()

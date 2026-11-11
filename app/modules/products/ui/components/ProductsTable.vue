@@ -7,11 +7,6 @@
       class="w-36"
     />
     <UInput v-model="description" :placeholder="t('productsTable.description')" class="w-52" />
-    <UInput
-      v-model="shortDescription"
-      :placeholder="t('productsTable.shortDescription')"
-      class="w-48"
-    />
     <UInput v-model="format" :placeholder="t('productsTable.format')" class="w-32" />
     <UInput v-model="formatTPV" :placeholder="t('productsTable.formatTPV')" class="w-36" />
     <ClearFiltersButton :count="activeFilters" @click="clearFilters" />
@@ -44,7 +39,6 @@ defineProps<{
 
 const reference = defineModel<string>('reference', { required: true })
 const description = defineModel<string>('description', { required: true })
-const shortDescription = defineModel<string>('shortDescription', { required: true })
 const format = defineModel<string>('format', { required: true })
 const formatTPV = defineModel<string>('formatTPV', { required: true })
 
@@ -55,19 +49,12 @@ const emit = defineEmits<{
 const { t } = useI18n()
 
 const activeFilters = computed(() =>
-  countActiveFilters([
-    reference.value,
-    description.value,
-    shortDescription.value,
-    format.value,
-    formatTPV.value
-  ])
+  countActiveFilters([reference.value, description.value, format.value, formatTPV.value])
 )
 
 const clearFilters = () => {
   reference.value = ''
   description.value = ''
-  shortDescription.value = ''
   format.value = ''
   formatTPV.value = ''
 }
@@ -91,11 +78,6 @@ const columns = computed<TableColumn<Product>[]>(() => [
     accessorKey: 'description',
     header: t('productsTable.description'),
     cell: ({ row }) => h('span', displayText(row.original.description))
-  },
-  {
-    accessorKey: 'shortDescription',
-    header: t('productsTable.shortDescription'),
-    cell: ({ row }) => h('span', displayText(row.original.shortDescription))
   },
   {
     accessorKey: 'format',

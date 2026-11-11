@@ -8,7 +8,6 @@
         <ProductsTable
           v-model:reference="filters.reference"
           v-model:description="filters.description"
-          v-model:short-description="filters.shortDescription"
           v-model:format="filters.format"
           v-model:format-t-p-v="filters.formatTPV"
           :products="products"

@@ -7,7 +7,23 @@
         <template #label>
           <span>{{ t('budgets.header.client') }} <span class="text-error">*</span></span>
         </template>
-        <BudgetClientSelect v-model="client" :disabled="readonly" />
+        <UInput
+          v-if="manualClient"
+          v-model="manualClientName"
+          :placeholder="t('budgets.header.manualClientPlaceholder')"
+          icon="i-lucide-user-round-pen"
+          maxlength="150"
+          class="w-full"
+          :disabled="readonly"
+        />
+        <BudgetClientSelect v-else v-model="client" :disabled="readonly" />
+        <UCheckbox
+          v-model="manualClient"
+          :label="t('budgets.header.manualClient')"
+          size="sm"
+          class="mt-2"
+          :disabled="readonly"
+        />
       </UFormField>
 
       <UFormField :ui="fieldUi">
@@ -47,6 +63,7 @@ defineProps<{
 }>()
 
 const client = defineModel<BudgetClientOption | null>('client', { required: true })
+const manualClientName = defineModel<string>('manualClientName', { required: true })
 const commercial = defineModel<BudgetCommercialOption | null>('commercial', { required: true })
 const date = defineModel<string>('date', { required: true })
 const attention = defineModel<string>('attention', { required: true })
@@ -55,4 +72,11 @@ const attention = defineModel<string>('attention', { required: true })
 const fieldUi = { labelWrapper: 'min-h-6 items-center' }
 
 const { t } = useI18n()
+
+// El modo manual y el cliente del listado son excluyentes: al cambiar de modo se limpia el otro.
+const manualClient = ref(!!manualClientName.value)
+watch(manualClient, (manual) => {
+  if (manual) client.value = null
+  else manualClientName.value = ''
+})
 </script>

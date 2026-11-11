@@ -14,7 +14,6 @@ export const useProducts = () => {
   const filters = reactive({
     reference: '',
     description: '',
-    shortDescription: '',
     format: '',
     formatTPV: ''
   })
