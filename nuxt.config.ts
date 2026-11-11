@@ -125,7 +125,6 @@ export default defineNuxtConfig({
   },
   runtimeConfig: {
     googleGenerativeAiApiKey: '',
-    openrouterApiKey: '',
     public: {
       apiBase: '',
       googleMapsApiKey: '',

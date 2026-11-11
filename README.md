@@ -13,7 +13,7 @@ El backend es externo (API REST con JWT). Este repositorio es solo el frontend.
 - **Zod** — validación de formularios
 - **pdfmake** — generación del PDF de presupuestos en el navegador
 - **vue3-google-map** — mapa de prospección
-- **Vercel AI SDK (`ai`, `@ai-sdk/google`, `@openrouter/ai-sdk-provider`)** — análisis de reseñas con Gemini y recomendador con OpenRouter, servidos desde `server/api/ai`
+- **Vercel AI SDK (`ai`, `@ai-sdk/google`)** — análisis de reseñas y recomendador con Gemini, servidos desde `server/api/ai`
 - **nuxt-security** — cabeceras de seguridad, CSP y límites de peticiones y de tamaño
 - **DOMPurify** — saneado del markdown del asistente antes de pintarlo
 - **ESLint + Prettier**
@@ -80,7 +80,7 @@ app/
 └── plugins/api.ts    # $api: inyecta el JWT y gestiona 401/refresh
 server/
 ├── api/auth/         # login, logout, refresh
-├── api/ai/           # review-analyzer (Gemini), menu-extract y menu-match (OpenRouter)
+├── api/ai/           # review-analyzer, menu-extract y menu-match (Gemini)
 └── ai/prompts/
 docs/                 # contratos de backend y documentos funcionales
 specs/                # especificaciones numeradas (01 a 12) de cada funcionalidad
@@ -146,12 +146,7 @@ pnpm build
 Antes de cada despliegue a producción, y al cambiar de claves:
 
 - **Google Maps:** restringe `NUXT_PUBLIC_GOOGLE_MAPS_API_KEY` en GCP por dominio (referentes HTTP de producción) y por API (solo las que usa `/maps`). La app envía `Referrer-Policy: strict-origin-when-cross-origin` para que Google pueda validar el dominio.
-- **Gemini:** la clave de producción debe ser del **nivel de pago**: en el gratuito Google puede usar los datos enviados (reseñas y preguntas). En desarrollo vale una clave gratuita.
-- **OpenRouter** (recomendador, SPEC 18):
-  - en la configuración de privacidad de la cuenta, desactiva los proveedores que entrenan con los datos o guardan las peticiones;
-  - comprueba la política de datos del proveedor final de `deepseek/deepseek-v4.1-flash`;
-  - fija un límite de crédito en la clave de producción;
-  - usa claves distintas para desarrollo y producción, solo en las variables de entorno de Vercel.
+- **Gemini** (reseñas y recomendador): la clave de producción debe ser del **nivel de pago**: en el gratuito Google puede usar los datos enviados (reseñas, fotos de cartas y preguntas). En desarrollo vale una clave gratuita.
 - **IP real detrás de Vercel:** `nuxt-security` cuenta las peticiones por IP con `x-forwarded-for`. Comprueba en producción que ve la IP del cliente y no la del proxy (si no, todos comparten el límite). Los contadores viven en memoria de cada instancia, así que en Vercel el límite es orientativo, no estricto.
 
 Límites configurados en `nuxt.config.ts`: 150 peticiones por minuto e IP en general; 10 por minuto, IP y ruta en `/api/ai/**` (`429` al pasarlo); cuerpo máximo de 100 KB en `/api/ai/**`, 4,5 MB en `menu-extract` y 256 KB en `menu-match` (`413`).
