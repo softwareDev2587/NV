@@ -1,7 +1,7 @@
 import type { H3Event } from 'h3'
 import { generateText, Output } from 'ai'
 import { z } from 'zod'
-import { MENU_MATCH_MODEL, MENU_PROVIDER_OPTIONS } from '../../ai/model'
+import { MENU_MATCH_MODEL } from '../../ai/model'
 import { buildMenuMatchPrompt } from '../../ai/prompts/menuMatch'
 import { BUDGETS_API_PATHS } from '~/modules/budgets/infra/budgetsApiPaths'
 import type { BudgetCatalogDto, BudgetCatalogProductDto } from '~/modules/budgets/infra/dto'
@@ -97,7 +97,7 @@ const fetchCandidates = async (
 }
 
 export default defineLazyEventHandler(async () => {
-  const google = createGoogleProvider()
+  const openrouter = createOpenRouterProvider()
 
   return defineEventHandler(async (event) => {
     await requireUserSession(event)
@@ -121,8 +121,7 @@ export default defineLazyEventHandler(async () => {
 
     try {
       const { output } = await generateText({
-        model: google(MENU_MATCH_MODEL),
-        providerOptions: MENU_PROVIDER_OPTIONS,
+        model: openrouter.chat(MENU_MATCH_MODEL, { reasoning: { effort: 'none' } }),
         output: Output.object({ schema: outputSchema }),
         system: buildMenuMatchPrompt(
           cuisine,

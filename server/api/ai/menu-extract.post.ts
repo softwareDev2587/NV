@@ -1,6 +1,6 @@
 import { generateText, Output } from 'ai'
 import { z } from 'zod'
-import { MENU_EXTRACT_MODEL, MENU_PROVIDER_OPTIONS } from '../../ai/model'
+import { MENU_EXTRACT_MODEL } from '../../ai/model'
 import { buildMenuExtractPrompt } from '../../ai/prompts/menuExtract'
 import { BUDGETS_API_PATHS } from '~/modules/budgets/infra/budgetsApiPaths'
 import {
@@ -72,7 +72,7 @@ const outputSchema = z.object({
 type BackendCategory = { id: string; name: string }
 
 export default defineLazyEventHandler(async () => {
-  const google = createGoogleProvider()
+  const openrouter = createOpenRouterProvider()
 
   return defineEventHandler(async (event) => {
     await requireUserSession(event)
@@ -88,8 +88,7 @@ export default defineLazyEventHandler(async () => {
 
     try {
       const { output } = await generateText({
-        model: google(MENU_EXTRACT_MODEL),
-        providerOptions: MENU_PROVIDER_OPTIONS,
+        model: openrouter.chat(MENU_EXTRACT_MODEL, { reasoning: { effort: 'none' } }),
         output: Output.object({ schema: outputSchema }),
         system: buildMenuExtractPrompt(categories, {
           maxCategories: RECOMMENDER_MAX_CATEGORIES,
