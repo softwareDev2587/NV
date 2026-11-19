@@ -1,6 +1,8 @@
 export default {
   common: {
     logout: 'Cerrar sesión',
+    openMenu: 'Abrir menú',
+    closeMenu: 'Cerrar menú',
     error: 'Error'
   },
   sideBar: {

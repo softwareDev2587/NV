@@ -1,5 +1,6 @@
 <template>
   <UDashboardSidebar
+    class="dashboard-sidebar"
     collapsible
     :ui="{ footer: 'border-t border-default', root: 'min-h-[calc(100vh-48px)]' }"
   >

@@ -15,3 +15,22 @@
   opacity: 0;
   transform: translateY(-10px);
 }
+
+/* ========================================
+        DASHBOARD SIDEBAR
+======================================== */
+/* El colapso/expansión del menú lateral se anima; mientras se arrastra el borde, sin transición */
+.dashboard-sidebar:not([data-dragging='true']) {
+  transition: width 300ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+/* Al colapsar, el ancho objetivo es la barra de iconos (min-w-16) en lugar del 0% que calcula el componente */
+.dashboard-sidebar[data-collapsed='true'] {
+  width: 4rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dashboard-sidebar {
+    transition: none;
+  }
+}
