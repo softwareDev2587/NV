@@ -10,6 +10,7 @@ export type Product = {
   formatTPV: string | null
   idSupplier: number | null
   idIva: number | null
+  vatRate: number | null
   stCant: number | null
   stCantKg: number | null
   family: ProductFamily | null
@@ -27,6 +28,7 @@ export const buildProduct = (dto: ProductDto): Product => {
     formatTPV: dto.formatTPV,
     idSupplier: dto.idProv,
     idIva: dto.idIva,
+    vatRate: dto.vatRate,
     stCant: dto.stCant,
     stCantKg: dto.stCantKg,
     family: dto.family ? buildProductFamily(dto.family) : null,

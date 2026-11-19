@@ -1,3 +1,6 @@
+export type BudgetSaleModeDto = 'K' | 'C' | 'U'
+export type BudgetPriceUnitDto = 'kg' | 'unit'
+
 export type BudgetCatalogPricesDto = {
   rate: number
   max: number
@@ -21,6 +24,16 @@ export type BudgetCatalogProductDto = {
   vatRate: number
   // % de descuento ERP por defecto
   erpDiscount: number
+  // Unidad a la que se refieren los precios: por kg o por unidad
+  priceUnit: BudgetPriceUnitDto
+  // Modos en los que se puede vender; el primero es el de por defecto
+  saleModes: BudgetSaleModeDto[]
+  // Modo con el que se añade la línea
+  defaultSaleMode: BudgetSaleModeDto
+  // Unidades por caja de la ficha; null si no se conoce (no se ofrece el modo C)
+  unitsPerBox: number | null
+  // Kilos por unidad de la ficha; null si no se conoce (solo en C y U)
+  kgPerUnit: number | null
   prices: BudgetCatalogPricesDto
 }
 

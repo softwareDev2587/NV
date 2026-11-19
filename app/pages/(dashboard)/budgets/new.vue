@@ -75,6 +75,7 @@
 
 <script setup lang="ts">
 import {
+  buildBudgetDocumentClient,
   buildBudgetDocumentFromDetail,
   resolveBudgetExportBlockReason,
   type BudgetDocument,
@@ -183,6 +184,7 @@ const buildCommand = (): CreateBudgetCommand | null => {
     attention: attention.value,
     lines: lines.value.map((line) => ({
       productId: line.productId,
+      saleMode: line.saleMode,
       quantity: line.quantity,
       price: round2(line.price),
       erpDiscountPercent: round2(line.erpDiscountPercent),
@@ -214,9 +216,18 @@ const newBudget = () => {
   resetLines()
 }
 
+// El PDF recién guardado puede llevar la ficha completa del cliente seleccionado en el formulario.
+const clientSnapshot = computed(() =>
+  client.value ? buildBudgetDocumentClient(client.value.client) : null
+)
+
 const budgetDocument = computed<BudgetDocument | null>(() =>
   savedBudget.value
-    ? buildBudgetDocumentFromDetail(savedBudget.value, t('budgets.list.pendingClient'))
+    ? buildBudgetDocumentFromDetail(
+        savedBudget.value,
+        t('budgets.list.pendingClient'),
+        clientSnapshot.value
+      )
     : null
 )
 

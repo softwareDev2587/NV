@@ -7,7 +7,14 @@
       <p class="line-clamp-2 text-sm font-medium" :title="product.description">
         {{ product.description }}
       </p>
-      <p class="text-muted truncate text-xs">{{ product.format }}</p>
+      <p class="mt-1 flex min-w-0 flex-wrap items-center gap-1.5">
+        <UBadge color="neutral" variant="subtle" size="sm" class="whitespace-nowrap">
+          {{ t('budgets.catalog.referenceInline', { reference: product.reference }) }}
+        </UBadge>
+        <span v-if="product.format" class="text-muted truncate text-xs">
+          / {{ product.format }}
+        </span>
+      </p>
     </div>
 
     <UButton

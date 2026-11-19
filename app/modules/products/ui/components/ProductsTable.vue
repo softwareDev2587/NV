@@ -100,9 +100,9 @@ const columns = computed<TableColumn<Product>[]>(() => [
     cell: ({ row }) => h('span', displayNumber(row.original.idSupplier))
   },
   {
-    accessorKey: 'idIva',
-    header: t('productsTable.idIva'),
-    cell: ({ row }) => h('span', displayNumber(row.original.idIva))
+    accessorKey: 'vatRate',
+    header: t('productsTable.vatRate'),
+    cell: ({ row }) => h('span', displayNumber(row.original.vatRate))
   },
   {
     accessorKey: 'stCant',

@@ -28,11 +28,14 @@ const GENERAL_DISCOUNT_VALIDATORS: Record<keyof BudgetGeneralDiscount, (value: n
 
 // Descarta los valores inválidos: el campo conserva su último valor válido.
 const pickValid = <T extends string>(
-  patch: Partial<Record<T, number>>,
+  patch: Record<string, unknown>,
   validators: Record<T, (value: number) => boolean>
 ): Partial<Record<T, number>> => {
   return Object.fromEntries(
-    Object.entries(patch).filter(([field, value]) => validators[field as T](value as number))
+    Object.entries(patch).filter(([field, value]) => {
+      const validator = validators[field as T]
+      return typeof value === 'number' && !!validator && validator(value)
+    })
   ) as Partial<Record<T, number>>
 }
 
@@ -59,6 +62,17 @@ export const useBudgetLines = () => {
   const updateLine = (productId: string, patch: BudgetLinePatch) => {
     const line = findLine(productId)
     if (!line) return
+
+    // El modo cambia la unidad del precio: se conserva la cantidad y el precio vuelve a la tarifa.
+    if (
+      patch.saleMode &&
+      patch.saleMode !== line.saleMode &&
+      line.saleModes.includes(patch.saleMode)
+    ) {
+      line.saleMode = patch.saleMode
+      line.price = line.prices.rate
+      line.priceSource = 'rate'
+    }
 
     Object.assign(line, pickValid(patch, LINE_VALIDATORS))
     line.priceSource = resolvePriceSource(line.price, line.prices.rate)

@@ -4,10 +4,17 @@ import { budgetsRepository, type CreateBudgetCommand } from '../../infra'
 import type { Error } from '~/modules/shared/infra/Error'
 import { getErrorCode } from '~/modules/shared/utils/errors'
 
-type BudgetSaveError = Error & { context?: { productIds?: string[] } }
+type BudgetSaveError = Error & {
+  context?: { productIds?: string[] }
+  errors?: Record<string, string[]>
+}
 
 // Errores 422 que señalan líneas concretas; el resto solo muestran el toast.
-const LINE_ERROR_CODES = ['BUDGET_PRODUCT_NOT_QUOTABLE', 'BUDGET_BELOW_MINIMUM_PRICE']
+const LINE_ERROR_CODES = [
+  'BUDGET_PRODUCT_NOT_QUOTABLE',
+  'BUDGET_BELOW_MINIMUM_PRICE',
+  'BUDGET_SALE_MODE_NOT_ALLOWED'
+]
 
 export const useBudgetSave = () => {
   const { showError } = useErrorToast()
@@ -40,7 +47,10 @@ export const useBudgetSave = () => {
           (data?.context?.productIds ?? []).map((id) => [id, errorCode])
         )
       }
-      showError(errorCode)
+      // El backend actual exige clientId: avisa de que el cliente libre aún no está soportado.
+      const isPendingFreeClient =
+        errorCode === 'BUDGET_INVALID' && !!command.clientName && !command.clientId
+      showError(isPendingFreeClient ? 'budgets.header.freeClientPending' : errorCode)
       return false
     } finally {
       saving.value = false

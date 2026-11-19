@@ -1,3 +1,5 @@
+import type { BudgetPriceUnitDto, BudgetSaleModeDto } from './BudgetCatalogDto'
+
 export type BudgetStatusDto = 'active' | 'expired'
 
 export type BudgetListItemDto = {
@@ -21,9 +23,18 @@ export type BudgetsDto = {
 
 export type BudgetDetailLineDto = {
   productId: string
+  reference: string
   description: string
   packaging: string | null
+  saleMode: BudgetSaleModeDto
+  // Lo que se tecleó: piezas (K), cajas (C) o unidades (U)
   quantity: number
+  unitsPerBox: number | null
+  // Calculados con la ficha al guardar
+  boxes: number
+  units: number
+  kilos: number
+  priceUnit: BudgetPriceUnitDto
   price: number
   erpDiscountPercent: number
   discountPercent: number

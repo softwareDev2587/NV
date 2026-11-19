@@ -53,18 +53,17 @@ La aplicación queda en `http://localhost:3000`. El script `dev` carga `.env.loc
 
 ### Variables de entorno
 
-| Variable                            | Descripción                                                                                          |
-| ----------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| `NUXT_PUBLIC_API_BASE`              | URL base del backend                                                                                 |
-| `NUXT_APP_SECRET`                   | Contraseña de cifrado de sesión (mín. 32 caracteres; `openssl rand -base64 32`)                      |
-| `NUXT_GOOGLE_GENERATIVE_AI_API_KEY` | API key de Gemini para `server/api/ai/review-analyzer`. Sin ella la ruta lanza error al iniciarse    |
-| `NUXT_PUBLIC_GOOGLE_MAPS_API_KEY`   | API key de Google Maps para la prospección (`/maps`)                                                 |
-| `NUXT_PUBLIC_USE_CLAIM_MOCKS`       | `true` sirve reclamaciones e incidencias (incluidos comentarios) desde mocks locales                 |
-| `NUXT_PUBLIC_USE_BUDGET_MOCKS`      | `true` sirve catálogo, categorías y listado/detalle de presupuestos desde mocks (por defecto `true`) |
+| Variable                            | Descripción                                                                                       |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `NUXT_PUBLIC_API_BASE`              | URL base del backend                                                                              |
+| `NUXT_APP_SECRET`                   | Contraseña de cifrado de sesión (mín. 32 caracteres; `openssl rand -base64 32`)                   |
+| `NUXT_GOOGLE_GENERATIVE_AI_API_KEY` | API key de Gemini para `server/api/ai/review-analyzer`. Sin ella la ruta lanza error al iniciarse |
+| `NUXT_PUBLIC_GOOGLE_MAPS_API_KEY`   | API key de Google Maps para la prospección (`/maps`)                                              |
+| `NUXT_PUBLIC_USE_CLAIM_MOCKS`       | `true` sirve reclamaciones e incidencias (incluidos comentarios) desde mocks locales              |
 
 ### Mocks
 
-Mientras el backend no expone algunos endpoints, el frontend usa mocks conmutables por variable de entorno. Viven en `infra/mock/` de cada módulo (`claims`, `budgets`) y se eligen dentro del repositorio, de modo que la UI no cambia al pasar al backend real. Hoy el formulario de presupuestos **no persiste** el presupuesto (`POST /budgets` pendiente).
+Mientras el backend no expone algunos endpoints, el frontend usa mocks conmutables por variable de entorno. Hoy solo quedan en `app/modules/claims/infra/mock/`; se eligen dentro del repositorio, de modo que la UI no cambia al pasar al backend real. Los presupuestos usan el backend real y se guardan con `POST /budgets` (SPEC 16).
 
 ## 📁 Arquitectura
 

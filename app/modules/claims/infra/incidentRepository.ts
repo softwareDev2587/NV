@@ -46,7 +46,7 @@ export const incidentRepository = () => {
     command: UpdateIncidentStatusCommand
   ): Promise<IncidentDetail> => {
     const response = useMocks
-      ? await (await loadMock()).updateIncidentStatus(id, command)
+      ? await (await loadMock()).updateIncidentStatus(id, command, mockAuthor())
       : await $api<IncidentDetailDto>(CLAIMS_API_PATHS.incidentStatus(id), {
           method: 'PUT',
           body: command

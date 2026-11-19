@@ -9,6 +9,7 @@ export type ProductDto = {
   formatTPV: string | null
   idProv: number | null
   idIva: number | null
+  vatRate: number | null
   stCant: number | null
   stCantKg: number | null
   // null = «Sin categoría»

@@ -9,7 +9,7 @@ export default {
     format: 'Formato',
     formatTPV: 'Formato TPV',
     idSupplier: 'ID Proveedor',
-    idIva: 'ID IVA',
+    vatRate: 'IVA',
     stCant: 'Stock Cant.',
     stCantKg: 'Stock KG',
     family: 'Familia',
