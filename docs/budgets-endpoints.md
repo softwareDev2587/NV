@@ -109,7 +109,7 @@ El backend aplica este orden. El frontend no reordena, porque perdería la coher
 | `kgPerUnit`       | `number \| null`        | Kilos por unidad de la ficha; `null` en algunos productos C y U                         |
 | `prices.rate`     | `number`                | Precio de tarifa (precio por defecto de la línea)                                       |
 | `prices.max`      | `number`                | Precio máximo de referencia. Puede ser mayor que la tarifa; no se valida                |
-| `prices.min`      | `number`                | Precio mínimo; ningún neto unitario puede quedar por debajo                             |
+| `prices.min`      | `number`                | Precio mínimo; solo el Dto ERP por defecto puede dejar el neto por debajo               |
 | `prices.mode`     | `number`                | Precio moda («más aceptado»)                                                            |
 
 ### Modos de venta
@@ -127,7 +127,7 @@ depende del modo: piezas (K), cajas (C) o unidades (U).
 - Sin `unitsPerBox` no se ofrece el modo C.
 - No se admite media caja: en C la cantidad es entera; en U sí puede quedar una caja incompleta.
 - Redondeos: cajas a 2 decimales; unidades y kilos a 3 (gramos), mitad hacia arriba.
-- El mínimo se compara por kg en K y por unidad en C y U.
+- El mínimo se compara por kg en K y por unidad en C y U. El Dto ERP por defecto del catálogo rebaja el suelo (`prices.min × (1 − exento / 100)`); el resto de descuentos se miden contra él.
 - Los productos K sin `kgPerUnit` no salen del catálogo, porque su importe sería 0.
 
 ### Ejemplo `curl`
@@ -311,16 +311,16 @@ El `BudgetDetailDto` completo de la sección 4 (`GET /budgets/:id`), con el `num
 
 ### Errores
 
-| Status | `errorCode`                    | Cuándo                                                                                |
-| ------ | ------------------------------ | ------------------------------------------------------------------------------------- |
-| `400`  | `BUDGET_INVALID`               | El payload incumple el contrato (rangos, formato, líneas vacías…)                     |
-| `422`  | `BUDGET_CLIENT_NOT_FOUND`      | El cliente ya no existe                                                               |
-| `422`  | `BUDGET_COMMERCIAL_NOT_FOUND`  | El comercial ya no existe                                                             |
-| `422`  | `BUDGET_PRODUCT_NOT_QUOTABLE`  | Algún producto ya no se puede presupuestar. `context.productIds` lista cuáles         |
-| `422`  | `BUDGET_SALE_MODE_NOT_ALLOWED` | Alguna línea usa un modo que el producto no admite. `context.productIds` lista cuáles |
-| `422`  | `BUDGET_BELOW_MINIMUM_PRICE`   | Alguna línea queda bajo el mínimo vigente. `context.productIds` lista cuáles          |
+| Status | `errorCode`                    | Cuándo                                                                                                            |
+| ------ | ------------------------------ | ----------------------------------------------------------------------------------------------------------------- |
+| `400`  | `BUDGET_INVALID`               | El payload incumple el contrato (rangos, formato, líneas vacías…)                                                 |
+| `422`  | `BUDGET_CLIENT_NOT_FOUND`      | El cliente ya no existe                                                                                           |
+| `422`  | `BUDGET_COMMERCIAL_NOT_FOUND`  | El comercial ya no existe                                                                                         |
+| `422`  | `BUDGET_PRODUCT_NOT_QUOTABLE`  | Algún producto ya no se puede presupuestar. `context.productIds` lista cuáles                                     |
+| `422`  | `BUDGET_SALE_MODE_NOT_ALLOWED` | Alguna línea usa un modo que el producto no admite. `context.productIds` lista cuáles                             |
+| `422`  | `BUDGET_BELOW_MINIMUM_PRICE`   | Alguna línea queda bajo el mínimo efectivo (descontado el Dto ERP por defecto). `context.productIds` lista cuáles |
 
-El servidor **revalida el precio mínimo** con los precios vigentes en el momento de guardar. El frontend marca en rojo las líneas de `context.productIds`.
+El servidor **revalida el precio mínimo** con los precios vigentes en el momento de guardar, aplicando la exención del Dto ERP por defecto del catálogo. El frontend marca en rojo las líneas de `context.productIds`.
 
 ```bash
 curl -X POST -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \

@@ -33,6 +33,8 @@ export type BudgetLine = {
   price: number
   priceSource: BudgetPriceSource
   erpDiscountPercent: number
+  // Dto ERP que trae el producto: solo esta parte queda exenta del precio mínimo.
+  defaultErpDiscountPercent: number
   discountPercent: number
   discountAmount: number
 }
@@ -64,6 +66,7 @@ export const buildBudgetLine = (product: BudgetCatalogProduct): BudgetLine => {
     price: product.prices.rate,
     priceSource: 'rate',
     erpDiscountPercent: product.erpDiscount,
+    defaultErpDiscountPercent: product.erpDiscount,
     discountPercent: 0,
     discountAmount: 0
   }

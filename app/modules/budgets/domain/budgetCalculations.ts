@@ -31,6 +31,7 @@ export type BudgetLineAmounts = Pick<
   | 'kgPerUnit'
   | 'price'
   | 'erpDiscountPercent'
+  | 'defaultErpDiscountPercent'
   | 'discountPercent'
   | 'discountAmount'
 >
@@ -148,8 +149,16 @@ export const calculateBudgetSummary = (
     const billed = calculateBilledThousandths(line)
     // Sin cantidad facturable no hay forma de comparar con el mínimo: la línea queda en error.
     const netUnitPrice = billed === 0n ? 0n : divideRounded(taxableBase * BILLED_SCALE, billed)
+    // Solo el Dto ERP por defecto del catálogo puede bajar del precio mínimo: rebaja el suelo de
+    // comparación. El resto de descuentos (Dto %, Dto € y general) se miden contra ese suelo.
+    const exemptPercent = Math.min(line.erpDiscountPercent, line.defaultErpDiscountPercent)
+    const minimumCents = toMinorUnits(line.prices.min)
+    const exemptScaled = toMinorUnits(exemptPercent)
 
-    if (billed === 0n || netUnitPrice < toMinorUnits(line.prices.min)) {
+    if (
+      billed === 0n ||
+      netUnitPrice * PERCENT_SCALE < minimumCents * (PERCENT_SCALE - exemptScaled)
+    ) {
       belowMinimumIds.add(line.productId)
     }
 

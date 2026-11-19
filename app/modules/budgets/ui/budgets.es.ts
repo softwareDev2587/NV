@@ -57,11 +57,12 @@ export default {
     },
     catalog: {
       title: 'Catálogo',
-      searchPlaceholder: 'Buscar producto...',
+      searchPlaceholder: 'Busca por nombre o referencia',
       allCategories: 'Todas las categorías',
       empty: 'No hay productos que coincidan con la búsqueda',
       add: 'Añadir al presupuesto',
-      added: 'Añadido al presupuesto'
+      added: 'Añadido al presupuesto',
+      referenceInline: 'Ref. {reference}'
     },
     prices: {
       rate: 'Tarifa',
@@ -73,6 +74,7 @@ export default {
       title: 'Líneas del presupuesto',
       empty: 'Añade productos desde el catálogo para empezar',
       emptyHint: 'El precio mínimo de cada producto limita el descuento que puedes aplicar.',
+      referenceInline: 'Ref. {reference}',
       columns: {
         reference: 'Ref.',
         product: 'Producto',
@@ -80,10 +82,11 @@ export default {
         quantity: 'Cant.',
         boxes: 'Cajas',
         units: 'Unids',
+        unitsShort: 'UD',
         kilos: 'Kilos',
         price: 'Precio',
         vat: 'IVA%',
-        erpDiscount: 'Dto ERP %',
+        erpDiscount: 'DTO ERP',
         discountPercent: 'Dto %',
         discountAmount: 'Dto €',
         amount: 'Importe',
@@ -173,6 +176,12 @@ export default {
         attention: 'A la atención de',
         page: 'Página {current} de {total}',
         currency: 'Euros',
+        columns: {
+          vat: 'IVA',
+          kilos: 'Kg',
+          discountPercent: 'DTO %',
+          discountAmount: 'DTO €'
+        },
         validityNote:
           'Este presupuesto tendrá una validez de 7 días naturales desde la fecha de emisión.'
       },

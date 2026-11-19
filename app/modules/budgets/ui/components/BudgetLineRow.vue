@@ -1,11 +1,10 @@
 <template>
   <tr class="border-default border-b last:border-b-0" :class="{ 'bg-error/10': hasError }">
     <td class="px-2 py-2">
-      <span class="text-muted text-xs whitespace-nowrap">{{ line.reference }}</span>
-    </td>
-
-    <td class="px-2 py-2">
       <p class="font-medium">{{ line.description }}</p>
+      <p class="text-muted mt-0.5 text-xs whitespace-nowrap">
+        {{ t('budgets.lines.referenceInline', { reference: line.reference }) }}
+      </p>
       <p v-if="belowMinimum" class="text-error mt-1 flex items-center gap-1 text-xs">
         <UIcon name="i-lucide-triangle-alert" class="size-3.5" />
         {{ t('budgets.lines.belowMinimum') }}

@@ -100,12 +100,12 @@ export const useBudgetPdf = () => {
       saleMode: t('budgets.lines.columns.saleMode'),
       boxes: t('budgets.lines.columns.boxes'),
       units: t('budgets.lines.columns.units'),
-      kilos: t('budgets.lines.columns.kilos'),
+      kilos: t('budgets.export.pdfTexts.columns.kilos'),
       price: t('budgets.lines.columns.price'),
-      vat: t('budgets.lines.columns.vat'),
+      vat: t('budgets.export.pdfTexts.columns.vat'),
       erpDiscount: t('budgets.lines.columns.erpDiscount'),
-      discountPercent: t('budgets.lines.columns.discountPercent'),
-      discountAmount: t('budgets.lines.columns.discountAmount'),
+      discountPercent: t('budgets.export.pdfTexts.columns.discountPercent'),
+      discountAmount: t('budgets.export.pdfTexts.columns.discountAmount'),
       amount: t('budgets.lines.columns.amount')
     },
     summary: {

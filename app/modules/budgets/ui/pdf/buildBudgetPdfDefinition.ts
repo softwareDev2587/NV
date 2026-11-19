@@ -75,6 +75,9 @@ export type BudgetPdfTexts = {
 const formatOptionalPercent = (value: number): string =>
   value > 0 ? `${formatNumberUpTo(value, 2)}%` : ''
 
+// Un poco más de aire entre las líneas de los datos de empresa y del cliente.
+const HEADER_LINE_HEIGHT = 1.2
+
 const LINES_TABLE_LAYOUT: CustomTableLayout = {
   hLineWidth: (i, node) => (i === 0 || i === node.table.body.length ? 0 : 0.5),
   vLineWidth: () => 0,
@@ -106,40 +109,64 @@ const buildClientCard = (document: BudgetDocument, texts: BudgetPdfTexts): Conte
       color: BUDGET_PDF_MUTED_COLOR,
       characterSpacing: 0.5
     },
-    { text: clientName, fontSize: 10, bold: true, margin: [0, 2, 0, 4] }
+    {
+      text: clientName,
+      fontSize: 10,
+      bold: true,
+      margin: [0, 2, 0, 4],
+      lineHeight: HEADER_LINE_HEIGHT
+    }
   ]
 
   if (client?.businessName && client.businessName !== clientName) {
     rows.push({
       text: `${texts.clientBusinessName}: ${client.businessName}`,
       fontSize: 8,
-      color: BUDGET_PDF_MUTED_COLOR
+      color: BUDGET_PDF_MUTED_COLOR,
+      lineHeight: HEADER_LINE_HEIGHT
     })
   }
   if (client?.idClient) {
     rows.push({
       text: `${texts.clientCode}: ${formatNumber(client.idClient, 0)}`,
-      fontSize: 8
+      fontSize: 8,
+      lineHeight: HEADER_LINE_HEIGHT
     })
   }
   if (client?.cif) {
-    rows.push({ text: `${texts.clientNif}: ${client.cif}`, fontSize: 8 })
+    rows.push({
+      text: `${texts.clientNif}: ${client.cif}`,
+      fontSize: 8,
+      lineHeight: HEADER_LINE_HEIGHT
+    })
   }
   if (client?.address) {
-    rows.push({ text: client.address, fontSize: 8, margin: [0, 2, 0, 0] })
+    rows.push({
+      text: client.address,
+      fontSize: 8,
+      margin: [0, 2, 0, 0],
+      lineHeight: HEADER_LINE_HEIGHT
+    })
   }
   const cityLine = [client?.postalCode, client?.townName].filter(Boolean).join(' ')
-  if (cityLine) rows.push({ text: cityLine, fontSize: 8 })
-  if (client?.provinceName) rows.push({ text: client.provinceName, fontSize: 8 })
+  if (cityLine) rows.push({ text: cityLine, fontSize: 8, lineHeight: HEADER_LINE_HEIGHT })
+  if (client?.provinceName) {
+    rows.push({ text: client.provinceName, fontSize: 8, lineHeight: HEADER_LINE_HEIGHT })
+  }
   if (document.attention) {
     rows.push({
       text: `${texts.attention}: ${document.attention}`,
       fontSize: 8,
-      margin: [0, 4, 0, 0]
+      margin: [0, 4, 0, 0],
+      lineHeight: HEADER_LINE_HEIGHT
     })
   }
   if (document.commercialName) {
-    rows.push({ text: `${texts.commercial}: ${document.commercialName}`, fontSize: 8 })
+    rows.push({
+      text: `${texts.commercial}: ${document.commercialName}`,
+      fontSize: 8,
+      lineHeight: HEADER_LINE_HEIGHT
+    })
   }
 
   return {
@@ -167,15 +194,37 @@ const buildHeader = (
 
   const details: Content[] = [
     { text: texts.title, fontSize: 16, bold: true, color: BUDGET_PDF_PRIMARY_COLOR },
-    { text: BUDGET_PDF_COMPANY.name, fontSize: 9, bold: true, margin: [0, 6, 0, 2] },
+    {
+      text: BUDGET_PDF_COMPANY.name,
+      fontSize: 9,
+      bold: true,
+      margin: [0, 6, 0, 2],
+      lineHeight: HEADER_LINE_HEIGHT
+    },
     {
       text: `${BUDGET_PDF_COMPANY.phone}   ${BUDGET_PDF_COMPANY.fax}`,
       fontSize: 8,
-      color: BUDGET_PDF_MUTED_COLOR
+      color: BUDGET_PDF_MUTED_COLOR,
+      lineHeight: HEADER_LINE_HEIGHT
     },
-    { text: BUDGET_PDF_COMPANY.address, fontSize: 8, color: BUDGET_PDF_MUTED_COLOR },
-    { text: BUDGET_PDF_COMPANY.city, fontSize: 8, color: BUDGET_PDF_MUTED_COLOR },
-    { text: BUDGET_PDF_COMPANY.nif, fontSize: 8, color: BUDGET_PDF_MUTED_COLOR },
+    {
+      text: BUDGET_PDF_COMPANY.address,
+      fontSize: 8,
+      color: BUDGET_PDF_MUTED_COLOR,
+      lineHeight: HEADER_LINE_HEIGHT
+    },
+    {
+      text: BUDGET_PDF_COMPANY.city,
+      fontSize: 8,
+      color: BUDGET_PDF_MUTED_COLOR,
+      lineHeight: HEADER_LINE_HEIGHT
+    },
+    {
+      text: BUDGET_PDF_COMPANY.nif,
+      fontSize: 8,
+      color: BUDGET_PDF_MUTED_COLOR,
+      lineHeight: HEADER_LINE_HEIGHT
+    },
     {
       margin: [0, 10, 0, 0],
       stack: [
