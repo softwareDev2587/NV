@@ -27,7 +27,8 @@ AGENTS.md
 .agents
 .agent
 .opencode
-.claude
+.claude/*
+!.claude/skills/
 .entire
 claude.md
 # .planning tracked for project documentation
