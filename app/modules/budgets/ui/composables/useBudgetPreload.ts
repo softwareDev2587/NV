@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import type { BudgetCatalogProduct } from '../../domain'
 
-const STORAGE_KEY = 'nv:budget-preload:v1'
+const STORAGE_KEY = 'nv:budget-preload:v2'
 const MAX_PRODUCTS = 100
 
 const preloadSchema = z
@@ -15,6 +15,11 @@ const preloadSchema = z
       vatRate: z.number(),
       isPromotion: z.boolean(),
       erpDiscount: z.number(),
+      priceUnit: z.enum(['kg', 'unit']),
+      saleModes: z.array(z.enum(['K', 'C', 'U'])),
+      defaultSaleMode: z.enum(['K', 'C', 'U']),
+      unitsPerBox: z.number().nullable(),
+      kgPerUnit: z.number().nullable(),
       prices: z.object({
         rate: z.number(),
         max: z.number(),

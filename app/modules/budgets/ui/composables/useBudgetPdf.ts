@@ -1,6 +1,10 @@
 import type { TCreatedPdf, TDocumentDefinitions } from 'pdfmake/interfaces'
 import { buildBudgetFileName, type BudgetDocument } from '../../domain'
-import { buildBudgetPdfDefinition, type BudgetPdfTexts } from '../pdf/buildBudgetPdfDefinition'
+import {
+  buildBudgetPdfDefinition,
+  type BudgetPdfImages,
+  type BudgetPdfTexts
+} from '../pdf/buildBudgetPdfDefinition'
 import { blobToDataUrl } from '~/modules/shared/utils/blob'
 import { formatCurrency } from '~/modules/shared/utils/currency'
 import { formatInputDate } from '~/modules/shared/utils/date'
@@ -9,11 +13,15 @@ export type BudgetPdfAction = 'view' | 'email' | 'download'
 
 type PdfMake = { createPdf: (definition: TDocumentDefinitions) => TCreatedPdf }
 
-const LOGO_URL = '/company-logo.png'
+const IMAGE_URLS = {
+  logo: '/company-logo.png',
+  aenor14001: '/aenor-iso-14001.png',
+  aenor9001: '/aenor-iso-9001.png'
+} as const
 
-// Cachés a nivel de módulo: pdfmake (~1 MB con fuentes) y el logo se cargan una vez por sesión.
+// Cachés a nivel de módulo: pdfmake (~1 MB con fuentes) y las imágenes se cargan una vez por sesión.
 let pdfMakePromise: Promise<PdfMake> | null = null
-let logoPromise: Promise<string> | null = null
+const imagePromises = new Map<string, Promise<string>>()
 
 // Si la carga falla se olvida la promesa, para reintentar en el siguiente clic.
 const loadPdfMake = (): Promise<PdfMake> => {
@@ -30,16 +38,28 @@ const loadPdfMake = (): Promise<PdfMake> => {
   return pdfMakePromise
 }
 
-const loadLogo = (): Promise<string> => {
-  if (logoPromise) return logoPromise
-  logoPromise = fetch(LOGO_URL)
+const loadImage = (url: string): Promise<string> => {
+  const cached = imagePromises.get(url)
+  if (cached) return cached
+
+  const promise = fetch(url)
     .then((response) => {
-      if (!response.ok) throw new Error(`No se ha podido cargar ${LOGO_URL}`)
+      if (!response.ok) throw new Error(`No se ha podido cargar ${url}`)
       return response.blob()
     })
     .then(blobToDataUrl)
-  logoPromise.catch(() => (logoPromise = null))
-  return logoPromise
+  imagePromises.set(url, promise)
+  promise.catch(() => imagePromises.delete(url))
+  return promise
+}
+
+const loadImages = async (): Promise<BudgetPdfImages> => {
+  const [logo, aenor14001, aenor9001] = await Promise.all([
+    loadImage(IMAGE_URLS.logo),
+    loadImage(IMAGE_URLS.aenor14001),
+    loadImage(IMAGE_URLS.aenor9001)
+  ])
+  return { logo, aenor14001, aenor9001 }
 }
 
 const openMailto = (subject: string, body: string) => {
@@ -57,20 +77,36 @@ export const useBudgetPdf = () => {
   const loading = computed(() => loadingAction.value !== null)
 
   const buildTexts = (): BudgetPdfTexts => ({
+    title: t('budgets.export.pdfTexts.title'),
     number: t('budgets.export.pdfTexts.number'),
     client: t('budgets.export.pdfTexts.client'),
+    clientCode: t('budgets.export.pdfTexts.clientCode'),
+    clientNif: t('budgets.export.pdfTexts.clientNif'),
+    clientBusinessName: t('budgets.export.pdfTexts.clientBusinessName'),
     commercial: t('budgets.export.pdfTexts.commercial'),
     date: t('budgets.export.pdfTexts.date'),
     validUntil: t('budgets.export.pdfTexts.validUntil'),
     attention: t('budgets.export.pdfTexts.attention'),
+    page: (current, total) => t('budgets.export.pdfTexts.page', { current, total }),
+    currency: t('budgets.export.pdfTexts.currency'),
+    validityNote: t('budgets.export.pdfTexts.validityNote'),
+    priceUnits: {
+      kg: t('budgets.lines.priceUnits.kg'),
+      unit: t('budgets.lines.priceUnits.unit')
+    },
     columns: {
+      reference: t('budgets.lines.columns.reference'),
       product: t('budgets.lines.columns.product'),
-      quantity: t('budgets.lines.columns.quantity'),
+      saleMode: t('budgets.lines.columns.saleMode'),
+      boxes: t('budgets.lines.columns.boxes'),
+      units: t('budgets.lines.columns.units'),
+      kilos: t('budgets.lines.columns.kilos'),
       price: t('budgets.lines.columns.price'),
+      vat: t('budgets.lines.columns.vat'),
       erpDiscount: t('budgets.lines.columns.erpDiscount'),
       discountPercent: t('budgets.lines.columns.discountPercent'),
       discountAmount: t('budgets.lines.columns.discountAmount'),
-      subtotal: t('budgets.lines.columns.subtotal')
+      amount: t('budgets.lines.columns.amount')
     },
     summary: {
       linesSubtotal: t('budgets.summary.linesSubtotal'),
@@ -83,8 +119,8 @@ export const useBudgetPdf = () => {
   })
 
   const createPdf = async (document: BudgetDocument): Promise<TCreatedPdf> => {
-    const [pdfMake, logoDataUrl] = await Promise.all([loadPdfMake(), loadLogo()])
-    return pdfMake.createPdf(buildBudgetPdfDefinition(document, logoDataUrl, buildTexts()))
+    const [pdfMake, images] = await Promise.all([loadPdfMake(), loadImages()])
+    return pdfMake.createPdf(buildBudgetPdfDefinition(document, images, buildTexts()))
   }
 
   // Ejecuta una acción con su estado de carga; devuelve null si falla (el error ya se ha mostrado).

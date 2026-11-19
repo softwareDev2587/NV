@@ -7,6 +7,7 @@ export default {
     'Alguno de los productos ya no se puede presupuestar. Elimina las líneas marcadas',
   BUDGET_BELOW_MINIMUM_PRICE:
     'Alguna línea queda por debajo del precio mínimo permitido. Corrige las líneas marcadas',
+  BUDGET_SALE_MODE_NOT_ALLOWED: 'Algunos productos no se pueden vender en el modo elegido',
   budgets: {
     list: {
       title: 'Presupuestos',
@@ -43,6 +44,8 @@ export default {
       clientPlaceholder: 'Selecciona un cliente',
       manualClient: 'Cliente no dado de alta (escribir nombre)',
       manualClientPlaceholder: 'Nombre del cliente',
+      freeClientPending:
+        'El backend todavía no admite clientes libres. Selecciona un cliente del listado.',
       clientSearchPlaceholder: 'Buscar cliente...',
       commercial: 'Comercial',
       commercialPlaceholder: 'Selecciona un comercial',
@@ -71,15 +74,32 @@ export default {
       empty: 'Añade productos desde el catálogo para empezar',
       emptyHint: 'El precio mínimo de cada producto limita el descuento que puedes aplicar.',
       columns: {
+        reference: 'Ref.',
         product: 'Producto',
+        saleMode: 'M',
         quantity: 'Cant.',
+        boxes: 'Cajas',
+        units: 'Unids',
+        kilos: 'Kilos',
         price: 'Precio',
+        vat: 'IVA%',
         erpDiscount: 'Dto ERP %',
         discountPercent: 'Dto %',
         discountAmount: 'Dto €',
-        subtotal: 'Subtotal',
+        amount: 'Importe',
         actions: 'Acciones'
       },
+      quantityLabels: {
+        K: 'Piezas',
+        C: 'Cajas',
+        U: 'Unidades'
+      },
+      priceUnits: {
+        kg: '€/Kg',
+        unit: '€/Ud'
+      },
+      kilosHint: '≈ {kilos} kg',
+      saleModeNotAllowed: 'Este producto no se puede vender en el modo elegido',
       rateTag: 'T',
       freeTag: 'Libre',
       belowMinimum: 'Precio por debajo del mínimo permitido',
@@ -141,12 +161,20 @@ export default {
         total: 'Total'
       },
       pdfTexts: {
-        number: 'Nº presupuesto',
+        title: 'PRESUPUESTO DE VENTA',
+        number: 'Presupuesto Nº',
         client: 'Cliente',
+        clientCode: 'Código de cliente',
+        clientNif: 'NIF',
+        clientBusinessName: 'Razón social',
         commercial: 'Comercial',
         date: 'Fecha',
         validUntil: 'Válido hasta',
-        attention: 'A la atención de'
+        attention: 'A la atención de',
+        page: 'Página {current} de {total}',
+        currency: 'Euros',
+        validityNote:
+          'Este presupuesto tendrá una validez de 7 días naturales desde la fecha de emisión.'
       },
       emailSubject: 'Presupuesto Nicolás y Valero - {client}',
       emailBody:

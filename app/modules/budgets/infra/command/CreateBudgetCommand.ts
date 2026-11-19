@@ -1,5 +1,8 @@
+import type { BudgetSaleModeDto } from '../dto'
+
 export type CreateBudgetLineCommand = {
   productId: string
+  saleMode: BudgetSaleModeDto
   quantity: number
   price: number
   erpDiscountPercent: number

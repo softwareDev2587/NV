@@ -1,15 +1,34 @@
 <template>
   <tr class="border-default border-b last:border-b-0" :class="{ 'bg-error/10': hasError }">
     <td class="px-2 py-2">
+      <span class="text-muted text-xs whitespace-nowrap">{{ line.reference }}</span>
+    </td>
+
+    <td class="px-2 py-2">
       <p class="font-medium">{{ line.description }}</p>
       <p v-if="belowMinimum" class="text-error mt-1 flex items-center gap-1 text-xs">
         <UIcon name="i-lucide-triangle-alert" class="size-3.5" />
         {{ t('budgets.lines.belowMinimum') }}
       </p>
-      <p v-else-if="rejectedCode" class="text-error mt-1 flex items-center gap-1 text-xs">
+      <p v-else-if="rejectedMessage" class="text-error mt-1 flex items-center gap-1 text-xs">
         <UIcon name="i-lucide-triangle-alert" class="size-3.5" />
         {{ rejectedMessage }}
       </p>
+    </td>
+
+    <td class="px-2 py-2">
+      <USelect
+        v-if="line.saleModes.length > 1"
+        :model-value="line.saleMode"
+        :items="saleModeOptions"
+        value-key="value"
+        size="xs"
+        class="w-16"
+        :disabled="readonly"
+        :aria-label="t('budgets.lines.columns.saleMode')"
+        @update:model-value="onSaleModeChange"
+      />
+      <span v-else class="text-muted text-xs font-medium">{{ line.saleMode }}</span>
     </td>
 
     <td class="px-2 py-2">
@@ -17,16 +36,33 @@
         :disabled="readonly"
         :model-value="line.quantity"
         :min="1"
+        :max="100000"
         :step="1"
         size="xs"
         class="w-16"
-        :aria-label="t('budgets.lines.columns.quantity')"
+        :aria-label="quantityLabel"
         @update:model-value="emit('update', { quantity: $event })"
       />
+      <p class="text-muted mt-0.5 text-[0.65rem]">{{ quantityLabel }}</p>
+      <p v-if="line.saleMode === 'K'" class="text-muted text-[0.65rem]">
+        {{ t('budgets.lines.kilosHint', { kilos: formatNumber(quantities.kilos, 3) }) }}
+      </p>
+    </td>
+
+    <td class="px-2 py-2 text-right whitespace-nowrap">
+      <span class="text-muted">{{ formatNumber(quantities.boxes, 2) }}</span>
+    </td>
+
+    <td class="px-2 py-2 text-right whitespace-nowrap">
+      <span class="text-muted">{{ formatNumberUpTo(quantities.units, 3) }}</span>
+    </td>
+
+    <td class="px-2 py-2 text-right whitespace-nowrap">
+      <span class="text-muted">{{ formatNumber(quantities.kilos, 3) }}</span>
     </td>
 
     <td class="px-2 py-2">
-      <div class="flex items-center gap-1.5">
+      <div class="flex items-center gap-1.5 whitespace-nowrap">
         <UBadge
           :color="line.priceSource === 'rate' ? 'neutral' : 'info'"
           variant="subtle"
@@ -47,12 +83,17 @@
           :aria-label="t('budgets.lines.columns.price')"
           @update:model-value="emit('update', { price: $event })"
         />
+        <span class="text-muted text-[0.65rem]">{{ priceUnitLabel }}</span>
         <BudgetLinePricesPopover
           :prices="line.prices"
           :price="line.price"
           @apply="emit('apply-price', $event)"
         />
       </div>
+    </td>
+
+    <td class="px-2 py-2 text-right whitespace-nowrap">
+      <span class="text-muted text-xs">{{ line.vatRate }}%</span>
     </td>
 
     <td class="px-2 py-2">
@@ -112,8 +153,14 @@
 </template>
 
 <script setup lang="ts">
-import { calculateLineSubtotal, type BudgetLine, type BudgetLinePatch } from '../../domain'
+import {
+  calculateLineQuantities,
+  calculateLineSubtotal,
+  type BudgetLine,
+  type BudgetLinePatch
+} from '../../domain'
 import { formatCurrency } from '~/modules/shared/utils/currency'
+import { formatNumber, formatNumberUpTo } from '~/modules/shared/utils/number'
 
 const props = defineProps<{
   line: BudgetLine
@@ -131,11 +178,28 @@ const emit = defineEmits<{
 
 const { t } = useI18n()
 
+const REJECTED_MESSAGES: Record<string, string> = {
+  BUDGET_PRODUCT_NOT_QUOTABLE: 'budgets.lines.notQuotable',
+  BUDGET_BELOW_MINIMUM_PRICE: 'budgets.lines.belowMinimum',
+  BUDGET_SALE_MODE_NOT_ALLOWED: 'budgets.lines.saleModeNotAllowed'
+}
+
 const subtotal = computed(() => calculateLineSubtotal(props.line))
+const quantities = computed(() => calculateLineQuantities(props.line))
 const hasError = computed(() => props.belowMinimum || !!props.rejectedCode)
-const rejectedMessage = computed(() =>
-  props.rejectedCode === 'BUDGET_PRODUCT_NOT_QUOTABLE'
-    ? t('budgets.lines.notQuotable')
-    : t('budgets.lines.belowMinimum')
+const rejectedMessage = computed(() => {
+  const key = props.rejectedCode ? REJECTED_MESSAGES[props.rejectedCode] : null
+  return key ? t(key) : ''
+})
+const quantityLabel = computed(() => t(`budgets.lines.quantityLabels.${props.line.saleMode}`))
+const priceUnitLabel = computed(() => t(`budgets.lines.priceUnits.${props.line.priceUnit}`))
+const saleModeOptions = computed(() =>
+  props.line.saleModes.map((mode) => ({ label: mode, value: mode }))
 )
+
+const onSaleModeChange = (value: string | number) => {
+  if (value === 'K' || value === 'C' || value === 'U') {
+    emit('update', { saleMode: value })
+  }
+}
 </script>

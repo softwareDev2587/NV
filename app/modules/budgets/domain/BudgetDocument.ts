@@ -1,13 +1,35 @@
+import type { Client } from '~/modules/clients'
 import type { BudgetDetail } from './Budget'
+import type { BudgetPriceUnit, BudgetSaleMode } from './BudgetCatalogProduct'
 import type { BudgetSummary } from './budgetCalculations'
 
+// Datos del cliente que se pintan en la card del PDF. Se construyen desde el cliente del
+// formulario; el detalle del presupuesto solo trae el nombre, así que no siempre estarán todos.
+export type BudgetDocumentClient = {
+  idClient: number
+  name: string
+  businessName: string
+  cif: string
+  address: string
+  postalCode: string
+  townName: string
+  provinceName: string
+  phone: string | null
+}
+
 export type BudgetDocumentLine = {
+  reference: string
   description: string
-  quantity: number
+  saleMode: BudgetSaleMode
+  boxes: number
+  units: number
+  kilos: number
+  priceUnit: BudgetPriceUnit
   price: number
   erpDiscountPercent: number
   discountPercent: number
   discountAmount: number
+  vatRate: number
   subtotal: number
 }
 
@@ -15,6 +37,7 @@ export type BudgetDocumentLine = {
 export type BudgetDocument = {
   number: string
   clientName: string
+  client: BudgetDocumentClient | null
   commercialName: string
   date: string // 'YYYY-MM-DD'
   validUntil: string // 'YYYY-MM-DD'
@@ -26,24 +49,44 @@ export type BudgetDocument = {
   >
 }
 
+export const buildBudgetDocumentClient = (client: Client): BudgetDocumentClient => ({
+  idClient: client.idClient,
+  name: client.name,
+  businessName: client.businessName,
+  cif: client.cif,
+  address: client.address,
+  postalCode: client.postalCode,
+  townName: client.townName,
+  provinceName: client.provinceName,
+  phone: client.phone
+})
+
 // Siempre sale del presupuesto guardado: los importes son los del servidor (RN-25).
 export const buildBudgetDocumentFromDetail = (
   detail: BudgetDetail,
-  pendingClientName: string
+  pendingClientName: string,
+  client: BudgetDocumentClient | null = null
 ): BudgetDocument => ({
   number: detail.number,
-  clientName: detail.clientName ?? pendingClientName,
+  clientName: detail.clientName ?? client?.name ?? pendingClientName,
+  client,
   commercialName: detail.commercial.fullName,
   date: detail.date,
   validUntil: detail.validUntil,
   attention: detail.attention?.trim() || null,
   lines: detail.lines.map((line) => ({
+    reference: line.reference,
     description: line.description,
-    quantity: line.quantity,
+    saleMode: line.saleMode,
+    boxes: line.boxes,
+    units: line.units,
+    kilos: line.kilos,
+    priceUnit: line.priceUnit,
     price: line.price,
     erpDiscountPercent: line.erpDiscountPercent,
     discountPercent: line.discountPercent,
     discountAmount: line.discountAmount,
+    vatRate: line.vatRate,
     subtotal: line.subtotal
   })),
   summary: { ...detail.summary }
