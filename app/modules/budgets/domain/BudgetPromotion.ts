@@ -23,6 +23,11 @@ export type BudgetPromotion = {
 }
 
 export type BudgetSpecialPrice = {
+  // null: descuento sobre la tarifa (prices.rate) en lugar de un precio pactado
+  price: number | null
+  discountPercent: number
+  discountAmount: number
+  // Precio propuesto y mínimo de la línea
   finalPrice: number
 }
 
@@ -45,5 +50,8 @@ export const buildBudgetPromotion = (dto: BudgetPromotionDto): BudgetPromotion =
 })
 
 export const buildBudgetSpecialPrice = (dto: BudgetSpecialPriceDto): BudgetSpecialPrice => ({
+  price: dto.price,
+  discountPercent: dto.discountPercent,
+  discountAmount: dto.discountAmount,
   finalPrice: dto.finalPrice
 })

@@ -30,7 +30,12 @@ export type BudgetPromotionDto = {
 }
 
 export type BudgetSpecialPriceDto = {
-  // price × (1 − discountPercent) − discountAmount, ya calculado
+  // Precio pactado; null = el precio especial es un descuento sobre prices.rate
+  price: number | null
+  // % (0–100) y € que se descuentan del precio pactado o de la tarifa
+  discountPercent: number
+  discountAmount: number
+  // price (o prices.rate) × (1 − discountPercent) − discountAmount, ya calculado
   finalPrice: number
 }
 

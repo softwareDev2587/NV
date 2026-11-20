@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import type { BudgetCatalogProduct } from '../../domain'
 
-const STORAGE_KEY = 'nv:budget-preload:v3'
+const STORAGE_KEY = 'nv:budget-preload:v4'
 const MAX_PRODUCTS = 100
 
 const promotionSchema = z.object({
@@ -44,7 +44,14 @@ const preloadSchema = z
         min: z.number(),
         mode: z.number()
       }),
-      specialPrice: z.object({ finalPrice: z.number() }).nullable(),
+      specialPrice: z
+        .object({
+          price: z.number().nullable(),
+          discountPercent: z.number(),
+          discountAmount: z.number(),
+          finalPrice: z.number()
+        })
+        .nullable(),
       defaultPromotionId: z.string().nullable(),
       promotions: z.array(promotionSchema)
     })

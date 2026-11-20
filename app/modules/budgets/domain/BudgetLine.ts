@@ -4,7 +4,7 @@ import type {
   BudgetPriceUnit,
   BudgetSaleMode
 } from './BudgetCatalogProduct'
-import type { BudgetPromotion } from './BudgetPromotion'
+import type { BudgetPromotion, BudgetSpecialPrice } from './BudgetPromotion'
 import { resolveLineReference, type BudgetLineReference } from './budgetPricing'
 import { toCents } from '~/modules/shared/utils/currency'
 
@@ -27,8 +27,8 @@ export type BudgetLine = {
   description: string
   vatRate: number
   prices: BudgetCatalogPrices
-  // finalPrice del precio especial del cliente; con él no hay promociones
-  specialPrice: number | null
+  // Precio especial del cliente (manda su finalPrice); con él no hay promociones
+  specialPrice: BudgetSpecialPrice | null
   // Promoción fija del cliente: se aplica siempre y no se puede cambiar
   defaultPromotionId: string | null
   promotions: BudgetPromotion[]
@@ -68,7 +68,7 @@ export const buildBudgetLine = (product: BudgetCatalogProduct): BudgetLine => {
     description: product.description,
     vatRate: product.vatRate,
     prices: { ...product.prices },
-    specialPrice: product.specialPrice?.finalPrice ?? null,
+    specialPrice: product.specialPrice ? { ...product.specialPrice } : null,
     defaultPromotionId: product.defaultPromotionId,
     promotions: product.promotions.map((promotion) => ({ ...promotion })),
     promotionId: null,

@@ -1,5 +1,5 @@
 import type { BudgetCatalogPrices, BudgetSaleMode } from './BudgetCatalogProduct'
-import type { BudgetPromotion, BudgetPromotionTier } from './BudgetPromotion'
+import type { BudgetPromotion, BudgetPromotionTier, BudgetSpecialPrice } from './BudgetPromotion'
 
 // Datos de una línea de los que depende su precio de referencia y su mínimo.
 export type BudgetLinePricing = {
@@ -7,7 +7,7 @@ export type BudgetLinePricing = {
   quantity: number
   unitsPerBox: number | null
   prices: BudgetCatalogPrices
-  specialPrice: number | null
+  specialPrice: BudgetSpecialPrice | null
   defaultPromotionId: string | null
   promotions: BudgetPromotion[]
   promotionId: string | null
@@ -68,11 +68,12 @@ export const canChoosePromotion = (
   line.specialPrice === null && line.defaultPromotionId === null && line.promotions.length > 0
 
 export const resolveLineReference = (line: BudgetLinePricing): BudgetLineReference => {
+  // finalPrice ya viene calculado, también cuando es un descuento sobre la tarifa (price: null).
   if (line.specialPrice !== null) {
     return {
       source: 'special',
-      price: line.specialPrice,
-      minPrice: line.specialPrice,
+      price: line.specialPrice.finalPrice,
+      minPrice: line.specialPrice.finalPrice,
       promotion: null
     }
   }

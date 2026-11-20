@@ -103,7 +103,7 @@ El backend aplica este orden. El frontend no reordena, porque perdería la coher
 | `isPromotion`     | `boolean`               | Tiene una promoción vigente para el cliente; condiciona el orden. `false` con precio especial |
 | `stock`           | `number`                | Siempre 0. El frontend lo ignora: la cantidad no se valida contra el stock              |
 | `vatRate`         | `number`                | % de IVA del producto (4, 5, 10, 21; hay productos al 0 %). El IVA se calcula por línea |
-| `specialPrice`    | `{ finalPrice } \| null` | Solo con `clientId`: precio especial vigente; `finalPrice` ya trae los descuentos. Sin promociones |
+| `specialPrice`    | `{ price, discountPercent, discountAmount, finalPrice } \| null` | Solo con `clientId`: precio especial vigente. `price` es el precio pactado o `null` si es un descuento sobre `prices.rate` (cambio 19). `finalPrice` = `(price ?? prices.rate) × (1 − discountPercent) − discountAmount`, ya calculado: es el precio propuesto y el mínimo. Sin promociones |
 | `defaultPromotionId` | `string \| null`     | Solo con `clientId`: promoción que el cliente tiene siempre (se aplica sin elegir)      |
 | `promotions`      | `Promotion[]`           | Promociones vigentes hoy con tramos `{ measure: 'boxes' \| 'units', from, to, price }`   |
 | `priceUnit`       | `'kg' \| 'unit'`        | Unidad de los precios: €/Kg en K y €/Ud en C y U                                        |

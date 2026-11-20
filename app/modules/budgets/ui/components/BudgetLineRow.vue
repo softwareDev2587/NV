@@ -84,9 +84,11 @@
       </div>
 
       <div v-if="hasPromotionControl" class="mt-1 flex items-center gap-1.5 whitespace-nowrap">
-        <UBadge v-if="line.specialPrice !== null" color="warning" variant="subtle" size="sm">
-          {{ t('budgets.lines.specialPrice') }}
-        </UBadge>
+        <UTooltip v-if="line.specialPrice !== null" :text="specialPriceDetail">
+          <UBadge color="warning" variant="subtle" size="sm">
+            {{ t('budgets.lines.specialPrice') }}
+          </UBadge>
+        </UTooltip>
         <UBadge v-else-if="fixedPromotion" color="success" variant="subtle" size="sm">
           {{ t('budgets.lines.promotionFixed', { code: fixedPromotion.code }) }}
         </UBadge>
@@ -217,6 +219,32 @@ const fixedPromotion = computed(() =>
 const hasPromotionControl = computed(
   () => props.line.specialPrice !== null || !!fixedPromotion.value || canChoosePromotion(props.line)
 )
+// De dónde sale el precio especial: «Tarifa 9,95 € − 0,55 € = 9,40 €» o «Precio pactado 7,95 €».
+const specialPriceDetail = computed(() => {
+  const special = props.line.specialPrice
+  if (!special) return ''
+  const parts = [
+    special.price === null
+      ? t('budgets.lines.specialPriceOnRate', { price: formatCurrency(props.line.prices.rate) })
+      : t('budgets.lines.specialPriceAgreed', { price: formatCurrency(special.price) })
+  ]
+  if (special.discountPercent > 0) {
+    parts.push(
+      t('budgets.lines.specialPriceDiscount', {
+        discount: `${formatNumberUpTo(special.discountPercent, 2)} %`
+      })
+    )
+  }
+  if (special.discountAmount > 0) {
+    parts.push(
+      t('budgets.lines.specialPriceDiscount', { discount: formatCurrency(special.discountAmount) })
+    )
+  }
+  if (parts.length > 1) {
+    parts.push(t('budgets.lines.specialPriceResult', { price: formatCurrency(special.finalPrice) }))
+  }
+  return parts.join(' ')
+})
 const promotionOptions = computed(() => [
   { label: t('budgets.lines.promotionNone'), value: NO_PROMOTION },
   ...props.line.promotions.map((promotion) => ({ label: promotion.code, value: promotion.id }))

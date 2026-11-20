@@ -3,7 +3,7 @@
 > **Status:** Aprobado
 > **Depends on:** SPEC 06, SPEC 16, SPEC 24
 > **Date:** 2026-11-20
-> **Objective:** Adaptar el catálogo, la línea, el guardado y el PDF de presupuestos a los precios especiales y las promociones del backend (cambio 18) y eliminar el «Dto ERP %» (cambio 17).
+> **Objective:** Adaptar el catálogo, la línea, el guardado y el PDF de presupuestos a los precios especiales y las promociones del backend (cambios 18 y 19) y eliminar el «Dto ERP %» (cambio 17).
 
 ## Why this spec exists
 
@@ -11,6 +11,7 @@ La guía `budgets-frontend-api.md` se actualizó el 20-nov-2026 con dos cambios 
 
 - **Cambio 17.** El Dto ERP % **desaparece**: el ERP no lo aplica en ningún pedido ni presupuesto. El catálogo y el detalle ya no traen `erpDiscount` ni `erpDiscountPercent`, y el body que lo envíe se ignora. Hoy el frontend lo copia a la línea, lo multiplica en el subtotal y lo usa para rebajar el suelo del precio mínimo (RN-16).
 - **Cambio 18.** El catálogo admite `clientId` y trae `specialPrice`, `promotions` y `defaultPromotionId`. El precio propuesto de la línea deja de ser siempre la tarifa: puede ser el precio especial del cliente o el precio de un tramo de promoción, y el precio mínimo de la línea cambia con él. `isPromotion` pasa a significar «tiene una promoción vigente para el cliente» y la marca de novedad del ERP pasa a `isNew`.
+- **Cambio 19** (misma fecha, añadido tras la primera implementación). `specialPrice.price` puede ser `null`: el precio especial es entonces un **descuento en € o % sobre la tarifa** (`prices.rate`), p. ej. 9,95 − 0,55 € = 9,40. `finalPrice` sigue viniendo calculado y es el que manda. La guía completa además la forma de `specialPrice`: `{ price, discountPercent, discountAmount, finalPrice }`.
 
 Hay una consecuencia de diseño: el precio de referencia y el mínimo de una línea **dependen de la cantidad, el modo, la promoción elegida y el cliente**, así que el cálculo se vuelve una función de la línea (`resolveLineReference`) en lugar de un campo copiado del catálogo.
 
@@ -26,7 +27,8 @@ Hay una consecuencia de diseño: el precio de referencia y el mínimo de una lí
   - `BudgetCatalogQuery.clientId` se envía cuando hay cliente del listado y **no se envía** cuando no hay cliente (ni con cliente libre), de modo que el catálogo trae las promociones genéricas.
   - Al cambiar el cliente se recarga el catálogo.
   - Un 422 `BUDGET_CLIENT_NOT_FOUND` del catálogo se muestra con el mapeo de errores existente.
-- **Contrato nuevo del catálogo:** `isNew`, `isPromotion` (nueva semántica), `specialPrice`, `defaultPromotionId`, `promotions[]` con sus tramos.
+- **Contrato nuevo del catálogo:** `isNew`, `isPromotion` (nueva semántica), `specialPrice` (`{ price: number | null, discountPercent, discountAmount, finalPrice }`, cambio 19), `defaultPromotionId`, `promotions[]` con sus tramos.
+- **Detalle del precio especial (cambio 19):** la insignia «Precio especial» de la línea muestra en un tooltip de dónde sale el precio: `Tarifa 9,95 € − 0,55 € = 9,40 €` cuando `price` es `null`, `Precio pactado 9,95 € − 10 % = 8,96 €` con precio pactado y descuento, y `Precio pactado 7,95 €` sin descuentos. Solo se pintan los descuentos mayores que 0.
 - **Precio de referencia y mínimo por línea** (sección 5.4 de la guía):
   - Precio especial: gana siempre; precio y mínimo = `specialPrice.finalPrice`; sin promociones.
   - Promoción efectiva = `defaultPromotionId` si existe; si no, la que elija el comercial (o ninguna).
@@ -51,7 +53,7 @@ Hay una consecuencia de diseño: el precio de referencia y el mínimo de una lí
 - **Detalle y PDF:**
   - `BudgetDetailLineDto` recibe `priceSource` (`rate | special | promotion`), `referencePrice` (`number | null`) y `promotion` (`{ code, description, discount } | null`).
   - El PDF y su vista previa pasan de 12 a **11 columnas** (sin Dto ERP %) y muestran bajo la descripción la promoción aplicada (`Promoción {code}`) cuando `promotion` no es `null`. Los importes siguen siendo los guardados.
-- **Precarga del recomendador:** el schema de `useBudgetPreload` incluye los campos nuevos, quita `erpDiscount` y pasa a `v3`.
+- **Precarga del recomendador:** el schema de `useBudgetPreload` incluye los campos nuevos, quita `erpDiscount` y pasa a `v3`; con la forma completa de `specialPrice` (cambio 19) pasa a `v4`.
 - **Documentación:** `docs/budgets-endpoints.md` y `docs/budgets-flujo-funcional.md` (catálogo, línea, RN-06, RN-09, RN-10, RN-16, columnas, command, errores), y esta spec.
 
 **Out of scope (for future specs):**
@@ -87,8 +89,10 @@ type BudgetPromotionDto = {
 }
 
 type BudgetSpecialPriceDto = {
-  finalPrice: number // price × (1 − discountPercent) − discountAmount, ya calculado
-  // El resto de campos (price, discountPercent, discountAmount) se confirman en el paso 2
+  price: number | null // precio pactado; null = descuento sobre prices.rate (cambio 19)
+  discountPercent: number // 0–100
+  discountAmount: number // €
+  finalPrice: number // (price ?? prices.rate) × (1 − discountPercent) − discountAmount, ya calculado
 }
 
 type BudgetCatalogProductDto = {
@@ -134,6 +138,7 @@ Dominio:
 ```ts
 // domain/BudgetCatalogProduct.ts: + isNew, specialPrice, defaultPromotionId, promotions; − erpDiscount
 // domain/BudgetPromotion.ts: BudgetPromotion, BudgetPromotionTier, BudgetSpecialPrice y sus buildX
+// BudgetSpecialPrice = { price: number | null; discountPercent; discountAmount; finalPrice }
 
 // domain/BudgetLine.ts
 type BudgetPriceSource = 'rate' | 'promotion' | 'special' | 'free'
@@ -141,7 +146,7 @@ type BudgetPriceSource = 'rate' | 'promotion' | 'special' | 'free'
 type BudgetLine = {
   // ...
   // quitados: erpDiscountPercent, defaultErpDiscountPercent
-  specialPrice: number | null // finalPrice
+  specialPrice: BudgetSpecialPrice | null // el cálculo solo usa finalPrice; el resto, el tooltip
   defaultPromotionId: string | null
   promotions: BudgetPromotion[]
   promotionId: string | null // elegida por el comercial
@@ -177,7 +182,8 @@ Convenciones:
 9. **Guardado y errores.** `promotionId` en el command desde `new.vue`; `BUDGET_PROMOTION_NOT_APPLICABLE` y `BUDGET_PROMOTION_NOT_DEFAULT` en `budgets.es.ts`, en el toast de guardado y en `REJECTED_MESSAGES` de `BudgetLineRow.vue`, con las líneas de `context.productIds` en rojo.
 10. **Detalle y PDF.** `priceSource`, `referencePrice` y `promotion` en `BudgetDetailLineDto` y `BudgetDetailLine`; línea `Promoción {code}` bajo la descripción en `buildBudgetPdfDefinition.ts` cuando `promotion` no es `null`.
 11. **Documentación.** `docs/budgets-endpoints.md` y `docs/budgets-flujo-funcional.md` según el alcance.
-12. **Cierre.** `pnpm typecheck`, `pnpm lint` y verificación con Playwright contra el backend real con el usuario admin.
+12. **Cambio 19.** `BudgetSpecialPriceDto` y `BudgetSpecialPrice` con `price` (nullable), `discountPercent` y `discountAmount`; `BudgetLine.specialPrice` guarda el objeto y `resolveLineReference` usa `finalPrice`; tooltip de la insignia «Precio especial» en `BudgetLineRow.vue` con sus textos en `budgets.es.ts`; precarga a `v4`; `docs/budgets-endpoints.md` y `docs/budgets-flujo-funcional.md`.
+13. **Cierre.** `pnpm typecheck`, `pnpm lint` y verificación con Playwright contra el backend real con el usuario admin.
 
 ## Acceptance criteria
 
@@ -190,6 +196,8 @@ Producto 3916 (tarifa 9,95 €/ud, mínimo 7,86, 6 ud/caja), en vigor el 20-nov-
 - [ ] Cliente con predeterminada 8825: no hay selector, se ve el código fijo y 6 uds dan 9,70.
 - [ ] Cliente con precio especial 7,95: se ve «Precio especial», sin selector, y el precio es 7,95 para cualquier cantidad.
 - [ ] Cliente con precio especial 9,95 − 10 %: el precio es 8,96.
+- [ ] Cliente con descuento de 0,55 € sobre tarifa (`specialPrice.price: null`, `finalPrice: 9.4`): se ve «Precio especial», sin selector; precio y mínimo 9,40 para cualquier cantidad.
+- [ ] El tooltip de «Precio especial» dice `Tarifa 9,95 € − 0,55 € = 9,40 €` con `price: null`, `Precio pactado 9,95 € − 10 % = 8,96 €` con descuento en % y `Precio pactado 7,95 €` sin descuentos.
 - [ ] Con precio especial 7,95, un precio de 7,94 deja la línea bajo mínimo; 7,95 no.
 - [ ] Producto 7212 (39 €/kg, 6 piezas/caja, 8825 con −1 € desde 1 caja o 6 piezas) en modo K: 6 piezas → 38 €/kg; 2 piezas → 39 €/kg.
 - [ ] Producto 7209 (tarifa y mínimo 38 €/kg) con la 8825 aplicada a 37 €/kg: la línea no se marca bajo mínimo.
@@ -204,7 +212,7 @@ Producto 3916 (tarifa 9,95 €/ud, mínimo 7,86, 6 ud/caja), en vigor el 20-nov-
 - [ ] El PDF tiene 11 columnas y muestra `Promoción {code}` bajo la descripción solo en las líneas con `promotion`.
 - [ ] El catálogo muestra la insignia «Novedad» solo cuando `isNew` es `true`.
 - [ ] El popover de precios dice «Ref. alta» en lugar de «Máx».
-- [ ] La precarga del recomendador sigue añadiendo líneas con `STORAGE_KEY = 'nv:budget-preload:v3'`.
+- [ ] La precarga del recomendador sigue añadiendo líneas con `STORAGE_KEY = 'nv:budget-preload:v4'`.
 - [ ] `pnpm typecheck` y `pnpm lint` terminan sin errores.
 - [ ] El flujo se verifica con Playwright y el usuario admin contra el backend real.
 
@@ -223,13 +231,16 @@ Producto 3916 (tarifa 9,95 €/ud, mínimo 7,86, 6 ud/caja), en vigor el 20-nov-
 - **Sí:** el PDF muestra la promoción aplicada, no el precio especial; solo se quita la columna Dto ERP %. Decidido por el usuario.
 - **Sí:** el criterio de aceptación de la SPEC 24 con 41 líneas (base 1.671,81 €) queda obsoleto: incluía el Dto ERP %. No se recalcula aquí.
 - **Sí:** el cliente libre se mantiene como en la SPEC 24; el cambio de la checklist sobre «Pendiente de alta» queda fuera.
+- **Sí:** con `specialPrice.price: null` se usa siempre `finalPrice` como precio y mínimo; el frontend no recalcula el descuento sobre la tarifa (cambio 19).
+- **Sí:** tooltip en la insignia «Precio especial» con el desglose del precio. Decidido por el usuario.
+- **Sí:** `discountPercent` del precio especial se interpreta en 0–100, como el resto de porcentajes de la API. Solo afecta al texto del tooltip; el cálculo usa `finalPrice`.
 
 ## Risks
 
 | Risk                                                                                                                | Mitigation                                                                                                                                   |
 | ------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
 | El recomendador deja líneas precargadas sin cliente y elegirlo después abre el modal y las vacía                    | El modal avisa de que se vacían las líneas; si resulta molesto se decide en otra spec (p. ej. no pedir confirmación en la primera selección) |
-| La forma exacta de `specialPrice` no está completa en la guía                                                       | El paso 2 la verifica contra el backend real y completa el DTO; solo `finalPrice` es imprescindible para el cálculo                          |
+| La escala de `specialPrice.discountPercent` (10 o 0,1) no la fija la guía                                           | Se asume 0–100 como el resto de la API; solo afecta al tooltip. Verificar contra el backend real con un cliente con precio especial en %     |
 | Promociones vigentes hoy en el catálogo y en la fecha del presupuesto al guardar pueden diferir (campo `date`)      | El servidor revalida con la fecha del presupuesto: el 422 de promoción marca las líneas en rojo                                              |
 | El tramo por cajas depende de `unitsPerBox`; sin él la promoción no aplica y el servidor podría decidir otra cosa   | Sin `unitsPerBox` los tramos `boxes` no aplican; el 422 cubre la discrepancia                                                                |
 | Los presupuestos guardados antes del cambio traen `referencePrice: null` y no traen `priceSource` ni `promotion`    | El dominio los tipa como opcionales para el detalle y el PDF no pinta promoción cuando es `null`                                             |
