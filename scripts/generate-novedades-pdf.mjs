@@ -1,15 +1,28 @@
 // Genera el informe «Novedades y mejoras» para el cliente con pdfmake.
-// Uso: node scripts/generate-novedades-pdf.mjs <ruta-de-salida.pdf>
-// Para actualizarlo, edita el contenido (presupuestos, mejoras, etc.) y vuelve a ejecutarlo.
+// Uso: node scripts/generate-novedades-pdf.mjs [--fecha AAAA-MM-DD] [--salida <carpeta>]
+// Genera <carpeta>/Informe-nyv-<fecha>.pdf (por defecto, hoy y docs/informes).
+// El contenido está en scripts/novedades/contenido.mjs. El proceso completo, en la skill informe-novedades.
 import { createRequire } from 'node:module'
+import { mkdir } from 'node:fs/promises'
 import path from 'node:path'
 
 const PROJECT = path.resolve(import.meta.dirname, '..')
-const OUT = process.argv[2]
-if (!OUT) {
-  console.error('Uso: node scripts/generate-novedades-pdf.mjs <ruta-de-salida.pdf>')
+const { PORTADA, SECCIONES } = await import('./novedades/contenido.mjs')
+
+const arg = (name) => {
+  const i = process.argv.indexOf(`--${name}`)
+  return i > -1 ? process.argv[i + 1] : undefined
+}
+const FECHA = arg('fecha') ?? new Date().toLocaleDateString('sv-SE')
+if (!/^\d{4}-\d{2}-\d{2}$/.test(FECHA)) {
+  console.error('La fecha debe tener el formato AAAA-MM-DD')
   process.exit(1)
 }
+const OUT = path.resolve(PROJECT, arg('salida') ?? 'docs/informes', `Informe-nyv-${FECHA}.pdf`)
+const FECHA_TEXTO = new Date(`${FECHA}T12:00:00`).toLocaleDateString('es-ES', {
+  month: 'long',
+  year: 'numeric'
+})
 const require = createRequire(`${PROJECT}/package.json`)
 const pdfmake = require('pdfmake')
 const lucide = require('@iconify-json/lucide/icons.json')
@@ -121,221 +134,6 @@ const cards = (items) => {
   return rows
 }
 
-// ───────────────────────────── Contenido ─────────────────────────────
-
-const presupuestos = [
-  {
-    icon: 'square-pen',
-    title: 'Generar presupuesto',
-    text: 'Nueva pantalla con cliente, comercial, fecha de validez automática a 7 días y persona de contacto. Cliente y comercial son obligatorios.'
-  },
-  {
-    icon: 'layers',
-    title: 'Catálogo por familias',
-    text: 'Buscador, filtro por familia de producto y promociones primero. Carga más productos al hacer scroll.'
-  },
-  {
-    icon: 'calculator',
-    title: 'Líneas y descuentos',
-    text: 'Cantidad, precio y descuentos por línea, más un descuento general. El resumen calcula base imponible, IVA y total.'
-  },
-  {
-    icon: 'tag',
-    title: 'Elige el precio en un clic',
-    text: 'En cada línea: Tarifa, Máximo, Mínimo o el precio más aceptado.'
-  },
-  {
-    icon: 'shield-check',
-    title: 'Precio mínimo protegido',
-    text: 'Ninguna línea baja del mínimo, ni con descuentos. Las líneas con error se marcan en rojo y se avisa antes de exportar.'
-  },
-  {
-    icon: 'file-down',
-    title: 'Ver, PDF y Email',
-    text: 'Vista previa del PDF, descarga y correo preparado con el asunto y el resumen del presupuesto.'
-  },
-  {
-    icon: 'list-checks',
-    title: 'Listado de presupuestos',
-    text: 'Búsqueda por número o cliente, filtro por estado (En vigor o Caducado) y paginación. Al pulsar uno se abre su PDF.'
-  },
-  {
-    icon: 'package',
-    title: 'Familia en productos',
-    text: 'La tabla de productos muestra la familia a la que pertenece cada artículo.'
-  }
-]
-
-const presupuestosNuevos = [
-  {
-    icon: 'save',
-    title: 'Guardar presupuestos',
-    text: 'El botón Guardar registra el presupuesto y le asigna su número. Después, el formulario queda en solo lectura y se puede empezar uno nuevo.'
-  },
-  {
-    icon: 'database',
-    title: 'Datos reales de la empresa',
-    text: 'Catálogo, familias, listado y presupuestos se leen directamente del sistema. Ya no se usan datos de prueba.'
-  },
-  {
-    icon: 'percent',
-    title: 'IVA por producto',
-    text: 'Cada línea lleva el tipo de IVA de su producto. El resumen, la vista previa y el PDF desglosan base y cuota por tipo.'
-  },
-  {
-    icon: 'badge-check',
-    title: 'Importes exactos al céntimo',
-    text: 'Descuentos e IVA se calculan igual que en el sistema, con redondeo a céntimos y el descuento general repartido sin descuadres.'
-  },
-  {
-    icon: 'calendar-check',
-    title: 'Estados En vigor y Caducado',
-    text: 'El listado muestra si cada presupuesto está en vigor o caducado, y se puede filtrar por ese estado.'
-  },
-  {
-    icon: 'triangle-alert',
-    title: 'Avisos que explican el bloqueo',
-    text: 'Si no se puede guardar o exportar, un aviso destacado sobre los botones dice por qué: «Añade productos al presupuesto para poder exportarlo o guardarlo».'
-  },
-  {
-    icon: 'loader',
-    title: 'Vista previa con indicador',
-    text: 'Al abrir un presupuesto del listado se ve que el PDF se está generando y no se puede pulsar otro mientras tanto.'
-  },
-  {
-    icon: 'filter-x',
-    title: 'Limpiar filtros del catálogo',
-    text: 'Botón con el número de filtros aplicados para dejar el catálogo como al empezar. Se desactiva si no hay ninguno.'
-  }
-]
-
-const usuarios = [
-  {
-    icon: 'user-pen',
-    title: 'Editar usuarios',
-    text: 'El lápiz de cada fila abre la ficha del usuario para cambiar nombre, teléfono, rol, estado y foto.'
-  },
-  {
-    icon: 'house',
-    title: 'Inicio directo',
-    text: 'Al entrar, la aplicación abre la primera pantalla disponible para tu perfil (Clientes o Prospección) en lugar de una portada vacía.'
-  }
-]
-
-const reclamaciones = [
-  {
-    icon: 'search',
-    title: 'Albarán por serie y número',
-    text: 'Dos campos claros, con una ayuda desplegable que explica dónde encontrarlos. La serie se escribe sola en mayúsculas.'
-  },
-  {
-    icon: 'list-checks',
-    title: 'Unidades afectadas',
-    text: 'El cliente indica cuántas unidades tienen el problema, incluso con decimales, con el máximo a la vista.'
-  },
-  {
-    icon: 'camera',
-    title: 'Fotos desde el móvil',
-    text: 'Admite JPG, PNG, WEBP y HEIC (el formato del iPhone), con límites claros por producto y por reclamación.'
-  },
-  {
-    icon: 'message-circle',
-    title: 'Descripción con contador',
-    text: 'Hasta 2.000 caracteres, con el recuento visible mientras se escribe.'
-  },
-  {
-    icon: 'shield-check',
-    title: 'Sin reclamaciones duplicadas',
-    text: 'Si falla la conexión y el cliente reintenta, la reclamación no se registra dos veces.'
-  },
-  {
-    icon: 'sparkles',
-    title: 'Errores claros',
-    text: 'Cada fallo se marca en el producto y el campo exactos, con mensajes en español.'
-  }
-]
-
-const incidencias = [
-  {
-    icon: 'message-circle',
-    title: 'Comentarios internos',
-    text: 'Los administradores dejan anotaciones en cada incidencia y pueden editar o borrar las suyas. El resto del equipo las consulta.'
-  },
-  {
-    icon: 'users',
-    title: 'Datos de cliente completos',
-    text: 'Varios emails con un enlace cada uno, datos ausentes mostrados con «-» y el albarán como serie / número.'
-  },
-  {
-    icon: 'camera',
-    title: 'Fotos siempre accesibles',
-    text: 'Si una foto no se puede ver en el navegador, se ofrece un enlace para descargarla.'
-  },
-  {
-    icon: 'sparkles',
-    title: 'Mensajes comprensibles',
-    text: 'Los avisos de error se muestran en español, sin códigos técnicos.'
-  }
-]
-
-const mejoras = [
-  {
-    icon: 'log-in',
-    title: 'Login rediseñado',
-    text: 'Panel de marca con el lema «Gestión interna avanzada», formulario más limpio y botón a ancho completo. En móvil, el logo va sobre el formulario.'
-  },
-  {
-    icon: 'contrast',
-    title: 'Mejor contraste del color',
-    text: 'El color corporativo en modo claro es algo más profundo para que el texto blanco se lea sin esfuerzo.'
-  },
-  {
-    icon: 'mouse-pointer-click',
-    title: 'Botones y modales más cómodos',
-    text: 'Los botones principales son más grandes y llevan icono. Los modales de usuarios son más amplios.'
-  },
-  {
-    icon: 'clipboard-list',
-    title: 'Incidencias más fáciles de priorizar',
-    text: 'Tabla compacta con los datos del cliente agrupados, número de incidencia como enlace, filtro «Solo pendientes» y pendientes resaltadas.'
-  },
-  {
-    icon: 'file-text',
-    title: 'Presupuestos más despejados',
-    text: 'Cabecera en una sola línea en pantallas grandes, nombres de producto completos, catálogo más ancho y un estado vacío que explica cómo empezar.'
-  },
-  {
-    icon: 'sun-moon',
-    title: 'Tema claro y oscuro unificado',
-    text: 'El mismo selector en toda la aplicación, incluido el formulario público de reclamaciones.'
-  },
-  {
-    icon: 'users',
-    title: 'Usuarios más legibles',
-    text: 'Indicadores con iconos y colores distintos y acciones de la tabla accesibles.'
-  },
-  {
-    icon: 'accessibility',
-    title: 'Accesibilidad y menú',
-    text: 'Icono propio para Presupuestos y animaciones que respetan la opción de movimiento reducido del sistema.'
-  },
-  {
-    icon: 'table',
-    title: 'Pie de tabla más claro',
-    text: 'Todas las tablas muestran el tramo y el total de registros bien visibles, con paginador, registros por página (10, 25, 50 o 100) e «Ir a página».'
-  },
-  {
-    icon: 'filter-x',
-    title: 'Filtros más fáciles de limpiar',
-    text: 'Botón «Limpiar filtros» con icono y contador de filtros aplicados, desactivado si no hay ninguno. La lupa solo aparece en el primer filtro.'
-  },
-  {
-    icon: 'tags',
-    title: 'Etiquetas coherentes',
-    text: 'El tipo de negocio de la tabla de clientes usa el mismo estilo de etiqueta que los estados del resto de tablas.'
-  }
-]
-
 // ───────────────────────────── Documento ─────────────────────────────
 
 const docDefinition = {
@@ -388,73 +186,39 @@ const docDefinition = {
         { type: 'rect', x: 0, y: 0, w: 70, h: 3, color: COLORS.accent }
       ]
     },
-    eyebrow('Resumen para el cliente', [0, 21, 0, 4]),
-    { text: 'Novedades y mejoras', fontSize: 30, bold: true, color: COLORS.ink },
+    eyebrow(PORTADA.eyebrow, [0, 21, 0, 4]),
+    { text: PORTADA.title, fontSize: 30, bold: true, color: COLORS.ink },
     {
       margin: [0, 6, 0, 0],
       columns: [
         {
           width: 450,
-          text: 'Resumen de las novedades de la aplicación y de las mejoras de diseño que la hacen más clara y cómoda.',
+          text: PORTADA.intro,
           fontSize: 11,
           color: COLORS.muted,
           lineHeight: 1.25
         }
       ]
     },
-    { text: 'Noviembre de 2026', fontSize: 9, color: COLORS.muted, margin: [0, 10, 0, 0] },
-    eyebrow('Nuevas funcionalidades', [0, 22, 0, 18]),
-
-    sectionHeader(
-      'file-text',
-      'Presupuestos',
-      'Crear, calcular, exportar y consultar presupuestos desde la aplicación.',
-      { first: true }
-    ),
-    ...cards(presupuestos),
-
     {
-      ...sectionHeader(
-        'file-text',
-        'Presupuestos: guardado y datos reales',
-        'Novedades de esta versión: el presupuesto se guarda y todo se lee del sistema.',
-        { first: true }
-      ),
-      pageBreak: 'before'
+      text: FECHA_TEXTO.charAt(0).toUpperCase() + FECHA_TEXTO.slice(1),
+      fontSize: 9,
+      color: COLORS.muted,
+      margin: [0, 10, 0, 0]
     },
-    ...cards(presupuestosNuevos),
-
-    sectionHeader('users', 'Usuarios y acceso', 'Gestión de usuarios y entrada a la aplicación.'),
-    ...cards(usuarios),
-
-    {
-      ...sectionHeader(
-        'message-square',
-        'Reclamaciones de clientes',
-        'El formulario público al que se llega desde el QR del albarán, más fácil y más seguro.',
-        { first: true }
-      ),
-      pageBreak: 'before'
-    },
-    ...cards(reclamaciones),
-
-    sectionHeader(
-      'clipboard-list',
-      'Panel de incidencias',
-      'Herramientas para el equipo que gestiona las incidencias.'
-    ),
-    ...cards(incidencias),
-
-    { ...eyebrow('Mejoras de diseño', [0, 0, 0, 10]), pageBreak: 'before' },
-    sectionHeader(
-      'palette',
-      'Mejoras de diseño',
-      'Una aplicación más clara, cómoda y accesible en todas las pantallas.',
-      { first: true }
-    ),
-    ...cards(mejoras)
+    ...SECCIONES.flatMap((seccion, i) => {
+      const header = sectionHeader(seccion.icon, seccion.title, seccion.subtitle, {
+        first: i === 0 || Boolean(seccion.pageBreak)
+      })
+      return [
+        ...(seccion.eyebrow ? [eyebrow(seccion.eyebrow, [0, 22, 0, 18])] : []),
+        seccion.pageBreak ? { ...header, pageBreak: 'before' } : header,
+        ...cards(seccion.cards)
+      ]
+    })
   ]
 }
 
+await mkdir(path.dirname(OUT), { recursive: true })
 await pdfmake.createPdf(docDefinition).write(OUT)
 console.log('PDF generado:', path.resolve(OUT))

@@ -88,6 +88,7 @@ export const useBudgetPdf = () => {
     validUntil: t('budgets.export.pdfTexts.validUntil'),
     attention: t('budgets.export.pdfTexts.attention'),
     page: (current, total) => t('budgets.export.pdfTexts.page', { current, total }),
+    promotion: (code) => t('budgets.export.pdfTexts.promotion', { code }),
     currency: t('budgets.export.pdfTexts.currency'),
     validityNote: t('budgets.export.pdfTexts.validityNote'),
     priceUnits: {
@@ -103,7 +104,6 @@ export const useBudgetPdf = () => {
       kilos: t('budgets.export.pdfTexts.columns.kilos'),
       price: t('budgets.lines.columns.price'),
       vat: t('budgets.export.pdfTexts.columns.vat'),
-      erpDiscount: t('budgets.lines.columns.erpDiscount'),
       discountPercent: t('budgets.export.pdfTexts.columns.discountPercent'),
       discountAmount: t('budgets.export.pdfTexts.columns.discountAmount'),
       amount: t('budgets.lines.columns.amount')

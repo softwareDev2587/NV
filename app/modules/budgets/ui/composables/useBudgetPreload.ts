@@ -1,8 +1,26 @@
 import { z } from 'zod'
 import type { BudgetCatalogProduct } from '../../domain'
 
-const STORAGE_KEY = 'nv:budget-preload:v2'
+const STORAGE_KEY = 'nv:budget-preload:v3'
 const MAX_PRODUCTS = 100
+
+const promotionSchema = z.object({
+  id: z.string(),
+  code: z.string(),
+  description: z.string(),
+  validFrom: z.string(),
+  validTo: z.string(),
+  tiers: z.array(
+    z.object({
+      measure: z.enum(['boxes', 'units']),
+      from: z.number(),
+      to: z.number().nullable(),
+      discountAmount: z.number(),
+      discountPercent: z.number(),
+      price: z.number()
+    })
+  )
+})
 
 const preloadSchema = z
   .array(
@@ -13,8 +31,8 @@ const preloadSchema = z
       format: z.string(),
       categoryId: z.string().nullable(),
       vatRate: z.number(),
+      isNew: z.boolean(),
       isPromotion: z.boolean(),
-      erpDiscount: z.number(),
       priceUnit: z.enum(['kg', 'unit']),
       saleModes: z.array(z.enum(['K', 'C', 'U'])),
       defaultSaleMode: z.enum(['K', 'C', 'U']),
@@ -25,7 +43,10 @@ const preloadSchema = z
         max: z.number(),
         min: z.number(),
         mode: z.number()
-      })
+      }),
+      specialPrice: z.object({ finalPrice: z.number() }).nullable(),
+      defaultPromotionId: z.string().nullable(),
+      promotions: z.array(promotionSchema)
     })
   )
   .max(MAX_PRODUCTS)

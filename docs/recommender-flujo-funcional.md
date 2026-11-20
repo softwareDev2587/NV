@@ -9,11 +9,12 @@ El comercial fotografía la carta de un restaurante (o sube su PDF), la IA propo
 Ruta `/recommender` (roles `admin` y `commercial`; entrada «Recomendador» en el menú lateral, tras «Presupuestos»). Pensada para móvil y tablet: una columna, botones grandes y barra de acción fija abajo.
 
 1. **Fotos y PDF.** «Hacer foto» (cámara), «Elegir de la galería» y «Subir PDF». Máximo 6 imágenes entre fotos y páginas. Cada foto se redimensiona en el navegador a 1600 px en el lado mayor y se pasa a JPEG con calidad 0,8; si pesa más de 500 KB se repite con calidad 0,6 y, si aún pesa más, a 1280 px (`encodeCanvasSource`). Cada página de un PDF se pinta en un canvas a 1600 px y pasa por la misma compresión (ver RN-R09); su miniatura lleva la etiqueta «PDF · pág. n».
-2. **Análisis**, en dos peticiones que orquesta `useMenuRecommender`:
+2. **Contexto del cliente** (SPEC 26). Con fotos, «Continuar» lleva a un cuestionario opcional de seis preguntas en un acordeón (`RecommenderQuestionnaire.vue`), con «n de 6 respondidas» y «Borrar respuestas». La barra fija muestra «Analizar carta» y «Volver a las fotos». Ver 1.2.
+3. **Análisis**, en dos peticiones que orquesta `useMenuRecommender`:
    1. `POST /api/ai/menu-extract`: lee las imágenes, analiza la carta (`summary`, `tags`) y elige hasta 6 familias del catálogo.
    2. `POST /api/ai/menu-match`: casa los platos con los productos de esas familias.
-3. **Resultado.** Tarjeta «Análisis de la carta» (tipo de cocina, resumen, etiquetas y la línea «n platos · n secciones · n productos»), «Platos detectados» (visibles por defecto, como chips por sección; los que justifican algún directo llevan un punto de color), «Para su carta» (directos, marcados) y «Recomendados» (sugeridos, desmarcados). Tarjetas compactas en 1 columna en móvil y 2 desde `md`; cada bloque muestra «x de y seleccionados» y «Marcar todos» / «Desmarcar todos». Sin precios.
-4. **Crear presupuesto (n).** Guarda los marcados en la precarga y navega a `/budgets/new?from=recommender`.
+4. **Resultado.** Tarjeta «Análisis de la carta» (tipo de cocina, resumen, etiquetas, la línea «n platos · n secciones · n productos» y, si hay respuestas, «Contexto: …» con «Editar contexto»), «Alternativas para {producto}» (solo con producto objetivo; desmarcadas, con motivo), «Platos detectados» (visibles por defecto, como chips por sección; los que justifican algún directo llevan un punto de color), «Para su carta» (directos, marcados) y «Recomendados» (sugeridos, desmarcados). Tarjetas compactas en 1 columna en móvil y 2 desde `md`; cada bloque muestra «x de y seleccionados» y «Marcar todos» / «Desmarcar todos». Sin precios.
+5. **Crear presupuesto (n).** Guarda los marcados en la precarga y navega a `/budgets/new?from=recommender`.
 
 Estados vacíos: «No se ha reconocido ninguna carta» (conserva las fotos), «No hemos encontrado productos del catálogo para esta carta» y un error con «Reintentar» que repite el análisis con las mismas fotos.
 
@@ -30,6 +31,19 @@ Rotan cada 3 s y se quedan en el último. Durante `reading` las miniaturas lleva
 
 Un `429` muestra «Has hecho muchos análisis seguidos. Espera un minuto y reintenta» y conserva las fotos.
 
+### 1.2 Cuestionario de contexto
+
+Seis preguntas, todas opcionales:
+
+1. **Elaboración** (casillas): elaboración propia casi completa, ingredientes limpios/cortados/porcionados, bases y salsas, platos listos para regenerar, depende del plato (abre «Indica cuáles», máx. 300).
+2. **Prioridades** (casillas, máx. 2): reducir coste por ración, ahorrar tiempo o suplir personal, reducir mermas, calidad constante, mejorar calidad o diferenciarse, novedades/temporada/fuera de carta. Con dos marcadas, el resto se desactiva.
+3. **Volumen y organización**: comensales en un día habitual y en uno fuerte (enteros 0–5.000), demanda estable/irregular, preparación al momento/con antelación/ambas y platos más vendidos (máx. 300).
+4. **Almacenamiento y equipos**: congelación ninguna/limitada/amplia, refrigeración limitada/amplia y equipos (horno, freidora, plancha, microondas, baño maría).
+5. **Producto a cambiar o incorporar**: producto o plato objetivo (máx. 120), qué usa (200), qué le falla (200), precio deseado (100) y requisitos (300).
+6. **Tipo de producto**: fresco, congelado o ambos.
+
+`buildRecommenderContextCommand` quita lo vacío; si no queda nada, las peticiones no llevan `context`. El servidor lo convierte en texto (`server/ai/prompts/recommenderContext.ts`) y lo añade a los dos prompts como datos, nunca como instrucciones. «Editar contexto» vuelve al cuestionario con fotos y respuestas y descarta el resultado.
+
 ## 2. Reglas de negocio
 
 | Id     | Regla                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
@@ -43,6 +57,11 @@ Un `429` muestra «Has hecho muchos análisis seguidos. Espera un minuto y reint
 | RN-R07 | Acceso validado por el backend: cada ruta pide datos al backend con el token de la sesión antes de llamar al modelo. Si responde `401` o `403`, no se gasta IA.                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | RN-R08 | Las fotos se envían a un proveedor de IA: OpenRouter y el proveedor final del modelo (`deepseek/deepseek-v4.1-flash`). No se guardan en Nuxt ni en el backend. Antes de producción hay que revisar la política de datos del modelo elegido.                                                                                                                                                                                                                                                                                                                                                                                 |
 | RN-R09 | PDF de la carta: se convierte en imágenes en el navegador con `pdfjs-dist` (versión fija, cargado con `import()` solo al elegir un PDF y con el worker servido desde el propio origen). Las páginas cuentan dentro del máximo de 6; si no caben todas se añaden las primeras y un toast avisa «Se han añadido n de m páginas del PDF». Un PDF de más de 20 MB, protegido o dañado muestra un error y no añade nada. Solo se pinta cada página en un canvas: sin capa de texto, anotaciones, formularios, WebAssembly, `eval` ni recursos remotos (cMaps o fuentes estándar). Las server routes siguen recibiendo solo JPEG. |
+
+| RN-R10 | El cuestionario es opcional: «Analizar carta» funciona sin respuestas y sin `context` el análisis es el de siempre. |
+| RN-R11 | Las respuestas viven solo en memoria: se conservan al volver a las fotos, cancelar, reintentar o editar el contexto y se vacían con «Nueva carta» y al salir de la página. |
+| RN-R12 | La tarifa (`prices.rate` y `priceUnit`) solo se envía al modelo con la prioridad «Reducir coste por ración» o con precio deseado en la pregunta 5 (`needsPrices`). |
+| RN-R13 | Con producto objetivo, `menu-match` devuelve hasta 5 alternativas desmarcadas, que no se repiten en directos ni sugeridos. Fresco/congelado, alérgenos y requisitos orientan al modelo, pero no filtran el catálogo: el backend no expone esos datos. |
 
 ## 3. Precarga del presupuesto
 
@@ -67,7 +86,10 @@ Límites (`nuxt-security`, en `nuxt.config.ts`): 10 peticiones por minuto, IP y 
 
 ```ts
 // Entrada
-type AnalyzeMenuCommand = { images: { mediaType: 'image/jpeg'; data: string }[] } // base64 sin prefijo, 1..6
+type AnalyzeMenuCommand = {
+  images: { mediaType: 'image/jpeg'; data: string }[] // base64 sin prefijo, 1..6
+  context?: RecommenderContextCommand // cuestionario sin campos vacíos (1.2); se omite si está vacío
+}
 
 // Salida
 type MenuAnalysisDto = {
@@ -80,14 +102,14 @@ type MenuAnalysisDto = {
 }
 ```
 
-| Status | Cuándo                                                                                                                              |
-| ------ | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `400`  | 0 o más de 6 imágenes; una imagen que no empieza por los bytes JPEG `FF D8 FF`; más de 600 KB decodificada; más de 3 MB entre todas |
-| `401`  | Sin sesión, o el backend no acepta el token                                                                                         |
-| `403`  | El backend no permite el rol (`GET /budgets/catalog/categories` exige `admin` o `commercial`)                                       |
-| `413`  | El cuerpo pasa de 4,5 MB                                                                                                            |
-| `429`  | Más de 10 peticiones en un minuto desde la misma IP                                                                                 |
-| `502`  | Falla el modelo o el backend con otro error                                                                                         |
+| Status | Cuándo                                                                                                                                                   |
+| ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `400`  | 0 o más de 6 imágenes; una imagen que no empieza por los bytes JPEG `FF D8 FF`; más de 600 KB decodificada; más de 3 MB entre todas; `context` no válido |
+| `401`  | Sin sesión, o el backend no acepta el token                                                                                                              |
+| `403`  | El backend no permite el rol (`GET /budgets/catalog/categories` exige `admin` o `commercial`)                                                            |
+| `413`  | El cuerpo pasa de 4,5 MB                                                                                                                                 |
+| `429`  | Más de 10 peticiones en un minuto desde la misma IP                                                                                                      |
+| `502`  | Falla el modelo o el backend con otro error                                                                                                              |
 
 Pasos: valida la entrada, pide las familias al backend, llama al modelo (`maxOutputTokens`, 60 s de tiempo máximo y la señal de cierre del cliente) y sanea la salida (solo familias que existen, sin duplicados, máx. 6; máx. 200 platos en total; `summary` y `tags` vacíos si no es carta y etiquetas sin duplicados).
 
@@ -101,30 +123,32 @@ type MatchMenuCommand = {
   cuisine: string
   dishes: { name: string; section: string; ingredients: string[] }[]
   categoryIds: string[] // 1..6 UUID
+  context?: RecommenderContextCommand
 }
 
 // Salida
 type MenuMatchDto = {
   direct: { product: BudgetCatalogProductDto; dishes: string[] }[] // máx. 40, por relevancia; dishes ⊂ platos enviados
   suggested: { product: BudgetCatalogProductDto; reason: string }[] // máx. 15, sin repetir directos
+  alternatives: { product: BudgetCatalogProductDto; reason: string }[] // máx. 5; [] sin producto objetivo
 }
 ```
 
-| Status | Cuándo                                                                                                                                    |
-| ------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| `400`  | `categoryIds` vacío, con más de 6 o con alguno que no es UUID; más de 200 platos; textos de más de 200 caracteres; más de 30 ingredientes |
-| `401`  | Sin sesión, o el backend no acepta el token                                                                                               |
-| `403`  | El backend no permite el rol                                                                                                              |
-| `413`  | El cuerpo pasa de 256 KB                                                                                                                  |
-| `429`  | Más de 10 peticiones en un minuto desde la misma IP                                                                                       |
-| `502`  | Falla el modelo o el backend con otro error                                                                                               |
+| Status | Cuándo                                                                                                                                                         |
+| ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `400`  | `categoryIds` vacío, con más de 6 o con alguno que no es UUID; más de 200 platos; textos de más de 200 caracteres; más de 30 ingredientes; `context` no válido |
+| `401`  | Sin sesión, o el backend no acepta el token                                                                                                                    |
+| `403`  | El backend no permite el rol                                                                                                                                   |
+| `413`  | El cuerpo pasa de 256 KB                                                                                                                                       |
+| `429`  | Más de 10 peticiones en un minuto desde la misma IP                                                                                                            |
+| `502`  | Falla el modelo o el backend con otro error                                                                                                                    |
 
 Pasos:
 
 1. Pide en paralelo la primera página de cada familia (`GET /budgets/catalog?categoryId=&limit=500&page=1`).
 2. Con los `total`, reparte el tope de 5.000 candidatos por orden de relevancia de las familias y pide en paralelo solo las páginas asignadas. Con 6 familias grandes son 10 páginas en total.
-3. Envía al modelo solo `id`, `description`, `format` y `categoryId`.
-4. Sanea la respuesta: IDs que no son candidatos, duplicados, directos repetidos en sugeridos y topes de 40 y 15. Los `dishes` de cada directo se filtran contra los platos enviados (comparación sin mayúsculas, tildes ni espacios sobrantes) y se devuelven con el nombre exacto de la carta; un directo sin ningún plato válido se conserva con la lista vacía.
+3. Envía al modelo solo `id`, `description`, `format` y `categoryId`, más la tarifa (`9.95/kg`, `4.2/ud`) cuando aplica RN-R12.
+4. Sanea la respuesta: IDs que no son candidatos, duplicados, alternativas reservadas primero y sin repetir en directos ni sugeridos, directos repetidos en sugeridos y topes de 5, 40 y 15. Sin producto objetivo, `alternatives` es `[]` diga lo que diga el modelo. Los `dishes` de cada directo se filtran contra los platos enviados (comparación sin mayúsculas, tildes ni espacios sobrantes) y se devuelven con el nombre exacto de la carta; un directo sin ningún plato válido se conserva con la lista vacía.
 
 Si no hay candidatos, devuelve las listas vacías sin llamar al modelo.
 

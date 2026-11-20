@@ -1,4 +1,5 @@
 import { watchDebounced } from '@vueuse/core'
+import type { MaybeRefOrGetter } from 'vue'
 import type { BudgetCategory } from '../../domain'
 import { budgetCatalogRepository, type BudgetCatalogQuery } from '../../infra'
 import { getErrorCode } from '~/modules/shared/utils/errors'
@@ -8,7 +9,8 @@ export const ALL_CATEGORIES = 'all'
 const CATALOG_PAGE_LIMIT = 20
 const SEARCH_DEBOUNCE_MS = 300
 
-export const useBudgetCatalog = () => {
+// clientId: solo con cliente del listado; sin él el catálogo trae las promociones genéricas.
+export const useBudgetCatalog = (clientId?: MaybeRefOrGetter<string | undefined>) => {
   const { showError } = useErrorToast()
   const repository = budgetCatalogRepository()
   const description = ref('')
@@ -22,6 +24,9 @@ export const useBudgetCatalog = () => {
 
     if (normalizedDescription) query.description = normalizedDescription
     if (categoryId.value !== ALL_CATEGORIES) query.categoryId = categoryId.value
+
+    const currentClientId = toValue(clientId)
+    if (currentClientId) query.clientId = currentClientId
 
     return query
   }
@@ -47,7 +52,9 @@ export const useBudgetCatalog = () => {
     }
   }
 
-  watchDebounced([description, categoryId], reset, { debounce: SEARCH_DEBOUNCE_MS })
+  watchDebounced([description, categoryId, () => toValue(clientId)], reset, {
+    debounce: SEARCH_DEBOUNCE_MS
+  })
 
   return {
     products,

@@ -1,17 +1,19 @@
 import { useBudgetPreload } from '~/modules/budgets'
 import { getErrorStatus } from '~/modules/shared/utils/errors'
 import {
+  emptyRecommenderContext,
   RECOMMENDER_MAX_PHOTOS,
   type MenuAnalysis,
+  type RecommenderContext,
   type Recommendation,
   type RecommendationKind
 } from '../../domain'
-import { recommenderRepository } from '../../infra'
+import { buildRecommenderContextCommand, recommenderRepository } from '../../infra'
 import { compressImage, type EncodedImage } from '../utils/compressImage'
 import { PdfTooLargeError, renderPdfPages } from '../utils/pdfToImages'
 
 export type RecommenderStatus =
-  'idle' | 'reading' | 'matching' | 'done' | 'notMenu' | 'noProducts' | 'error'
+  'idle' | 'questionnaire' | 'reading' | 'matching' | 'done' | 'notMenu' | 'noProducts' | 'error'
 
 export type RecommenderPhoto = {
   id: string
@@ -40,6 +42,8 @@ export const useMenuRecommender = () => {
   const processingPhotos = ref(false)
   const recommendation = ref<Recommendation | null>(null)
   const selectedIds = ref<Set<string>>(new Set())
+  // Cuestionario del cliente: solo en memoria, se vacía con «Nueva carta» (RN-R05)
+  const context = ref<RecommenderContext>(emptyRecommenderContext())
   // Análisis en curso; se aborta con «Cancelar» o al salir de la página
   let controller: AbortController | null = null
 
@@ -132,9 +136,13 @@ export const useMenuRecommender = () => {
     status.value = 'reading'
     const current = new AbortController()
     controller = current
+    const contextCommand = buildRecommenderContextCommand(context.value)
     try {
       const analysis: MenuAnalysis = await repository.analyzeMenu(
-        { images: photos.value.map((photo) => ({ mediaType: 'image/jpeg', data: photo.data })) },
+        {
+          images: photos.value.map((photo) => ({ mediaType: 'image/jpeg', data: photo.data })),
+          context: contextCommand
+        },
         current.signal
       )
       if (!analysis.isMenu || !analysis.dishes.length) {
@@ -152,7 +160,8 @@ export const useMenuRecommender = () => {
           {
             cuisine: analysis.cuisine,
             dishes: analysis.dishes,
-            categoryIds: analysis.categoryIds
+            categoryIds: analysis.categoryIds,
+            context: contextCommand
           },
           analysis,
           current.signal
@@ -196,17 +205,30 @@ export const useMenuRecommender = () => {
     selectedIds.value = new Set([...selectedIds.value].filter((id) => !ids.has(id)))
   }
 
-  // «Probar con otras fotos»: vuelve al paso de fotos conservándolas
-  const backToPhotos = () => {
+  const discardResult = (next: RecommenderStatus) => {
     recommendation.value = null
     selectedIds.value = new Set()
-    status.value = 'idle'
+    status.value = next
   }
 
-  // «Nueva carta»: vuelve al paso de fotos sin fotos
+  // «Continuar»: de las fotos al cuestionario
+  const goToQuestionnaire = () => {
+    if (!photos.value.length || !canEditPhotos.value) return
+    discardResult('questionnaire')
+  }
+
+  // «Editar contexto»: vuelve al cuestionario con fotos y respuestas, sin el resultado
+  const editContext = () => discardResult('questionnaire')
+
+  // «Probar con otras fotos» y «Volver a las fotos»: vuelve al paso de fotos conservando
+  // fotos y respuestas
+  const backToPhotos = () => discardResult('idle')
+
+  // «Nueva carta»: vuelve al paso de fotos sin fotos ni respuestas
   const reset = () => {
     photos.value.forEach((photo) => URL.revokeObjectURL(photo.previewUrl))
     photos.value = []
+    context.value = emptyRecommenderContext()
     backToPhotos()
   }
 
@@ -229,6 +251,7 @@ export const useMenuRecommender = () => {
     recommendation,
     selectedIds,
     selectedProducts,
+    context,
     analyzing,
     canEditPhotos,
     canAddPhotos,
@@ -241,6 +264,8 @@ export const useMenuRecommender = () => {
     toggleSelection,
     selectAll,
     deselectAll,
+    goToQuestionnaire,
+    editContext,
     backToPhotos,
     reset,
     createBudget

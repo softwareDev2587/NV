@@ -1,4 +1,5 @@
 import type { BudgetLine } from './BudgetLine'
+import { calculateLineUnitsThousandths, resolveLineReference } from './budgetPricing'
 
 export type BudgetGeneralDiscount = {
   percent: number
@@ -30,8 +31,6 @@ export type BudgetLineAmounts = Pick<
   | 'unitsPerBox'
   | 'kgPerUnit'
   | 'price'
-  | 'erpDiscountPercent'
-  | 'defaultErpDiscountPercent'
   | 'discountPercent'
   | 'discountAmount'
 >
@@ -62,8 +61,7 @@ const applyPercent = (cents: bigint, percent: bigint): bigint =>
 export const calculateBilledThousandths = (
   line: Pick<BudgetLine, 'saleMode' | 'quantity' | 'unitsPerBox' | 'kgPerUnit'>
 ): bigint => {
-  const units = line.saleMode === 'C' ? line.quantity * (line.unitsPerBox ?? 0) : line.quantity
-  const unitsT = BigInt(Math.round(units * 1000))
+  const unitsT = calculateLineUnitsThousandths(line)
   if (line.saleMode === 'K') return BigInt(Math.round(Number(unitsT) * (line.kgPerUnit ?? 0)))
   return unitsT
 }
@@ -73,8 +71,7 @@ export const calculateBilledThousandths = (
 export const calculateLineQuantities = (
   line: Pick<BudgetLine, 'saleMode' | 'quantity' | 'unitsPerBox' | 'kgPerUnit'>
 ): BudgetLineQuantities => {
-  const units = line.saleMode === 'C' ? line.quantity * (line.unitsPerBox ?? 0) : line.quantity
-  const unitsT = BigInt(Math.round(units * 1000))
+  const unitsT = calculateLineUnitsThousandths(line)
   const kilosT = BigInt(Math.round(Number(unitsT) * (line.kgPerUnit ?? 0)))
   const unitsPerBoxT = line.unitsPerBox ? BigInt(Math.round(line.unitsPerBox * 1000)) : 0n
   const boxesCents =
@@ -87,15 +84,12 @@ export const calculateLineQuantities = (
   }
 }
 
-// precio × cantidadFacturada × (1 − ERP%) × (1 − Dto%) − Dto€, nunca negativo.
+// precio × cantidadFacturada × (1 − Dto%) − Dto€, nunca negativo.
 const calculateLineSubtotalCents = (line: BudgetLineAmounts): bigint => {
   const billed = calculateBilledThousandths(line)
   const gross =
-    toMinorUnits(line.price) *
-    billed *
-    (PERCENT_SCALE - toMinorUnits(line.erpDiscountPercent)) *
-    (PERCENT_SCALE - toMinorUnits(line.discountPercent))
-  const scale = PERCENT_SCALE * PERCENT_SCALE * BILLED_SCALE
+    toMinorUnits(line.price) * billed * (PERCENT_SCALE - toMinorUnits(line.discountPercent))
+  const scale = PERCENT_SCALE * BILLED_SCALE
   const subtotal = gross - toMinorUnits(line.discountAmount) * scale
 
   return subtotal > 0n ? divideRounded(subtotal, scale) : 0n
@@ -149,16 +143,10 @@ export const calculateBudgetSummary = (
     const billed = calculateBilledThousandths(line)
     // Sin cantidad facturable no hay forma de comparar con el mínimo: la línea queda en error.
     const netUnitPrice = billed === 0n ? 0n : divideRounded(taxableBase * BILLED_SCALE, billed)
-    // Solo el Dto ERP por defecto del catálogo puede bajar del precio mínimo: rebaja el suelo de
-    // comparación. El resto de descuentos (Dto %, Dto € y general) se miden contra ese suelo.
-    const exemptPercent = Math.min(line.erpDiscountPercent, line.defaultErpDiscountPercent)
-    const minimumCents = toMinorUnits(line.prices.min)
-    const exemptScaled = toMinorUnits(exemptPercent)
+    // El suelo depende de la línea: precio especial, precio de la promoción o prices.min.
+    const minimumCents = toMinorUnits(resolveLineReference(line).minPrice)
 
-    if (
-      billed === 0n ||
-      netUnitPrice * PERCENT_SCALE < minimumCents * (PERCENT_SCALE - exemptScaled)
-    ) {
+    if (billed === 0n || netUnitPrice < minimumCents) {
       belowMinimumIds.add(line.productId)
     }
 

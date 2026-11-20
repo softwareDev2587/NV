@@ -37,7 +37,6 @@ type BudgetPdfColumn =
   | 'kilos'
   | 'price'
   | 'vat'
-  | 'erpDiscount'
   | 'discountPercent'
   | 'discountAmount'
   | 'amount'
@@ -62,6 +61,8 @@ export type BudgetPdfTexts = {
   validUntil: string
   attention: string
   page: (current: number, total: number) => string
+  // «Promoción 8825»: bajo la descripción de una línea con promoción aplicada
+  promotion: (code: string) => string
   currency: string
   validityNote: string
   priceUnits: Record<BudgetPriceUnit, string>
@@ -283,14 +284,25 @@ const buildLineRow = (line: BudgetDocumentLine, texts: BudgetPdfTexts): TableCel
 
   return [
     cell(line.reference),
-    cell(line.description),
+    line.promotionCode
+      ? {
+          stack: [
+            { text: line.description },
+            {
+              text: texts.promotion(line.promotionCode),
+              fontSize: 6.5,
+              color: BUDGET_PDF_MUTED_COLOR
+            }
+          ],
+          fontSize: 7.5
+        }
+      : cell(line.description),
     cell(line.saleMode, 'center'),
     cell(formatNumber(line.boxes, 2), 'right'),
     cell(formatNumberUpTo(line.units, 3), 'right'),
     cell(formatNumber(line.kilos, 3), 'right'),
     cell(`${formatNumber(line.price, 2)} ${texts.priceUnits[line.priceUnit]}`, 'right'),
     cell(`${line.vatRate}%`, 'right'),
-    cell(formatOptionalPercent(line.erpDiscountPercent), 'right'),
     cell(formatOptionalPercent(line.discountPercent), 'right'),
     cell(formatCurrency(line.discountAmount), 'right'),
     cell(formatCurrency(line.subtotal), 'right')
@@ -315,7 +327,6 @@ const buildLinesTable = (document: BudgetDocument, texts: BudgetPdfTexts): Conte
     headerCell(columns.kilos, 'right'),
     headerCell(columns.price, 'right'),
     headerCell(columns.vat, 'right'),
-    headerCell(columns.erpDiscount, 'right'),
     headerCell(columns.discountPercent, 'right'),
     headerCell(columns.discountAmount, 'right'),
     headerCell(columns.amount, 'right')
@@ -325,20 +336,7 @@ const buildLinesTable = (document: BudgetDocument, texts: BudgetPdfTexts): Conte
     table: {
       headerRows: 1,
       dontBreakRows: true,
-      widths: [
-        'auto',
-        '*',
-        'auto',
-        'auto',
-        'auto',
-        'auto',
-        'auto',
-        'auto',
-        'auto',
-        'auto',
-        'auto',
-        'auto'
-      ],
+      widths: ['auto', '*', 'auto', 'auto', 'auto', 'auto', 'auto', 'auto', 'auto', 'auto', 'auto'],
       body: [header, ...document.lines.map((line) => buildLineRow(line, texts))]
     },
     layout: LINES_TABLE_LAYOUT

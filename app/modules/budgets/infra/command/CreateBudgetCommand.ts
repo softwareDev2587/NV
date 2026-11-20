@@ -5,9 +5,10 @@ export type CreateBudgetLineCommand = {
   saleMode: BudgetSaleModeDto
   quantity: number
   price: number
-  erpDiscountPercent: number
   discountPercent: number
   discountAmount: number
+  // Promoción elegida por el comercial; null con predeterminada, precio especial o sin promoción
+  promotionId: string | null
 }
 
 // Solo los datos del comercial: los importes los calcula el servidor.

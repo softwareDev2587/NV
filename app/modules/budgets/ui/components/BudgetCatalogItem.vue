@@ -11,6 +11,9 @@
         <UBadge color="neutral" variant="subtle" size="sm" class="whitespace-nowrap">
           {{ t('budgets.catalog.referenceInline', { reference: product.reference }) }}
         </UBadge>
+        <UBadge v-if="product.isNew" color="success" variant="subtle" size="sm">
+          {{ t('budgets.catalog.newBadge') }}
+        </UBadge>
         <span v-if="product.format" class="text-muted truncate text-xs">
           / {{ product.format }}
         </span>

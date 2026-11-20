@@ -4,6 +4,8 @@ import type {
   BudgetPriceUnit,
   BudgetSaleMode
 } from './BudgetCatalogProduct'
+import type { BudgetPromotion } from './BudgetPromotion'
+import { resolveLineReference, type BudgetLineReference } from './budgetPricing'
 import { toCents } from '~/modules/shared/utils/currency'
 
 // Valores admitidos al editar una línea o el descuento general
@@ -15,8 +17,9 @@ export const isValidQuantity = (value: number) =>
 export const isValidAmount = (value: number) => Number.isFinite(value) && value >= 0
 export const isValidPercent = (value: number) => isValidAmount(value) && value <= 100
 
-// 'rate' pinta el tag «T» (precio de tarifa); 'free' pinta «Libre».
-export type BudgetPriceSource = 'rate' | 'free'
+// Origen del precio de la línea: 'rate' pinta «T» (tarifa), 'promotion' «P», 'special' «E» y
+// 'free' «Libre» (precio tecleado por el comercial).
+export type BudgetPriceSource = 'rate' | 'promotion' | 'special' | 'free'
 
 export type BudgetLine = {
   productId: string
@@ -24,6 +27,13 @@ export type BudgetLine = {
   description: string
   vatRate: number
   prices: BudgetCatalogPrices
+  // finalPrice del precio especial del cliente; con él no hay promociones
+  specialPrice: number | null
+  // Promoción fija del cliente: se aplica siempre y no se puede cambiar
+  defaultPromotionId: string | null
+  promotions: BudgetPromotion[]
+  // Promoción elegida por el comercial; null con predeterminada, precio especial o sin promoción
+  promotionId: string | null
   saleMode: BudgetSaleMode
   saleModes: BudgetSaleMode[]
   priceUnit: BudgetPriceUnit
@@ -32,31 +42,36 @@ export type BudgetLine = {
   quantity: number
   price: number
   priceSource: BudgetPriceSource
-  erpDiscountPercent: number
-  // Dto ERP que trae el producto: solo esta parte queda exenta del precio mínimo.
-  defaultErpDiscountPercent: number
   discountPercent: number
   discountAmount: number
 }
 
-export type BudgetLineEditableField =
-  'quantity' | 'price' | 'erpDiscountPercent' | 'discountPercent' | 'discountAmount'
+export type BudgetLineEditableField = 'quantity' | 'price' | 'discountPercent' | 'discountAmount'
 
 export type BudgetLinePatch = Partial<Pick<BudgetLine, BudgetLineEditableField>> & {
   saleMode?: BudgetSaleMode
+  promotionId?: string | null
 }
 
-export const resolvePriceSource = (price: number, rate: number): BudgetPriceSource => {
-  return toCents(price) === toCents(rate) ? 'rate' : 'free'
+// Un precio igual al de referencia conserva su origen automático; cualquier otro es «Libre».
+export const resolvePriceSource = (
+  price: number,
+  reference: Pick<BudgetLineReference, 'price' | 'source'>
+): BudgetPriceSource => {
+  return toCents(price) === toCents(reference.price) ? reference.source : 'free'
 }
 
 export const buildBudgetLine = (product: BudgetCatalogProduct): BudgetLine => {
-  return {
+  const line = {
     productId: product.id,
     reference: product.reference,
     description: product.description,
     vatRate: product.vatRate,
     prices: { ...product.prices },
+    specialPrice: product.specialPrice?.finalPrice ?? null,
+    defaultPromotionId: product.defaultPromotionId,
+    promotions: product.promotions.map((promotion) => ({ ...promotion })),
+    promotionId: null,
     saleMode: product.defaultSaleMode,
     saleModes: [...product.saleModes],
     priceUnit: product.priceUnit,
@@ -64,10 +79,11 @@ export const buildBudgetLine = (product: BudgetCatalogProduct): BudgetLine => {
     kgPerUnit: product.kgPerUnit,
     quantity: 1,
     price: product.prices.rate,
-    priceSource: 'rate',
-    erpDiscountPercent: product.erpDiscount,
-    defaultErpDiscountPercent: product.erpDiscount,
+    priceSource: 'rate' as BudgetPriceSource,
     discountPercent: 0,
     discountAmount: 0
   }
+  // El precio propuesto depende del cliente: precio especial, promoción o tarifa.
+  const reference = resolveLineReference(line)
+  return { ...line, price: reference.price, priceSource: reference.source }
 }
