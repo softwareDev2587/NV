@@ -13,7 +13,7 @@ Este documento es la referencia para el equipo de backend y para su agente. Desc
 
 > **Estado actual:** el frontend usa el **backend real** para todo: catálogo, categorías, listado, detalle y guardado (`POST /budgets`). El formulario calcula los importes en el navegador con el mismo algoritmo que el servidor (céntimos enteros, IVA por línea) para mostrar el resumen y marcar las líneas bajo mínimo, pero **el servidor recalcula y revalida al guardar**. Al guardar, el presupuesto recibe su número `PRE-AAAA-NNNN`, el formulario queda bloqueado en solo lectura y la vista previa, el email y el PDF salen de lo guardado (ver la [sección 10](#10-responsabilidades-frontend-vs-backend)).
 
-**Resumen en una frase:** un comercial elige un cliente y un comercial responsable, añade productos del catálogo como líneas editables (cantidad, precio y descuentos), aplica un descuento general y obtiene la base, el IVA por tipo y el total. El sistema marca como error, y bloquea la exportación de, cualquier línea cuyo precio neto unitario quede por debajo del precio mínimo, salvo que la bajada provenga del Dto ERP por defecto del catálogo (RN-16). Al guardar, el servidor numera el presupuesto.
+**Resumen en una frase:** un comercial elige un cliente y un comercial responsable, añade productos del catálogo como líneas editables (cantidad, precio y descuentos), aplica un descuento general y obtiene la base, el IVA por tipo y el total. El sistema marca como error, y bloquea la exportación de, cualquier línea cuyo precio neto unitario quede por debajo del precio mínimo de la línea: el precio especial del cliente, el precio de la promoción aplicada o, si no hay, el mínimo de catálogo (RN-16). Al guardar, el servidor numera el presupuesto.
 
 ---
 
@@ -69,17 +69,19 @@ Este documento es la referencia para el equipo de backend y para su agente. Desc
 | **Categoría**                    | Familia de producto con productos presupuestables. Se sirve desde `GET /budgets/catalog/categories`.                                                                                                                     |
 | **Línea**                        | Un producto del catálogo dentro del presupuesto, con cantidad, precio y descuentos propios. **Un producto aparece como máximo una vez** (RN-08).                                                                         |
 | **Tarifa** (`prices.rate`)       | Precio de lista del ERP. Es el precio inicial de cada línea.                                                                                                                                                             |
-| **Máximo** (`prices.max`)        | Precio máximo de referencia del ERP, etiquetado «Máx». Se puede aplicar a la línea desde el popover. Puede ser mayor que la tarifa y el sistema **no** valida que el precio quede por debajo de él (P8).                 |
-| **Mínimo** (`prices.min`)        | Precio mínimo de venta. El neto unitario no puede quedar por debajo salvo por el Dto ERP por defecto del catálogo (RN-16). Es la regla de negocio principal.                                                             |
+| **Máximo** (`prices.max`)        | Precio máximo de referencia del ERP, etiquetado «Ref. alta». Se puede aplicar a la línea desde el popover. Puede ser mayor que la tarifa y el sistema **no** valida que el precio quede por debajo de él (P8).                 |
+| **Mínimo** (`prices.min`)        | Precio mínimo de catálogo. Es el suelo de la línea salvo con precio especial o promoción aplicada, que fijan el suyo (RN-16). Es la regla de negocio principal. |
 | **Moda** (`prices.mode`)         | Precio que los clientes aceptan más a menudo («Más aceptado»). Se puede aplicar a la línea desde el popover.                                                                                                             |
 | **Stock** (`stock`)              | Unidades disponibles. El backend lo envía (siempre 0), pero el frontend lo ignora (SPEC 09).                                                                                                                             |
 | **Formato** (`format`)           | Unidad de venta del ERP: «Unidad», «Kg» o «Caja».                                                                                                                                                                        |
 | **Modo de venta** (`saleMode`)   | K (kilos), C (cajas) o U (unidades). Determina qué se teclea y cómo se calcula el importe (RN-34).                                                                                                                       |
 | **Cantidad facturable**          | Kilos en modo K y unidades en C y U; es lo que multiplica el precio de la línea (RN-35).                                                                                                                                 |
 | **Cajas / Unidades / Kilos**     | Columnas calculadas con la ficha del producto: cajas a 2 decimales; unidades y kilos a 3 (RN-34).                                                                                                                        |
-| **Promoción** (`isPromotion`)    | Producto destacado. Sale primero en el catálogo (RN-06).                                                                                                                                                                 |
+| **Promoción** (`isPromotion`, `promotions`) | `isPromotion` indica que el producto tiene una promoción vigente para el cliente y condiciona el orden del catálogo (RN-06). `promotions` trae las promociones con sus tramos; si el cliente tiene una predeterminada (`defaultPromotionId`) se aplica siempre, y si no, el comercial elige una (RN-37). |
+| **Precio especial** (`specialPrice`) | Precio pactado con el cliente para el producto (`finalPrice`). Gana siempre: sin promociones, y es también el mínimo de la línea (RN-37). |
+| **Novedad** (`isNew`) | Marca de novedad del ERP. El catálogo la pinta como insignia «Novedad». |
 | **IVA del producto** (`vatRate`) | Tipo de IVA del producto en %: 4, 5, 10 o 21, y hay productos al 0 %. Se copia a la línea y el IVA se calcula **por línea** (RN-20).                                                                                     |
-| **Dto ERP %** (`erpDiscount`)    | Descuento por defecto que trae el ERP para el producto (0–100). Se copia a la línea y el comercial lo puede editar.                                                                                                      |
+
 | **Dto %** de línea               | Descuento porcentual adicional que pone el comercial en la línea (0–100).                                                                                                                                                |
 | **Dto €** de línea               | Descuento en euros sobre el **total de la línea**, no por unidad.                                                                                                                                                        |
 | **Subtotal de línea**            | Importe de la línea después de sus tres descuentos, antes del descuento general: precio × cantidad facturable (RN-13).                                                                                                   |
@@ -88,7 +90,7 @@ Este documento es la referencia para el equipo de backend y para su agente. Desc
 | **Neto unitario**                | Base de la línea dividida entre la cantidad facturable (kg en K, unidades en C y U), redondeada a céntimos (RN-15). Es el valor que se compara con el mínimo.                                                            |
 | **Base imponible / IVA / Total** | Subtotal de líneas menos el descuento general; suma del IVA de cada línea; base más IVA (RN-20).                                                                                                                         |
 | **Desglose de IVA**              | Tabla del resumen con una fila por tipo de IVA (`vatRate`, base, cuota y total), de menor a mayor tipo (RN-20).                                                                                                          |
-| **Tag «T» / «Libre»**            | Origen del precio de la línea. «T» indica que coincide con la tarifa. «Libre» indica cualquier otro precio, venga del input o de los botones Máx, Mín y Moda (RN-12).                                                    |
+| **Tag de precio** | Origen del precio de la línea: «T» tarifa, «P» promoción, «E» precio especial y «Libre» cualquier otro precio tecleado o aplicado desde los botones Ref. alta, Mín y Moda (RN-12). |
 | **Presupuesto guardado**         | Presupuesto devuelto por `POST /budgets`, con su número. El formulario queda bloqueado en solo lectura y Ver, Email y PDF usan sus importes (RN-31, RN-32).                                                              |
 
 ---
@@ -136,8 +138,8 @@ Sin sesión, la UI redirige a `/login`. Con un rol no permitido, redirige a `/`.
 └──────────────────────────────────────────────────────────────────┘
 ┌── Catálogo  ⊘ ───┐ ┌── Líneas del presupuesto ────────────────────┐
 │ Buscar producto  │ │ PRODUCTO (Ref.) │ M │ CANT │ CAJAS │ UD │ KILOS │
-│ [Categoría ▾]    │ │ PRECIO (T|Libre) 👁 │ IVA% │ DTO ERP │ DTO %     │
-│ ★ promociones    │ │ DTO € │ SUBTOTAL │ 🗑                                 │
+│ [Categoría ▾]    │ │ PRECIO (T|P|E|Libre) 👁 │ IVA% │ DTO % │
+│ ★ promociones    │ │ DTO € │ SUBTOTAL │ 🗑  (selector de promoción)       │
 │   productos    + │ │ Descuento general %   Descuento general €    │
 │   (scroll ∞)     │ │       Subtotal / Dto / Base / IVA por tipo   │
 └──────────────────┘ │                 TOTAL                        │
@@ -154,8 +156,8 @@ Sin sesión, la UI redirige a `/login`. Con un rol no permitido, redirige a `/`.
    - Opcionalmente indica un contacto.
    - Los cinco campos van en una sola línea a partir de 1360 px de ancho; por debajo se reparten en dos columnas.
 2. **Catálogo.** Busca por nombre y filtra por categoría («Todas las categorías» y cada categoría de `GET /budgets/catalog/categories`; no hay opción «Sin categoría»). El catálogo no tiene ojo de precios: los precios se consultan desde el ojo de cada línea. El `+` añade el producto como línea. Los nombres largos se parten en dos líneas en lugar de truncarse. Debajo del nombre, cada producto muestra su referencia en un badge y, tras una barra, su unidad de venta (`format`). A la derecha del título hay un botón de solo icono (⊘) que limpia la búsqueda y la categoría; está desactivado cuando no hay ningún filtro aplicado.
-3. **Líneas.** Sin líneas, el panel indica cómo empezar y recuerda que el precio mínimo limita el descuento. Edita la cantidad, el precio, el Dto ERP %, el Dto % y el Dto €. La referencia va bajo el nombre del producto, en gris; la tabla no tiene columna de referencia ni de empaquetado. La columna de unidades se titula «UD» y la de precio va centrada.
-   - El ojo de la línea aplica Tarifa, Máx, Mín o Moda con un clic.
+3. **Líneas.** Sin líneas, el panel indica cómo empezar y recuerda que el precio mínimo limita el descuento. Edita la cantidad, el precio, el Dto % y el Dto €. Con promociones disponibles aparece bajo el precio un selector de promoción (o la promoción fija, o «Precio especial»). La referencia va bajo el nombre del producto, en gris; la tabla no tiene columna de referencia ni de empaquetado. La columna de unidades se titula «UD» y la de precio va centrada.
+   - El ojo de la línea aplica Tarifa, Ref. alta, Mín o Moda con un clic.
    - La papelera elimina la línea.
 4. **Descuento general.** Introduce un % o un importe en €, o ambos.
 5. **Resumen.** Muestra el subtotal de líneas, el descuento general (si es mayor que 0), la base imponible, **una fila de IVA por cada tipo** presente en las líneas y el total. En la barra de acciones el resumen compacto «IVA» muestra la cuota total.
@@ -216,7 +218,7 @@ Productos del catálogo con sus precios, paginados. El frontend los pide con scr
 
 El frontend **no envía** los parámetros vacíos. La opción «Todas las categorías» equivale a no enviar `categoryId`.
 
-**Orden obligatorio (RN-06):** primero `isPromotion: true`; dentro de cada grupo, `description` en orden ascendente. **Lo aplica el backend.** El frontend no reordena, porque rompería la coherencia entre páginas.
+**Orden obligatorio (RN-06):** primero `isPromotion: true` (promoción vigente para el cliente); dentro de cada grupo, `description` en orden ascendente. **Lo aplica el backend.** El frontend no reordena, porque rompería la coherencia entre páginas.
 
 **Respuesta `200 OK`:**
 
@@ -231,16 +233,30 @@ El frontend **no envía** los parámetros vacíos. La opción «Todas las catego
       "format": "garrafa 5L",
       "packaging": null,
       "categoryId": "9b2a6c1e-4d3f-4a8b-9e7d-1f2c3b4a5d6e",
+      "isNew": false,
       "isPromotion": true,
       "stock": 0,
       "vatRate": 10,
-      "erpDiscount": 10,
       "priceUnit": "kg",
       "saleModes": ["K"],
       "defaultSaleMode": "K",
       "unitsPerBox": 1,
       "kgPerUnit": 2.5,
-      "prices": { "rate": 45, "max": 41.4, "min": 36, "mode": 38.25 }
+      "prices": { "rate": 45, "max": 41.4, "min": 36, "mode": 38.25 },
+      "specialPrice": null,
+      "defaultPromotionId": null,
+      "promotions": [
+        {
+          "id": "dbe39eb9-d734-4e12-ab99-6e244340c8db",
+          "code": "8825",
+          "description": "PROMOCIONES VENTAS POR CAJA",
+          "validFrom": "2026-11-07",
+          "validTo": "2030-01-01",
+          "tiers": [
+            { "measure": "boxes", "from": 1, "to": null, "discountAmount": 1, "discountPercent": 0, "price": 44 }
+          ]
+        }
+      ]
     }
   ]
 }
@@ -254,10 +270,13 @@ El frontend **no envía** los parámetros vacíos. La opción «Todas las catego
 | `format`          | `string \| null`        | Cantidad de venta, visible en el catálogo. `null` se muestra vacío                                  |
 | `packaging`       | `string \| null`        | **Siempre `null`.** El frontend lo ignora y ya no muestra empaquetado                               |
 | `categoryId`      | `string \| null`        | UUID de la categoría (sección 5.3); `null` si el producto no tiene                                  |
-| `isPromotion`     | `boolean`               | Producto en promoción; condiciona el orden                                                          |
+| `isNew`           | `boolean`               | Marca de novedad del ERP (insignia «Novedad»)                                                       |
+| `isPromotion`     | `boolean`               | Tiene una promoción vigente para el cliente; condiciona el orden. `false` con precio especial       |
 | `stock`           | `number`                | Siempre 0. Se recibe, pero el frontend lo ignora (SPEC 09)                                          |
 | `vatRate`         | `number`                | % de IVA del producto (4, 5, 10, 21; hay productos al 0 %). Se copia a la línea (RN-20)             |
-| `erpDiscount`     | `number`                | % de descuento ERP por defecto (0–100)                                                              |
+| `specialPrice`    | `{ finalPrice } \| null` | Solo con `clientId`: precio especial vigente del cliente; `finalPrice` ya trae los descuentos. Sin promociones |
+| `defaultPromotionId` | `string \| null`     | Solo con `clientId`: promoción que el cliente tiene siempre                                         |
+| `promotions`      | `Promotion[]`           | Promociones vigentes hoy con sus tramos (`measure`, `from`, `to`, `price`); vacío con precio especial |
 | `priceUnit`       | `'kg' \| 'unit'`        | Unidad de los precios: €/Kg en K y €/Ud en C y U                                                    |
 | `saleModes`       | `('K' \| 'C' \| 'U')[]` | Modos en los que se puede vender; el primero es el de por defecto                                   |
 | `defaultSaleMode` | `'K' \| 'C' \| 'U'`     | Modo con el que se añade la línea                                                                   |
@@ -265,13 +284,13 @@ El frontend **no envía** los parámetros vacíos. La opción «Todas las catego
 | `kgPerUnit`       | `number \| null`        | Kilos por unidad de la ficha; `null` en algunos productos C y U                                     |
 | `prices.rate`     | `number`                | Tarifa; es el precio inicial de la línea                                                            |
 | `prices.max`      | `number`                | Precio máximo de referencia. Puede ser mayor que la tarifa; no se valida                            |
-| `prices.min`      | `number`                | Precio mínimo; el neto unitario no puede quedar por debajo salvo por el Dto ERP por defecto (RN-16) |
+| `prices.min`      | `number`                | Precio mínimo de catálogo; con precio especial o promoción aplicada el suelo es el suyo (RN-16)     |
 | `prices.mode`     | `number`                | Precio moda («más aceptado»)                                                                        |
 
 **Coherencia esperada de los datos.** El frontend no la valida:
 
 - Todos los precios ≥ 0.
-- `0 ≤ erpDiscount ≤ 100`.
+- `clientId` (opcional, UUID): solo se envía con un cliente del listado; sin él el catálogo trae las promociones genéricas. Un cliente inexistente responde `422 BUDGET_CLIENT_NOT_FOUND`.
 - `min ≤ mode`. El máximo puede quedar por encima de la tarifa.
 
 #### Modos de venta (RN-34)
@@ -360,8 +379,10 @@ Detalle del presupuesto: la cabecera del listado más las líneas, el descuento 
       "units": 2,
       "kilos": 2,
       "priceUnit": "unit",
+      "priceSource": "rate",
+      "referencePrice": 22,
+      "promotion": null,
       "price": 22,
-      "erpDiscountPercent": 0,
       "discountPercent": 0,
       "discountAmount": 0,
       "vatRate": 4,
@@ -403,9 +424,9 @@ Guarda el presupuesto. El servidor le asigna el número `PRE-AAAA-NNNN`, calcula
       "saleMode": "U",
       "quantity": 2,
       "price": 22,
-      "erpDiscountPercent": 0,
       "discountPercent": 0,
-      "discountAmount": 0
+      "discountAmount": 0,
+      "promotionId": null
     }
   ],
   "generalDiscount": { "percent": 0, "amount": 0 }
@@ -480,10 +501,10 @@ type BudgetCatalogProductDto = {
   format: string | null
   packaging: string | null // siempre null; el frontend lo ignora
   categoryId: string | null
-  isPromotion: boolean
+  isNew: boolean
+  isPromotion: boolean // promoción vigente para el cliente
   stock: number // siempre 0; el frontend lo ignora
   vatRate: number // % de IVA del producto
-  erpDiscount: number
   priceUnit: BudgetPriceUnitDto
   saleModes: BudgetSaleModeDto[]
   defaultSaleMode: BudgetSaleModeDto
@@ -561,8 +582,10 @@ type BudgetDetailLineDto = {
   units: number
   kilos: number
   priceUnit: BudgetPriceUnitDto
+  priceSource: 'rate' | 'special' | 'promotion'
+  referencePrice: number | null // null en presupuestos anteriores
+  promotion: { code: string; description: string; discount: number } | null
   price: number
-  erpDiscountPercent: number
   discountPercent: number
   discountAmount: number
   vatRate: number
@@ -607,9 +630,9 @@ type CreateBudgetCommand = {
     saleMode: BudgetSaleModeDto
     quantity: number
     price: number
-    erpDiscountPercent: number
     discountPercent: number
     discountAmount: number
+    promotionId: string | null // elegida por el comercial; null con predeterminada, precio especial o sin promoción
   }[]
   generalDiscount: { percent: number; amount: number }
 }
@@ -652,9 +675,12 @@ type BudgetLine = {
   unitsPerBox: number | null
   kgPerUnit: number | null
   quantity: number // entero 1–100.000; inicial 1
-  price: number // >= 0; inicial prices.rate
-  priceSource: BudgetPriceSource // inicial 'rate'
-  erpDiscountPercent: number // 0–100; inicial erpDiscount del producto
+  price: number // >= 0; inicial: la referencia (resolveLineReference)
+  priceSource: BudgetPriceSource // 'rate' | 'promotion' | 'special' | 'free'
+  specialPrice: number | null // finalPrice
+  defaultPromotionId: string | null
+  promotions: BudgetPromotion[]
+  promotionId: string | null // elegida por el comercial
   discountPercent: number // 0–100; inicial 0
   discountAmount: number // € sobre el total de la línea, >= 0; inicial 0
 }
@@ -740,11 +766,11 @@ Funciones puras, sin dependencias de Nuxt, en `domain/BudgetLine.ts` y `domain/b
 
 | Id        | Regla                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **RN-09** | **Valores iniciales de una línea:** modo = `defaultSaleMode` del producto, cantidad 1, precio = tarifa (tag «T»), Dto ERP % = `erpDiscount` del producto, Dto % = 0, Dto € = 0, `vatRate` = el del producto. La línea guarda también `reference`, `saleModes`, `priceUnit`, `unitsPerBox` y `kgPerUnit` del producto.                                                                                                                                                                                                                                               |
-| **RN-10** | **Rangos válidos:** cantidad entera de 1 a 100.000; precio ≥ 0; Dto € ≥ 0; Dto ERP % y Dto % entre 0 y 100. Un valor fuera de rango, decimal en la cantidad o vacío **no se aplica**: el campo vuelve a su último valor válido al salir de él. El precio no se recorta al mínimo: se permite escribirlo y se marca como error (RN-16). Solo se ofrecen los modos de `saleModes`; sin `unitsPerBox` no hay C. Al cambiar de modo se conserva la cantidad y el precio vuelve a la tarifa (RN-34).                                                                     |
-| **RN-11** | **Precios rápidos:** el ojo de la línea (el único que existe: el catálogo no tiene) ofrece Tarifa, Máx, Mín y Moda («Más aceptado»). Al pulsar uno se aplica ese precio y el popover se cierra.                                                                                                                                                                                                                                                                                                                                                                     |
-| **RN-12** | **Tag de precio:** «T» si el precio y la tarifa son iguales en céntimos. En cualquier otro caso es «Libre», aunque el precio venga de Máx, Mín o Moda. Si se vuelve a escribir la tarifa, o se pulsa «Tarifa», el tag vuelve a «T». El tag es informativo: no bloquea nada.                                                                                                                                                                                                                                                                                         |
-| **RN-13** | **Subtotal de línea (algoritmo en céntimos).** El dinero se maneja en céntimos enteros y los porcentajes en centésimas de punto (21 % → 2100); la cantidad facturable va en milésimas (kilos en K, unidades en C y U). Los descuentos porcentuales se aplican **en cascada, juntos y con un único redondeo**; el Dto € se resta después del **total de la línea**, no por unidad. El resultado nunca es negativo:<br>`subtotal = max(0, redondear(precio × cantidadFacturable × (1 − ERP%) × (1 − Dto%)) − Dto€)`<br>El redondeo es a céntimos, mitad hacia arriba. |
+| **RN-09** | **Valores iniciales de una línea:** modo = `defaultSaleMode` del producto, cantidad 1, precio = el de referencia (precio especial, promoción o tarifa; RN-37) con su tag, Dto % = 0, Dto € = 0, `vatRate` = el del producto. La línea guarda también `reference`, `saleModes`, `priceUnit`, `unitsPerBox`, `kgPerUnit`, `specialPrice`, `defaultPromotionId` y `promotions` del producto. |
+| **RN-10** | **Rangos válidos:** cantidad entera de 1 a 100.000; precio ≥ 0; Dto € ≥ 0; Dto % entre 0 y 100. Un valor fuera de rango, decimal en la cantidad o vacío **no se aplica**: el campo vuelve a su último valor válido al salir de él. El precio no se recorta al mínimo: se permite escribirlo y se marca como error (RN-16). Solo se ofrecen los modos de `saleModes`; sin `unitsPerBox` no hay C. Al cambiar de modo se conserva la cantidad y el precio vuelve a la referencia (RN-34). |
+| **RN-11** | **Precios rápidos:** el ojo de la línea (el único que existe: el catálogo no tiene) ofrece Tarifa, Ref. alta, Mín y Moda («Más aceptado»). Al pulsar uno se aplica ese precio y el popover se cierra.                                                                                                                                                                                                                                                                                                                                                                     |
+| **RN-12** | **Tag de precio:** «T», «P» o «E» si el precio es igual, en céntimos, al de referencia de la línea (tarifa, promoción o precio especial). En cualquier otro caso es «Libre», aunque el precio venga de Ref. alta, Mín o Moda. Si se vuelve a escribir el precio de referencia, el tag vuelve a su origen. El tag es informativo: no bloquea nada. |
+| **RN-13** | **Subtotal de línea (algoritmo en céntimos).** El dinero se maneja en céntimos enteros y los porcentajes en centésimas de punto (21 % → 2100); la cantidad facturable va en milésimas (kilos en K, unidades en C y U). El Dto % se aplica antes del Dto €, con un único redondeo; el Dto € se resta después del **total de la línea**, no por unidad. El resultado nunca es negativo:<br>`subtotal = max(0, redondear(precio × cantidadFacturable × (1 − Dto%) − Dto€))`<br>El redondeo es a céntimos, mitad hacia arriba. |
 
 ### 7.4 Descuento general
 
@@ -757,7 +783,7 @@ Funciones puras, sin dependencias de Nuxt, en `domain/BudgetLine.ts` y `domain/b
 
 | Id        | Regla                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **RN-16** | **Mínimo salvo por el Dto ERP por defecto.** El suelo de comparación es `mínimoEfectivo = prices.min × (1 − exento / 100)`, donde `exento = min(Dto ERP aplicado, Dto ERP por defecto del catálogo)`. Una línea está en error si `redondear(baseDeLínea / cantidadFacturable) < mínimoEfectivo`, comparado en céntimos enteros: con mínimo 9,60 € y sin Dto ERP, 9,60 € es válido y 9,59 € no. La comparación es por kg en K y por unidad en C y U. Solo el Dto ERP por defecto puede bajar del mínimo; el Dto %, el Dto € y la parte del descuento general se miden contra ese suelo. Si el comercial sube el Dto ERP por encima del valor del catálogo, el exceso cuenta como descuento normal; si lo baja, solo se exime lo aplicado. El IVA no interviene. |
+| **RN-16** | **Mínimo de la línea.** Una línea está en error si `redondear(baseDeLínea / cantidadFacturable) < mínimoDeLínea`, comparado en céntimos enteros. El `mínimoDeLínea` es el precio especial si lo hay; el precio del tramo de la promoción aplicada (aunque quede por debajo de `prices.min`); o `prices.min`. La comparación es por kg en K y por unidad en C y U. Todos los descuentos (Dto %, Dto € y la parte del general) se miden contra ese suelo. El IVA no interviene. El Dto ERP % ya no existe. |
 | **RN-17** | **Retirada (SPEC 09): la cantidad no se valida contra el stock.**                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | **RN-18** | **Efecto de los errores en la UI:**<br>• **Fila en error:** fondo rojo y subtotal en rojo. Si es por mínimo, el input de precio va en rojo y se muestra «Precio por debajo del mínimo permitido».<br>• **Banner:** «N línea(s) por debajo del precio mínimo permitido», más «No se puede descargar ni enviar el presupuesto hasta corregirlas».<br>• **Descuento general:** si es mayor que 0 y hay líneas bajo el mínimo efectivo, sus inputs se marcan en rojo y aparece «El descuento general está provocando precios bajo mínimo en N línea(s).».<br>• **Total:** en rojo si hay cualquier error; si no, en el color primario.                                                                                                                             |
 | **RN-19** | **Los errores no impiden editar**, pero bloquean Guardar, Ver, Email y PDF. **El servidor revalida RN-16 al guardar** con los precios vigentes (sección 10).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
@@ -777,7 +803,7 @@ Funciones puras, sin dependencias de Nuxt, en `domain/BudgetLine.ts` y `domain/b
 | **RN-23** | La búsqueda (debounce de 300 ms) filtra por número de presupuesto o cliente. El select filtra por estado. Cualquier cambio de filtro vuelve a la página 1. Se muestran 10 presupuestos por página.                                                                                                                                                                                                                                                                                                                                                                                                      |
 | **RN-24** | El estado `active` («En vigor») se pinta en verde (`success`) y `expired` («Caducado») en gris (`neutral`), ambos `subtle`. El filtro envía `active` / `expired`. El estado lo calcula el servidor con `validUntil`.                                                                                                                                                                                                                                                                                                                                                                                    |
 | **RN-25** | La vista previa y el PDF se construyen con el detalle (`GET /budgets/:id` o la respuesta de `POST /budgets`) y usan los importes que trae el servidor (`subtotal`, `generalDiscountShare`, `taxableBase`, `vat` y `summary`) **sin recalcular**. No se revalida el mínimo: el presupuesto ya está hecho.                                                                                                                                                                                                                                                                                                |
-| **RN-26** | **PDF.** A4 horizontal. Cabecera de la página 1 con el logo, los sellos AENOR, «PRESUPUESTO DE VENTA», datos de empresa, número, fecha y validez; card de cliente a la derecha solo con los datos disponibles. Tabla de 12 columnas (`Ref.`, `Descripción`, `M`, `Cajas`, `Unids`, `Kg`, `Precio`, `IVA`, `DTO ERP`, `DTO %`, `DTO €`, `Importe`), precio con 2 decimales y unidad. Pie en todas las páginas con «Página X de Y» y el texto de protección de datos. Páginas 2+ con línea compacta y encabezado de tabla repetido. Nombre de fichero: `presupuesto-pre-2026-0001-{cliente}-{fecha}.pdf`. |
+| **RN-26** | **PDF.** A4 horizontal. Cabecera de la página 1 con el logo, los sellos AENOR, «PRESUPUESTO DE VENTA», datos de empresa, número, fecha y validez; card de cliente a la derecha solo con los datos disponibles. Tabla de 11 columnas (`Ref.`, `Descripción`, `M`, `Cajas`, `Unids`, `Kg`, `Precio`, `IVA`, `DTO %`, `DTO €`, `Importe`), precio con 2 decimales y unidad. Bajo la descripción de una línea con promoción aplicada, «Promoción {código}». Pie en todas las páginas con «Página X de Y» y el texto de protección de datos. Páginas 2+ con línea compacta y encabezado de tabla repetido. Nombre de fichero: `presupuesto-pre-2026-0001-{cliente}-{fecha}.pdf`. |
 | **RN-29** | **Aviso del motivo de bloqueo.** Mientras Guardar, Ver, Email y PDF están desactivados, sobre la barra de acciones se muestra el motivo (los mismos textos que el tooltip, con la prioridad de RN-28) con un icono de información. Desaparece al poder exportar.                                                                                                                                                                                                                                                                                                                                        |
 | **RN-30** | **Carga al abrir un presupuesto del listado.** Al pulsar una fila, el número de esa fila muestra un spinner y queda atenuada, y ninguna fila admite más clics hasta que se abre la vista previa o falla (toast). Evita pedir el PDF dos veces.                                                                                                                                                                                                                                                                                                                                                          |
 | **RN-31** | **Guardar y numerar.** El botón «Guardar» envía `POST /budgets` con cabecera, líneas y descuento general, **sin importes**. Solo se activa con líneas válidas, cliente y comercial. Mientras hay una petición en curso el botón queda desactivado y se ignoran más clics (evita duplicados). El servidor asigna el número `PRE-AAAA-NNNN` y devuelve el detalle completo, que pasa a ser la fuente de Ver, Email y PDF. Guardar muestra un toast con el número.                                                                                                                                         |
@@ -785,11 +811,17 @@ Funciones puras, sin dependencias de Nuxt, en `domain/BudgetLine.ts` y `domain/b
 | **RN-33** | **Rechazo del servidor.** Los errores de `POST /budgets` se tratan por `errorCode` (sección 9). Con `BUDGET_PRODUCT_NOT_QUOTABLE`, `BUDGET_SALE_MODE_NOT_ALLOWED` o `BUDGET_BELOW_MINIMUM_PRICE`, además del toast, las líneas cuyo `productId` está en `context.productIds` se marcan en rojo con el aviso de la propia línea. La marca desaparece al editar o eliminar esa línea.                                                                                                                                                                                                                     |
 | **RN-34** | **Modos de venta.** Cada línea se vende en K (kilos), C (cajas) o U (unidades); el selector solo aparece si `saleModes` tiene más de un modo. La cantidad tecleada es entera: piezas (K), cajas (C) o unidades (U). Cajas, unidades y kilos se calculan con `unitsPerBox` y `kgPerUnit` de la ficha y no se editan: cajas a 2 decimales; unidades y kilos a 3. En K la etiqueta es «Piezas» y se muestra «N piezas ≈ X,XXX kg». Al cambiar de modo se conserva la cantidad y el precio vuelve a la tarifa (tag «T»).                                                                                    |
 | **RN-35** | **Cantidad facturable.** Es la cantidad que multiplica el precio: kilos en K y unidades en C y U. Se calcula en milésimas y el subtotal y el mínimo se comparan con ella (RN-13, RN-16). Si la cantidad facturable es 0, la línea queda en error y no se puede guardar.                                                                                                                                                                                                                                                                                                                                 |
+| **RN-36** | **Catálogo por cliente.** `clientId` se envía solo con un cliente del listado (no con cliente libre ni sin cliente); sin él el catálogo trae las promociones genéricas. Al cambiar el cliente se recarga el catálogo. Si hay líneas, se pide confirmación y, al aceptar, se vacían las líneas y el descuento general; al cancelar se restaura el cliente anterior. |
+| **RN-37** | **Precio de referencia de la línea.** Con precio especial: su `finalPrice`, sin promociones. Si no, la promoción efectiva es `defaultPromotionId` (fija) o la que elija el comercial (o ninguna). Entre los tramos alcanzados se aplica el de menor `price`: `measure: boxes` cuenta cajas (unidades ÷ `unitsPerBox`, en cualquier modo) y `units` cuenta unidades (piezas en K). Sin tramo alcanzado, la tarifa. |
+| **RN-38** | **Precio automático.** Mientras el origen no sea «Libre», el precio sigue a la referencia al cambiar la cantidad. Cambiar el modo o la promoción reinicia el precio a la referencia, también desde «Libre». Teclear un precio distinto de la referencia pasa la línea a «Libre»; la cantidad ya no lo toca. |
+| **RN-39** | **Guardado con promociones.** El `POST` envía `promotionId` por línea (`null` con predeterminada, precio especial o sin promoción). Los 422 `BUDGET_PROMOTION_NOT_APPLICABLE` y `BUDGET_PROMOTION_NOT_DEFAULT` marcan en rojo las líneas de `context.productIds`. |
 | **RN-36** | **Datos del cliente en el PDF.** El detalle solo trae `clientName`; el PDF generado al guardar usa el snapshot del cliente seleccionado (código, NIF, razón social, dirección, teléfono). El PDF abierto desde el listado muestra solo el nombre hasta que el backend añada el cliente al detalle. Nunca se inventan datos ni se buscan por nombre.                                                                                                                                                                                                                                                     |
 
 ---
 
 ## 8. Ejemplos numéricos verificados
+
+> **Nota (SPEC 25):** los ejemplos de esta sección que incluyen un «Dto ERP %» (aceite 5L, chorizo, presupuesto 65/11.472) se calcularon antes de que el ERP lo retirara. Con el algoritmo actual ese porcentaje no existe; un descuento equivalente se introduce como Dto % del comercial y los importes no cambian. Para los casos con precio especial y promoción, ver la sección 5.4 de la guía del backend y la SPEC 25.
 
 Todos se han calculado con la función real `calculateBudgetSummary` de `app/modules/budgets/domain/budgetCalculations.ts` (céntimos, IVA por línea, reparto por mayor resto).
 

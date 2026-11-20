@@ -1,9 +1,11 @@
 import {
   buildBudgetLine,
   calculateBudgetSummary,
+  canChoosePromotion,
   isValidAmount,
   isValidPercent,
   isValidQuantity,
+  resolveLineReference,
   resolvePriceSource,
   type BudgetCatalogProduct,
   type BudgetGeneralDiscount,
@@ -15,7 +17,6 @@ import {
 const LINE_VALIDATORS: Record<BudgetLineEditableField, (value: number) => boolean> = {
   quantity: isValidQuantity,
   price: isValidAmount,
-  erpDiscountPercent: isValidPercent,
   discountPercent: isValidPercent,
   discountAmount: isValidAmount
 }
@@ -59,23 +60,46 @@ export const useBudgetLines = () => {
     lines.value = lines.value.filter((line) => line.productId !== productId)
   }
 
+  // Promoción elegida válida: solo sin precio especial ni predeterminada, y de las vigentes.
+  const isValidPromotionChoice = (line: BudgetLine, promotionId: string | null) =>
+    canChoosePromotion(line) &&
+    (promotionId === null || line.promotions.some((promotion) => promotion.id === promotionId))
+
   const updateLine = (productId: string, patch: BudgetLinePatch) => {
     const line = findLine(productId)
     if (!line) return
 
-    // El modo cambia la unidad del precio: se conserva la cantidad y el precio vuelve a la tarifa.
+    // El modo y la promoción cambian el origen o la unidad del precio: el precio vuelve a la
+    // referencia, también desde «Libre». La cantidad se conserva.
+    let resetPrice = false
     if (
       patch.saleMode &&
       patch.saleMode !== line.saleMode &&
       line.saleModes.includes(patch.saleMode)
     ) {
       line.saleMode = patch.saleMode
-      line.price = line.prices.rate
-      line.priceSource = 'rate'
+      resetPrice = true
+    }
+    if (
+      patch.promotionId !== undefined &&
+      patch.promotionId !== line.promotionId &&
+      isValidPromotionChoice(line, patch.promotionId)
+    ) {
+      line.promotionId = patch.promotionId
+      resetPrice = true
     }
 
-    Object.assign(line, pickValid(patch, LINE_VALIDATORS))
-    line.priceSource = resolvePriceSource(line.price, line.prices.rate)
+    const valid = pickValid(patch, LINE_VALIDATORS)
+    Object.assign(line, valid)
+
+    // Mientras el precio no se haya editado a mano sigue a la referencia (cantidad, tramo).
+    const reference = resolveLineReference(line)
+    if (valid.price !== undefined) {
+      line.priceSource = resolvePriceSource(line.price, reference)
+    } else if (resetPrice || line.priceSource !== 'free') {
+      line.price = reference.price
+      line.priceSource = reference.source
+    }
   }
 
   const reset = () => {

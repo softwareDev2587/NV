@@ -8,6 +8,9 @@ export default {
   BUDGET_BELOW_MINIMUM_PRICE:
     'Alguna línea queda por debajo del precio mínimo permitido. Corrige las líneas marcadas',
   BUDGET_SALE_MODE_NOT_ALLOWED: 'Algunos productos no se pueden vender en el modo elegido',
+  BUDGET_PROMOTION_NOT_APPLICABLE:
+    'La promoción de algunos productos ya no es válida. Vuelve a elegirla',
+  BUDGET_PROMOTION_NOT_DEFAULT: 'Este cliente tiene una promoción fija para algunos productos',
   budgets: {
     list: {
       title: 'Presupuestos',
@@ -62,11 +65,19 @@ export default {
       empty: 'No hay productos que coincidan con la búsqueda',
       add: 'Añadir al presupuesto',
       added: 'Añadido al presupuesto',
-      referenceInline: 'Ref. {reference}'
+      referenceInline: 'Ref. {reference}',
+      newBadge: 'Novedad'
+    },
+    clientChange: {
+      title: 'Cambiar de cliente',
+      description:
+        'Los precios especiales y las promociones dependen del cliente. Si lo cambias se vaciarán las líneas del presupuesto.',
+      confirm: 'Cambiar y vaciar líneas',
+      cancel: 'Cancelar'
     },
     prices: {
       rate: 'Tarifa',
-      max: 'Máximo',
+      max: 'Ref. alta',
       min: 'Mínimo',
       mode: 'Precio moda'
     },
@@ -86,7 +97,6 @@ export default {
         kilos: 'Kilos',
         price: 'Precio',
         vat: 'IVA%',
-        erpDiscount: 'DTO ERP',
         discountPercent: 'Dto %',
         discountAmount: 'Dto €',
         amount: 'Importe',
@@ -104,7 +114,15 @@ export default {
       kilosHint: '≈ {kilos} kg',
       saleModeNotAllowed: 'Este producto no se puede vender en el modo elegido',
       rateTag: 'T',
+      promotionTag: 'P',
+      specialTag: 'E',
       freeTag: 'Libre',
+      specialPrice: 'Precio especial',
+      promotionFixed: 'Promoción {code}',
+      promotionLabel: 'Promoción',
+      promotionNone: 'Sin promoción',
+      promotionNotApplicable: 'La promoción de este producto ya no es válida',
+      promotionNotDefault: 'Este cliente tiene una promoción fija para este producto',
       belowMinimum: 'Precio por debajo del mínimo permitido',
       notQuotable: 'Este producto ya no se puede presupuestar',
       remove: 'Eliminar línea'
@@ -113,7 +131,7 @@ export default {
       show: 'Ver precios ERP',
       title: 'Precios ERP (tiempo real)',
       rate: 'Tarifa',
-      max: 'Máx',
+      max: 'Ref. alta',
       min: 'Mín',
       mode: 'Precio Moda',
       mostAccepted: 'Más aceptado'
@@ -165,6 +183,7 @@ export default {
       },
       pdfTexts: {
         title: 'PRESUPUESTO DE VENTA',
+        promotion: 'Promoción {code}',
         number: 'Presupuesto Nº',
         client: 'Cliente',
         clientCode: 'Código de cliente',

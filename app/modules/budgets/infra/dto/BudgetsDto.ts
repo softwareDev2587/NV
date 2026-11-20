@@ -35,8 +35,13 @@ export type BudgetDetailLineDto = {
   units: number
   kilos: number
   priceUnit: BudgetPriceUnitDto
+  // De dónde salió el precio propuesto al guardar
+  priceSource: 'rate' | 'special' | 'promotion'
+  // Null en presupuestos anteriores
+  referencePrice: number | null
+  // Promoción aplicada (descuento en € por kg o por unidad), o null
+  promotion: { code: string; description: string; discount: number } | null
   price: number
-  erpDiscountPercent: number
   discountPercent: number
   discountAmount: number
   vatRate: number

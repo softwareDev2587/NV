@@ -23,10 +23,10 @@ El documento se puede leer sin los demás: incluye la autenticación, los errore
 Un **presupuesto** se arma con productos del catálogo. Por cada producto, el comercial necesita estos datos del ERP:
 
 - Tarifa.
-- Máximo (referencia; no se valida).
+- Ref. alta (`prices.max`; referencia, no se valida).
 - Mínimo. Nunca se puede vender por debajo de él.
 - Moda, que es el precio que los clientes aceptan más a menudo.
-- Descuento ERP por defecto y tipo de IVA (`vatRate`).
+- Tipo de IVA (`vatRate`), precio especial y promociones del cliente (cambio 18).
 - Modo de venta (K, C, U) y sus datos de ficha (`unitsPerBox`, `kgPerUnit`).
 - Si el producto está en promoción.
 
@@ -53,12 +53,13 @@ Devuelve los productos del catálogo de forma paginada. El frontend los pide con
 | `limit`       | `number` | No (20)     | Tamaño de página                                                                             |
 | `description` | `string` | No          | Coincidencia parcial sobre `description`, sin distinguir mayúsculas ni acentos si es posible |
 | `categoryId`  | `string` | No          | UUID de una categoría (ver sección 3). Se combina con `description` (AND)                    |
+| `clientId`    | `string` | No          | UUID del cliente del presupuesto: añade sus precios especiales y su promoción predeterminada. Solo se envía con un cliente del listado; un cliente inexistente responde `422 BUDGET_CLIENT_NOT_FOUND` |
 
 Cualquier `categoryId` que no sea un UUID responde `400` (por eso no existe la opción «Sin categoría»).
 
 ### Orden
 
-1. Primero los productos con `isPromotion: true`.
+1. Primero los productos con `isPromotion: true` (promoción vigente para el cliente).
 2. Dentro de cada grupo, por `description` en orden ascendente.
 
 El backend aplica este orden. El frontend no reordena, porque perdería la coherencia entre páginas.
@@ -76,10 +77,10 @@ El backend aplica este orden. El frontend no reordena, porque perdería la coher
       "format": "garrafa 5L",
       "packaging": null,
       "categoryId": "9b2a6c1e-4d3f-4a8b-9e7d-1f2c3b4a5d6e",
+      "isNew": false,
       "isPromotion": true,
       "stock": 0,
       "vatRate": 10,
-      "erpDiscount": 10,
       "priceUnit": "kg",
       "saleModes": ["K"],
       "defaultSaleMode": "K",
@@ -98,10 +99,13 @@ El backend aplica este orden. El frontend no reordena, porque perdería la coher
 | `format`          | `string \| null`        | Unidad de venta: «Unidad», «Kg» o «Caja»                                                |
 | `packaging`       | `string \| null`        | **Siempre `null`.** El frontend lo ignora y no muestra empaquetado                      |
 | `categoryId`      | `string \| null`        | UUID de la categoría del producto; `null` si no tiene                                   |
-| `isPromotion`     | `boolean`               | Producto en promoción; condiciona el orden                                              |
+| `isNew`           | `boolean`               | Marca de novedad del ERP                                                                |
+| `isPromotion`     | `boolean`               | Tiene una promoción vigente para el cliente; condiciona el orden. `false` con precio especial |
 | `stock`           | `number`                | Siempre 0. El frontend lo ignora: la cantidad no se valida contra el stock              |
 | `vatRate`         | `number`                | % de IVA del producto (4, 5, 10, 21; hay productos al 0 %). El IVA se calcula por línea |
-| `erpDiscount`     | `number`                | % de descuento ERP por defecto (0–100)                                                  |
+| `specialPrice`    | `{ finalPrice } \| null` | Solo con `clientId`: precio especial vigente; `finalPrice` ya trae los descuentos. Sin promociones |
+| `defaultPromotionId` | `string \| null`     | Solo con `clientId`: promoción que el cliente tiene siempre (se aplica sin elegir)      |
+| `promotions`      | `Promotion[]`           | Promociones vigentes hoy con tramos `{ measure: 'boxes' \| 'units', from, to, price }`   |
 | `priceUnit`       | `'kg' \| 'unit'`        | Unidad de los precios: €/Kg en K y €/Ud en C y U                                        |
 | `saleModes`       | `('K' \| 'C' \| 'U')[]` | Modos en que se puede vender; el primero es el de por defecto                           |
 | `defaultSaleMode` | `'K' \| 'C' \| 'U'`     | Modo con el que se añade la línea                                                       |
@@ -109,7 +113,7 @@ El backend aplica este orden. El frontend no reordena, porque perdería la coher
 | `kgPerUnit`       | `number \| null`        | Kilos por unidad de la ficha; `null` en algunos productos C y U                         |
 | `prices.rate`     | `number`                | Precio de tarifa (precio por defecto de la línea)                                       |
 | `prices.max`      | `number`                | Precio máximo de referencia. Puede ser mayor que la tarifa; no se valida                |
-| `prices.min`      | `number`                | Precio mínimo; solo el Dto ERP por defecto puede dejar el neto por debajo               |
+| `prices.min`      | `number`                | Precio mínimo de catálogo; con precio especial o promoción aplicada el suelo es el suyo |
 | `prices.mode`     | `number`                | Precio moda («más aceptado»)                                                            |
 
 ### Modos de venta
@@ -127,7 +131,7 @@ depende del modo: piezas (K), cajas (C) o unidades (U).
 - Sin `unitsPerBox` no se ofrece el modo C.
 - No se admite media caja: en C la cantidad es entera; en U sí puede quedar una caja incompleta.
 - Redondeos: cajas a 2 decimales; unidades y kilos a 3 (gramos), mitad hacia arriba.
-- El mínimo se compara por kg en K y por unidad en C y U. El Dto ERP por defecto del catálogo rebaja el suelo (`prices.min × (1 − exento / 100)`); el resto de descuentos se miden contra él.
+- El mínimo se compara por kg en K y por unidad en C y U. El suelo de la línea es el precio especial, el precio del tramo de la promoción aplicada (aunque quede por debajo de `prices.min`) o `prices.min`. No hay exención por Dto ERP: ese descuento ya no existe.
 - Los productos K sin `kgPerUnit` no salen del catálogo, porque su importe sería 0.
 
 ### Ejemplo `curl`
@@ -225,8 +229,10 @@ Cabecera del listado más `attention`, `lines` (instantánea: sin `prices` ni `s
       "units": 2,
       "kilos": 2,
       "priceUnit": "unit",
+      "priceSource": "rate",
+      "referencePrice": 22,
+      "promotion": null,
       "price": 22,
-      "erpDiscountPercent": 0,
       "discountPercent": 0,
       "discountAmount": 0,
       "vatRate": 4,
@@ -288,9 +294,9 @@ Guarda el presupuesto. El servidor le asigna el número `PRE-AAAA-NNNN`, calcula
       "saleMode": "U",
       "quantity": 2,
       "price": 22,
-      "erpDiscountPercent": 0,
       "discountPercent": 0,
-      "discountAmount": 0
+      "discountAmount": 0,
+      "promotionId": null
     }
   ],
   "generalDiscount": { "percent": 0, "amount": 0 }
@@ -318,13 +324,15 @@ El `BudgetDetailDto` completo de la sección 4 (`GET /budgets/:id`), con el `num
 | `422`  | `BUDGET_COMMERCIAL_NOT_FOUND`  | El comercial ya no existe                                                                                         |
 | `422`  | `BUDGET_PRODUCT_NOT_QUOTABLE`  | Algún producto ya no se puede presupuestar. `context.productIds` lista cuáles                                     |
 | `422`  | `BUDGET_SALE_MODE_NOT_ALLOWED` | Alguna línea usa un modo que el producto no admite. `context.productIds` lista cuáles                             |
-| `422`  | `BUDGET_BELOW_MINIMUM_PRICE`   | Alguna línea queda bajo el mínimo efectivo (descontado el Dto ERP por defecto). `context.productIds` lista cuáles |
+| `422`  | `BUDGET_BELOW_MINIMUM_PRICE`   | Alguna línea queda bajo el mínimo de la línea (precio especial, precio de la promoción o `prices.min`). `context.productIds` lista cuáles |
+| `422`  | `BUDGET_PROMOTION_NOT_APPLICABLE` | Promoción inexistente, no vigente en la fecha del presupuesto, de otro producto o cliente, o cliente con precio especial. `context.productIds` |
+| `422`  | `BUDGET_PROMOTION_NOT_DEFAULT` | Promoción distinta de la predeterminada del cliente. `context.productIds` |
 
-El servidor **revalida el precio mínimo** con los precios vigentes en el momento de guardar, aplicando la exención del Dto ERP por defecto del catálogo. El frontend marca en rojo las líneas de `context.productIds`.
+El servidor **revalida el precio mínimo** con los precios vigentes en el momento de guardar, con el suelo de cada línea (precio especial, promoción o `prices.min`). El frontend marca en rojo las líneas de `context.productIds`.
 
 ```bash
 curl -X POST -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
-  -d '{"clientId":"3de16714-2f14-48df-b4c7-859744f7a16b","commercialId":"c2","date":"2026-11-08","attention":"","lines":[{"productId":"7","quantity":2,"price":22,"erpDiscountPercent":0,"discountPercent":0,"discountAmount":0}],"generalDiscount":{"percent":0,"amount":0}}' \
+  -d '{"clientId":"3de16714-2f14-48df-b4c7-859744f7a16b","commercialId":"c2","date":"2026-11-08","attention":"","lines":[{"productId":"7","quantity":2,"price":22,"discountPercent":0,"discountAmount":0,"promotionId":null}],"generalDiscount":{"percent":0,"amount":0}}' \
   "$NUXT_PUBLIC_API_BASE/budgets"
 ```
 
@@ -365,10 +373,10 @@ type BudgetCatalogProductDto = {
   format: string | null
   packaging: string | null // siempre null; ignorado por el frontend
   categoryId: string | null
+  isNew: boolean
   isPromotion: boolean
   stock: number // siempre 0; ignorado por el frontend
   vatRate: number // % de IVA del producto
-  erpDiscount: number
   priceUnit: BudgetPriceUnitDto
   saleModes: BudgetSaleModeDto[]
   defaultSaleMode: BudgetSaleModeDto
@@ -421,8 +429,10 @@ type BudgetDetailLineDto = {
   units: number
   kilos: number
   priceUnit: BudgetPriceUnitDto
+  priceSource: 'rate' | 'special' | 'promotion'
+  referencePrice: number | null
+  promotion: { code: string; description: string; discount: number } | null
   price: number
-  erpDiscountPercent: number
   discountPercent: number
   discountAmount: number
   vatRate: number
@@ -460,9 +470,9 @@ type CreateBudgetCommand = {
     saleMode: BudgetSaleModeDto
     quantity: number
     price: number
-    erpDiscountPercent: number
     discountPercent: number
     discountAmount: number
+    promotionId: string | null // null con predeterminada, precio especial o sin promoción
   }[]
   generalDiscount: { percent: number; amount: number }
 }

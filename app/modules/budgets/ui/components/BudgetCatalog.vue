@@ -40,8 +40,9 @@ import { capitalizeWords } from '~/modules/shared/utils/text'
 import type { BudgetCatalogProduct } from '../../domain'
 import { ALL_CATEGORIES } from '../composables/useBudgetCatalog'
 
-defineProps<{
+const props = defineProps<{
   addedProductIds: Set<string>
+  clientId?: string
   readonly?: boolean
 }>()
 
@@ -60,7 +61,7 @@ const {
   fetchCatalog,
   fetchCategories,
   loadMore
-} = useBudgetCatalog()
+} = useBudgetCatalog(() => props.clientId)
 
 const categoryOptions = computed(() => [
   { label: t('budgets.catalog.allCategories'), value: ALL_CATEGORIES },

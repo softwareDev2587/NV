@@ -62,15 +62,8 @@
 
     <td class="px-2 py-2">
       <div class="flex items-center gap-1.5 whitespace-nowrap">
-        <UBadge
-          :color="line.priceSource === 'rate' ? 'neutral' : 'info'"
-          variant="subtle"
-          size="sm"
-          class="uppercase"
-        >
-          {{
-            line.priceSource === 'rate' ? t('budgets.lines.rateTag') : t('budgets.lines.freeTag')
-          }}
+        <UBadge :color="priceTag.color" variant="subtle" size="sm" class="uppercase">
+          {{ priceTag.label }}
         </UBadge>
         <BudgetNumberInput
           :disabled="readonly"
@@ -89,22 +82,30 @@
           @apply="emit('apply-price', $event)"
         />
       </div>
+
+      <div v-if="hasPromotionControl" class="mt-1 flex items-center gap-1.5 whitespace-nowrap">
+        <UBadge v-if="line.specialPrice !== null" color="warning" variant="subtle" size="sm">
+          {{ t('budgets.lines.specialPrice') }}
+        </UBadge>
+        <UBadge v-else-if="fixedPromotion" color="success" variant="subtle" size="sm">
+          {{ t('budgets.lines.promotionFixed', { code: fixedPromotion.code }) }}
+        </UBadge>
+        <USelect
+          v-else
+          :model-value="line.promotionId ?? NO_PROMOTION"
+          :items="promotionOptions"
+          value-key="value"
+          size="xs"
+          class="w-40"
+          :disabled="readonly"
+          :aria-label="t('budgets.lines.promotionLabel')"
+          @update:model-value="onPromotionChange"
+        />
+      </div>
     </td>
 
     <td class="px-2 py-2 text-right whitespace-nowrap">
       <span class="text-muted text-xs">{{ line.vatRate }}%</span>
-    </td>
-
-    <td class="px-2 py-2">
-      <BudgetNumberInput
-        :disabled="readonly"
-        :model-value="line.erpDiscountPercent"
-        :max="100"
-        size="xs"
-        class="w-16"
-        :aria-label="t('budgets.lines.columns.erpDiscount')"
-        @update:model-value="emit('update', { erpDiscountPercent: $event })"
-      />
     </td>
 
     <td class="px-2 py-2">
@@ -154,6 +155,7 @@
 <script setup lang="ts">
 import {
   calculateLineQuantities,
+  canChoosePromotion,
   calculateLineSubtotal,
   type BudgetLine,
   type BudgetLinePatch
@@ -177,11 +179,23 @@ const emit = defineEmits<{
 
 const { t } = useI18n()
 
+// Sin promoción elegida: USelect no admite null ni '' como valor de un ítem
+const NO_PROMOTION = 'none'
+
 const REJECTED_MESSAGES: Record<string, string> = {
   BUDGET_PRODUCT_NOT_QUOTABLE: 'budgets.lines.notQuotable',
   BUDGET_BELOW_MINIMUM_PRICE: 'budgets.lines.belowMinimum',
-  BUDGET_SALE_MODE_NOT_ALLOWED: 'budgets.lines.saleModeNotAllowed'
+  BUDGET_SALE_MODE_NOT_ALLOWED: 'budgets.lines.saleModeNotAllowed',
+  BUDGET_PROMOTION_NOT_APPLICABLE: 'budgets.lines.promotionNotApplicable',
+  BUDGET_PROMOTION_NOT_DEFAULT: 'budgets.lines.promotionNotDefault'
 }
+
+const PRICE_TAGS = {
+  rate: { color: 'neutral', key: 'budgets.lines.rateTag' },
+  promotion: { color: 'success', key: 'budgets.lines.promotionTag' },
+  special: { color: 'warning', key: 'budgets.lines.specialTag' },
+  free: { color: 'info', key: 'budgets.lines.freeTag' }
+} as const
 
 const subtotal = computed(() => calculateLineSubtotal(props.line))
 const quantities = computed(() => calculateLineQuantities(props.line))
@@ -192,9 +206,28 @@ const rejectedMessage = computed(() => {
 })
 const quantityLabel = computed(() => t(`budgets.lines.quantityLabels.${props.line.saleMode}`))
 const priceUnitLabel = computed(() => t(`budgets.lines.priceUnits.${props.line.priceUnit}`))
+const priceTag = computed(() => {
+  const tag = PRICE_TAGS[props.line.priceSource]
+  return { color: tag.color, label: t(tag.key) }
+})
+// Promoción fija del cliente (predeterminada), que no se puede cambiar
+const fixedPromotion = computed(() =>
+  props.line.promotions.find((promotion) => promotion.id === props.line.defaultPromotionId)
+)
+const hasPromotionControl = computed(
+  () => props.line.specialPrice !== null || !!fixedPromotion.value || canChoosePromotion(props.line)
+)
+const promotionOptions = computed(() => [
+  { label: t('budgets.lines.promotionNone'), value: NO_PROMOTION },
+  ...props.line.promotions.map((promotion) => ({ label: promotion.code, value: promotion.id }))
+])
 const saleModeOptions = computed(() =>
   props.line.saleModes.map((mode) => ({ label: mode, value: mode }))
 )
+
+const onPromotionChange = (value: string | number) => {
+  emit('update', { promotionId: value === NO_PROMOTION ? null : String(value) })
+}
 
 const onSaleModeChange = (value: string | number) => {
   if (value === 'K' || value === 'C' || value === 'U') {

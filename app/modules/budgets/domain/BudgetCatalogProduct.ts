@@ -1,4 +1,10 @@
 import type { BudgetCatalogProductDto } from '../infra/dto'
+import {
+  buildBudgetPromotion,
+  buildBudgetSpecialPrice,
+  type BudgetPromotion,
+  type BudgetSpecialPrice
+} from './BudgetPromotion'
 
 export type BudgetSaleMode = 'K' | 'C' | 'U'
 export type BudgetPriceUnit = 'kg' | 'unit'
@@ -17,14 +23,17 @@ export type BudgetCatalogProduct = {
   format: string
   categoryId: string | null
   vatRate: number
+  isNew: boolean
   isPromotion: boolean
-  erpDiscount: number
   priceUnit: BudgetPriceUnit
   saleModes: BudgetSaleMode[]
   defaultSaleMode: BudgetSaleMode
   unitsPerBox: number | null
   kgPerUnit: number | null
   prices: BudgetCatalogPrices
+  specialPrice: BudgetSpecialPrice | null
+  defaultPromotionId: string | null
+  promotions: BudgetPromotion[]
 }
 
 export const buildBudgetCatalogProduct = (dto: BudgetCatalogProductDto): BudgetCatalogProduct => {
@@ -35,8 +44,8 @@ export const buildBudgetCatalogProduct = (dto: BudgetCatalogProductDto): BudgetC
     format: dto.format ?? '',
     categoryId: dto.categoryId,
     vatRate: dto.vatRate,
+    isNew: dto.isNew,
     isPromotion: dto.isPromotion,
-    erpDiscount: dto.erpDiscount,
     priceUnit: dto.priceUnit,
     saleModes: [...dto.saleModes],
     defaultSaleMode: dto.defaultSaleMode,
@@ -47,6 +56,9 @@ export const buildBudgetCatalogProduct = (dto: BudgetCatalogProductDto): BudgetC
       max: dto.prices.max,
       min: dto.prices.min,
       mode: dto.prices.mode
-    }
+    },
+    specialPrice: dto.specialPrice ? buildBudgetSpecialPrice(dto.specialPrice) : null,
+    defaultPromotionId: dto.defaultPromotionId,
+    promotions: dto.promotions.map(buildBudgetPromotion)
   }
 }

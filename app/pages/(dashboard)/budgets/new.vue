@@ -27,6 +27,7 @@
         <div class="grid grid-cols-1 gap-4 lg:grid-cols-[21rem_minmax(0,1fr)]">
           <BudgetCatalog
             :added-product-ids="addedProductIds"
+            :client-id="client?.id"
             :readonly="isSaved"
             @add="addProduct"
           />
@@ -64,6 +65,12 @@
         </div>
       </template>
     </UDashboardPanel>
+
+    <BudgetClientChangeModal
+      v-model:open="clientChangeOpen"
+      @confirm="confirmClientChange"
+      @cancel="cancelClientChange"
+    />
 
     <BudgetPreviewModal
       v-model:blob="previewBlob"
@@ -126,6 +133,17 @@ const { loadingAction, generateBlob, download, sendByEmail } = useBudgetPdf()
 
 const isSaved = computed(() => !!savedBudget.value)
 
+// Cambiar de cliente con líneas pide confirmación y, al aceptar, las vacía.
+const {
+  open: clientChangeOpen,
+  confirm: confirmClientChange,
+  cancel: cancelClientChange
+} = useBudgetClientGuard(
+  client,
+  () => lines.value.length > 0,
+  () => resetLines()
+)
+
 // Con ?from=recommender se consumen una sola vez los productos que dejó el recomendador.
 const { consume: consumePreload } = useBudgetPreload()
 
@@ -187,9 +205,9 @@ const buildCommand = (): CreateBudgetCommand | null => {
       saleMode: line.saleMode,
       quantity: line.quantity,
       price: round2(line.price),
-      erpDiscountPercent: round2(line.erpDiscountPercent),
       discountPercent: round2(line.discountPercent),
-      discountAmount: round2(line.discountAmount)
+      discountAmount: round2(line.discountAmount),
+      promotionId: line.promotionId
     })),
     generalDiscount: {
       percent: round2(generalDiscount.value.percent),
