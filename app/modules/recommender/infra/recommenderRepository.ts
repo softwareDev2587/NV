@@ -32,7 +32,7 @@ export const recommenderRepository = () => {
   ): Promise<Recommendation> => {
     const response = await post<MenuMatchDto>(RECOMMENDER_API_PATHS.menuMatch, command, signal)
 
-    return buildRecommendation(response, analysis)
+    return buildRecommendation(response, analysis, command.context?.target?.product ?? null)
   }
 
   return {
