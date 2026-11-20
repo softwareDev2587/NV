@@ -39,14 +39,33 @@
         :label="t('recommender.actions.cancel')"
         @click="emit('cancel')"
       />
+      <template v-else-if="status === 'questionnaire'">
+        <UButton
+          class="sm:flex-1"
+          block
+          size="xl"
+          icon="i-lucide-sparkles"
+          :label="t('recommender.actions.analyze')"
+          @click="emit('analyze')"
+        />
+        <UButton
+          block
+          size="xl"
+          color="neutral"
+          variant="outline"
+          icon="i-lucide-arrow-left"
+          :label="t('recommender.actions.backToPhotos')"
+          @click="emit('back-to-photos')"
+        />
+      </template>
       <UButton
         v-else
         block
         size="xl"
-        icon="i-lucide-sparkles"
-        :label="t('recommender.actions.analyze')"
+        trailing-icon="i-lucide-arrow-right"
+        :label="t('recommender.actions.continue')"
         :disabled="!hasPhotos"
-        @click="emit('analyze')"
+        @click="emit('continue')"
       />
     </div>
   </div>
@@ -64,6 +83,8 @@ interface Props {
 
 defineProps<Props>()
 const emit = defineEmits<{
+  continue: []
+  'back-to-photos': []
   analyze: []
   cancel: []
   retry: []

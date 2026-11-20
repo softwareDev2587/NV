@@ -3,11 +3,15 @@ import { generateText, Output } from 'ai'
 import { z } from 'zod'
 import { MENU_MATCH_MODEL } from '../../ai/model'
 import { buildMenuMatchPrompt } from '../../ai/prompts/menuMatch'
+import { buildRecommenderContextPrompt } from '../../ai/prompts/recommenderContext'
+import { recommenderContextSchema } from '../../ai/recommenderContextSchema'
 import { BUDGETS_API_PATHS } from '~/modules/budgets/infra/budgetsApiPaths'
 import type { BudgetCatalogDto, BudgetCatalogProductDto } from '~/modules/budgets/infra/dto'
 import { normalizeDishName } from '~/modules/recommender/domain/dishName'
+import { needsPrices } from '~/modules/recommender/domain/RecommenderContext'
 import {
   RECOMMENDER_CATALOG_PAGE_LIMIT,
+  RECOMMENDER_MAX_ALTERNATIVES,
   RECOMMENDER_MAX_CANDIDATES,
   RECOMMENDER_MAX_CATEGORIES,
   RECOMMENDER_MAX_DIRECT,
@@ -33,7 +37,8 @@ const bodySchema = z.object({
     .min(1)
     .max(RECOMMENDER_MAX_DISHES),
   // guid y no uuid: el backend solo exige el formato 8-4-4-4-12, no una versión concreta
-  categoryIds: z.array(z.guid()).min(1).max(RECOMMENDER_MAX_CATEGORIES)
+  categoryIds: z.array(z.guid()).min(1).max(RECOMMENDER_MAX_CATEGORIES),
+  context: recommenderContextSchema
 })
 
 const outputSchema = z.object({
@@ -48,8 +53,16 @@ const outputSchema = z.object({
       productId: z.string(),
       reason: z.string().max(300)
     })
+  ),
+  alternatives: z.array(
+    z.object({
+      productId: z.string(),
+      reason: z.string().max(300)
+    })
   )
 })
+
+const PRICE_UNITS = { kg: 'kg', unit: 'ud' } as const
 
 /**
  * Candidatos de las familias, en su orden de relevancia y con un máximo de 5.000.
@@ -102,7 +115,7 @@ export default defineLazyEventHandler(async () => {
   return defineEventHandler(async (event) => {
     await requireUserSession(event)
 
-    const { cuisine, dishes, categoryIds } = await parseBody(
+    const { cuisine, dishes, categoryIds, context } = await parseBody(
       event,
       bodySchema,
       'Los datos de la carta no son válidos'
@@ -117,7 +130,10 @@ export default defineLazyEventHandler(async () => {
       candidates.set(product.id, product)
     }
 
-    if (!candidates.size) return { direct: [], suggested: [] }
+    if (!candidates.size) return { direct: [], suggested: [], alternatives: [] }
+
+    const target = context?.target?.product?.trim() ?? ''
+    const withPrices = needsPrices(context)
 
     try {
       const { output } = await generateText({
@@ -126,13 +142,21 @@ export default defineLazyEventHandler(async () => {
         system: buildMenuMatchPrompt(
           cuisine,
           dishes,
-          [...candidates.values()].map(({ id, description, format, categoryId }) => ({
-            id,
-            description,
-            format,
-            categoryId
-          })),
-          { maxDirect: RECOMMENDER_MAX_DIRECT, maxSuggested: RECOMMENDER_MAX_SUGGESTED }
+          [...candidates.values()].map(
+            ({ id, description, format, categoryId, prices, priceUnit }) => ({
+              id,
+              description,
+              format,
+              categoryId,
+              ...(withPrices && { price: `${prices.rate}/${PRICE_UNITS[priceUnit]}` })
+            })
+          ),
+          {
+            maxDirect: RECOMMENDER_MAX_DIRECT,
+            maxSuggested: RECOMMENDER_MAX_SUGGESTED,
+            maxAlternatives: RECOMMENDER_MAX_ALTERNATIVES
+          },
+          { text: buildRecommenderContextPrompt(context), target }
         ),
         messages: [{ role: 'user', content: 'Elige los productos para esta carta.' }],
         maxOutputTokens: 16384,
@@ -169,6 +193,9 @@ export default defineLazyEventHandler(async () => {
         ...new Set(names.map(findDish).filter((name): name is string => !!name))
       ]
 
+      // Las alternativas se reservan primero: no se repiten en directos ni sugeridos.
+      // Sin producto objetivo no hay alternativas, diga lo que diga el modelo.
+      const alternatives = target ? take(output.alternatives, RECOMMENDER_MAX_ALTERNATIVES) : []
       const direct = take(output.direct, RECOMMENDER_MAX_DIRECT)
       const suggested = take(output.suggested, RECOMMENDER_MAX_SUGGESTED)
 
@@ -178,6 +205,10 @@ export default defineLazyEventHandler(async () => {
           dishes: knownDishes(item.dishes)
         })),
         suggested: suggested.map((item) => ({
+          product: candidates.get(item.productId)!,
+          reason: item.reason
+        })),
+        alternatives: alternatives.map((item) => ({
           product: candidates.get(item.productId)!,
           reason: item.reason
         }))

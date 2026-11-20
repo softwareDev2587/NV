@@ -17,10 +17,14 @@
               v-if="status === 'done' && recommendation"
               :recommendation="recommendation"
               :selected-ids="selectedIds"
+              :context="context"
               @toggle="toggleSelection"
               @select-all="selectAll"
               @deselect-all="deselectAll"
+              @edit-context="editContext"
             />
+
+            <RecommenderQuestionnaire v-else-if="status === 'questionnaire'" v-model="context" />
 
             <UEmpty
               v-else-if="status === 'notMenu'"
@@ -80,6 +84,8 @@
           :has-photos="photos.length > 0"
           :analyzing="analyzing"
           :selected-count="selectedProducts.length"
+          @continue="goToQuestionnaire"
+          @back-to-photos="backToPhotos"
           @analyze="analyze"
           @cancel="cancel"
           @retry="retry"
@@ -113,6 +119,7 @@ const {
   recommendation,
   selectedIds,
   selectedProducts,
+  context,
   analyzing,
   canAddPhotos,
   canEditPhotos,
@@ -125,6 +132,8 @@ const {
   toggleSelection,
   selectAll,
   deselectAll,
+  goToQuestionnaire,
+  editContext,
   backToPhotos,
   reset,
   createBudget

@@ -13,3 +13,7 @@ export const RECOMMENDER_TAG_MAX = 40
 export const RECOMMENDER_MAX_DISHES = 200
 // Espera máxima al modelo en las rutas de IA del recomendador
 export const RECOMMENDER_MODEL_TIMEOUT_MS = 60_000
+// Cuestionario de contexto (SPEC 26)
+export const RECOMMENDER_MAX_PRIORITIES = 2
+export const RECOMMENDER_MAX_ALTERNATIVES = 5
+export const RECOMMENDER_MAX_COVERS = 5000

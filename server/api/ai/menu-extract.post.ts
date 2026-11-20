@@ -2,6 +2,8 @@ import { generateText, Output } from 'ai'
 import { z } from 'zod'
 import { MENU_EXTRACT_MODEL } from '../../ai/model'
 import { buildMenuExtractPrompt } from '../../ai/prompts/menuExtract'
+import { buildRecommenderContextPrompt } from '../../ai/prompts/recommenderContext'
+import { recommenderContextSchema } from '../../ai/recommenderContextSchema'
 import { BUDGETS_API_PATHS } from '~/modules/budgets/infra/budgetsApiPaths'
 import {
   RECOMMENDER_MAX_CATEGORIES,
@@ -33,7 +35,8 @@ const bodySchema = z
         })
       )
       .min(1)
-      .max(6)
+      .max(6),
+    context: recommenderContextSchema
   })
   .superRefine(({ images }, context) => {
     let total = 0
@@ -77,7 +80,7 @@ export default defineLazyEventHandler(async () => {
   return defineEventHandler(async (event) => {
     await requireUserSession(event)
 
-    const { images } = await parseBody(event, bodySchema, 'Las imágenes no son válidas')
+    const { images, context } = await parseBody(event, bodySchema, 'Las imágenes no son válidas')
 
     const clientClosed = getRequestAbortSignal(event)
 
@@ -90,10 +93,11 @@ export default defineLazyEventHandler(async () => {
       const { output } = await generateText({
         model: openrouter.chat(MENU_EXTRACT_MODEL, { reasoning: { effort: 'none' } }),
         output: Output.object({ schema: outputSchema }),
-        system: buildMenuExtractPrompt(categories, {
-          maxCategories: RECOMMENDER_MAX_CATEGORIES,
-          maxTags: RECOMMENDER_MAX_TAGS
-        }),
+        system: buildMenuExtractPrompt(
+          categories,
+          { maxCategories: RECOMMENDER_MAX_CATEGORIES, maxTags: RECOMMENDER_MAX_TAGS },
+          buildRecommenderContextPrompt(context)
+        ),
         messages: [
           {
             role: 'user',

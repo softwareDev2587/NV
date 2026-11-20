@@ -24,17 +24,43 @@
     </ul>
 
     <p class="text-muted text-sm tabular-nums">{{ stats }}</p>
+
+    <div
+      v-if="contextSummary"
+      class="border-default flex flex-col items-start gap-1 border-t pt-3 text-sm sm:flex-row sm:items-center sm:gap-3"
+    >
+      <p class="text-default min-w-0 text-pretty sm:flex-1">
+        <span class="text-muted">{{ t('recommender.result.context') }}</span>
+        {{ contextSummary }}
+      </p>
+      <UButton
+        size="sm"
+        color="primary"
+        variant="link"
+        icon="i-lucide-pencil"
+        class="shrink-0 px-0"
+        :label="t('recommender.result.editContext')"
+        @click="emit('edit-context')"
+      />
+    </div>
   </section>
 </template>
 
 <script setup lang="ts">
-import { groupDishesBySection, type Recommendation } from '../../domain'
+import {
+  answeredQuestions,
+  groupDishesBySection,
+  type Recommendation,
+  type RecommenderContext
+} from '../../domain'
 
 interface Props {
   recommendation: Recommendation
+  context: RecommenderContext
 }
 
 const props = defineProps<Props>()
+const emit = defineEmits<{ 'edit-context': [] }>()
 
 const { t } = useI18n()
 
@@ -47,5 +73,20 @@ const stats = computed(() => {
     t('recommender.result.stats.sections', { n: sections }, sections),
     t('recommender.result.stats.products', { n: products }, products)
   ].join(' · ')
+})
+
+// Prioridades, tipo de producto y producto objetivo; si solo hay otras respuestas, cuántas hay
+const contextSummary = computed(() => {
+  const answered = answeredQuestions(props.context)
+  if (!answered) return ''
+  const { priorities, productState, target } = props.context
+  const parts = [
+    ...priorities.map((priority) => t(`recommender.questionnaire.priorities.options.${priority}`)),
+    productState ? t(`recommender.questionnaire.productState.options.${productState}`) : '',
+    target.product.trim()
+  ].filter(Boolean)
+  return parts.length
+    ? parts.join(' · ')
+    : t('recommender.questionnaire.answeredCount', { n: answered })
 })
 </script>
