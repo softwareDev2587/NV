@@ -61,8 +61,8 @@ export type BudgetPdfTexts = {
   validUntil: string
   attention: string
   page: (current: number, total: number) => string
-  // «Promoción 8825»: bajo la descripción de una línea con promoción aplicada
-  promotion: (code: string) => string
+  // «Promoción PROMOCIONES VENTAS POR CAJA»: bajo la descripción de una línea con promoción aplicada
+  promotion: (name: string) => string
   currency: string
   validityNote: string
   priceUnits: Record<BudgetPriceUnit, string>
@@ -284,12 +284,12 @@ const buildLineRow = (line: BudgetDocumentLine, texts: BudgetPdfTexts): TableCel
 
   return [
     cell(line.reference),
-    line.promotionCode
+    line.promotionName
       ? {
           stack: [
             { text: line.description },
             {
-              text: texts.promotion(line.promotionCode),
+              text: texts.promotion(line.promotionName),
               fontSize: 6.5,
               color: BUDGET_PDF_MUTED_COLOR
             }

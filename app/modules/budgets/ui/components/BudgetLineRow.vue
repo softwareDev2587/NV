@@ -89,16 +89,18 @@
             {{ t('budgets.lines.specialPrice') }}
           </UBadge>
         </UTooltip>
-        <UBadge v-else-if="fixedPromotion" color="success" variant="subtle" size="sm">
-          {{ t('budgets.lines.promotionFixed', { code: fixedPromotion.code }) }}
-        </UBadge>
+        <UTooltip v-else-if="fixedPromotion" :text="fixedPromotionLabel">
+          <UBadge color="success" variant="subtle" size="sm" class="max-w-48">
+            <span class="truncate">{{ fixedPromotionLabel }}</span>
+          </UBadge>
+        </UTooltip>
         <USelect
           v-else
           :model-value="line.promotionId ?? NO_PROMOTION"
           :items="promotionOptions"
           value-key="value"
           size="xs"
-          class="w-40"
+          class="w-56"
           :disabled="readonly"
           :aria-label="t('budgets.lines.promotionLabel')"
           @update:model-value="onPromotionChange"
@@ -216,6 +218,11 @@ const priceTag = computed(() => {
 const fixedPromotion = computed(() =>
   props.line.promotions.find((promotion) => promotion.id === props.line.defaultPromotionId)
 )
+const fixedPromotionLabel = computed(() =>
+  fixedPromotion.value
+    ? t('budgets.lines.promotionFixed', { name: fixedPromotion.value.description })
+    : ''
+)
 const hasPromotionControl = computed(
   () => props.line.specialPrice !== null || !!fixedPromotion.value || canChoosePromotion(props.line)
 )
@@ -247,7 +254,10 @@ const specialPriceDetail = computed(() => {
 })
 const promotionOptions = computed(() => [
   { label: t('budgets.lines.promotionNone'), value: NO_PROMOTION },
-  ...props.line.promotions.map((promotion) => ({ label: promotion.code, value: promotion.id }))
+  ...props.line.promotions.map((promotion) => ({
+    label: promotion.description,
+    value: promotion.id
+  }))
 ])
 const saleModeOptions = computed(() =>
   props.line.saleModes.map((mode) => ({ label: mode, value: mode }))

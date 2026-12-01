@@ -122,7 +122,7 @@ export default {
       specialPriceAgreed: 'Precio pactado {price}',
       specialPriceDiscount: '− {discount}',
       specialPriceResult: '= {price}',
-      promotionFixed: 'Promoción {code}',
+      promotionFixed: 'Promoción {name}',
       promotionLabel: 'Promoción',
       promotionNone: 'Sin promoción',
       promotionNotApplicable: 'La promoción de este producto ya no es válida',
@@ -187,7 +187,7 @@ export default {
       },
       pdfTexts: {
         title: 'PRESUPUESTO DE VENTA',
-        promotion: 'Promoción {code}',
+        promotion: 'Promoción {name}',
         number: 'Presupuesto Nº',
         client: 'Cliente',
         clientCode: 'Código de cliente',

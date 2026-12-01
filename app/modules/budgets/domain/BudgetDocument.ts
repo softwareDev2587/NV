@@ -26,8 +26,8 @@ export type BudgetDocumentLine = {
   kilos: number
   priceUnit: BudgetPriceUnit
   price: number
-  // Código de la promoción aplicada, o null
-  promotionCode: string | null
+  // Nombre de la promoción aplicada, o null
+  promotionName: string | null
   discountPercent: number
   discountAmount: number
   vatRate: number
@@ -84,7 +84,7 @@ export const buildBudgetDocumentFromDetail = (
     kilos: line.kilos,
     priceUnit: line.priceUnit,
     price: line.price,
-    promotionCode: line.promotion?.code ?? null,
+    promotionName: line.promotion?.description ?? null,
     discountPercent: line.discountPercent,
     discountAmount: line.discountAmount,
     vatRate: line.vatRate,
