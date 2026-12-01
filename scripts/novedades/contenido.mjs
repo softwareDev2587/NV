@@ -49,7 +49,7 @@ const pdfPresupuesto = [
   {
     icon: 'table-2',
     title: 'Todas las columnas del ERP',
-    text: 'Ref., Descripción, M, Cajas, Unids, Kilos, Precio, IVA %, Dto ERP %, Dto %, Dto € e Importe. La cabecera se repite en cada página.'
+    text: 'Ref., Descripción, M, Cajas, Unids, Kilos, Precio, IVA %, Dto %, Dto € e Importe. La cabecera se repite en cada página.'
   },
   {
     icon: 'file-check-2',
@@ -111,6 +111,82 @@ const recomendador = [
   }
 ]
 
+const contextoCliente = [
+  {
+    icon: 'clipboard-list',
+    title: 'Cuestionario opcional',
+    text: 'Tras las fotos aparece un paso nuevo, «Contexto del cliente», con seis preguntas. Todas son opcionales: se puede analizar la carta sin responder ninguna.'
+  },
+  {
+    icon: 'circle-help',
+    title: 'Seis preguntas de la visita',
+    text: 'Cómo elabora, qué quiere mejorar, volumen y servicio, almacenamiento y equipos, el producto que quiere cambiar y si prefiere fresco o congelado.'
+  },
+  {
+    icon: 'target',
+    title: 'Recomendaciones más afinadas',
+    text: 'Las respuestas orientan la elección de familias y productos. Si importa el coste por ración, el análisis también tiene en cuenta la tarifa de los productos.'
+  },
+  {
+    icon: 'repeat-2',
+    title: 'Alternativas a un producto',
+    text: 'Si el cliente quiere cambiar un producto, aparece el bloque «Alternativas para…» con hasta 5 propuestas y el motivo de cada una, desmarcadas para elegir.'
+  },
+  {
+    icon: 'file-text',
+    title: 'Contexto a la vista',
+    text: 'En el análisis de la carta se resume el contexto usado y el enlace «Editar contexto» permite volver al cuestionario para ajustar las respuestas y repetir.'
+  },
+  {
+    icon: 'history',
+    title: 'Respuestas conservadas',
+    text: 'Las respuestas se mantienen al volver a las fotos, cancelar o reintentar, y se borran al empezar una carta nueva o salir de la página.'
+  }
+]
+
+const preciosPromociones = [
+  {
+    icon: 'badge-percent',
+    title: 'Precio especial del cliente',
+    text: 'Si el cliente tiene un precio pactado, la línea lo propone automáticamente y lo indica con la etiqueta «Precio especial», sin selector de promoción.'
+  },
+  {
+    icon: 'info',
+    title: 'De dónde sale el precio',
+    text: 'Al pasar el ratón por «Precio especial» se ve el desglose: tarifa menos descuento, o precio pactado con sus descuentos, hasta llegar al precio final.'
+  },
+  {
+    icon: 'gift',
+    title: 'Promociones por cantidad',
+    text: 'Los productos con promoción vigente permiten elegirla en la propia línea. El precio baja al alcanzar el tramo de cajas o unidades de la promoción.'
+  },
+  {
+    icon: 'calculator',
+    title: 'Precio que sigue la cantidad',
+    text: 'Mientras no se edite a mano, el precio se recalcula al cambiar la cantidad, el modo de venta o la promoción. Si se teclea otro precio, queda como libre.'
+  },
+  {
+    icon: 'shield-check',
+    title: 'Mínimo según el precio aplicado',
+    text: 'El precio mínimo protegido acompaña al precio especial o al de la promoción, de modo que una promoción válida no se marca como bajo mínimo.'
+  },
+  {
+    icon: 'tags',
+    title: 'Origen del precio en la línea',
+    text: 'Una etiqueta indica si el precio es de tarifa (T), de promoción (P), especial (E) o libre, para ver de un vistazo qué se está ofreciendo.'
+  },
+  {
+    icon: 'user-round-cog',
+    title: 'Cambio de cliente con aviso',
+    text: 'Si se cambia el cliente con líneas ya añadidas, un aviso pide confirmar: al aceptar se vacían las líneas y se cargan los precios del nuevo cliente.'
+  },
+  {
+    icon: 'ticket-percent',
+    title: 'Promoción en el PDF',
+    text: 'Bajo la descripción de cada línea con promoción, el PDF indica «Promoción» y su código, para que el cliente vea qué condición se le ha aplicado.'
+  }
+]
+
 const mejoras = [
   {
     icon: 'panel-left',
@@ -136,6 +212,21 @@ const mejoras = [
     icon: 'handshake',
     title: 'Gestión Comercial para administradores',
     text: 'Los administradores pueden entrar también a Gestión Comercial, además de los comerciales.'
+  },
+  {
+    icon: 'circle-fading-plus',
+    title: 'Insignia «Novedad»',
+    text: 'Los productos nuevos del catálogo se distinguen con una insignia «Novedad» en el listado.'
+  },
+  {
+    icon: 'arrow-up-to-line',
+    title: '«Ref. alta» en los precios',
+    text: 'En el desglose de precios, la etiqueta «Máx» pasa a llamarse «Ref. alta», que describe mejor ese dato.'
+  },
+  {
+    icon: 'circle-minus',
+    title: 'Sin Dto ERP %',
+    text: 'El descuento «Dto ERP %» desaparece del formulario y del PDF porque el ERP no lo aplica. El subtotal usa solo el descuento en % y en euros.'
   }
 ]
 
@@ -143,7 +234,7 @@ export const PORTADA = {
   eyebrow: 'Novedades desde el último informe',
   title: 'Novedades y mejoras',
   intro:
-    'Lo nuevo desde el último informe: el recomendador de productos a partir de la carta del restaurante, los presupuestos con modos de venta y el PDF renovado, además de varios ajustes.'
+    'Lo nuevo desde el último informe: el recomendador de productos a partir de la carta, con su cuestionario de contexto y alternativas; los presupuestos con modos de venta, precios especiales y promociones, y el PDF renovado.'
 }
 
 export const SECCIONES = [
@@ -153,6 +244,13 @@ export const SECCIONES = [
     title: 'Recomendador de productos',
     subtitle: 'De la carta del restaurante a una propuesta de productos para el presupuesto.',
     cards: recomendador
+  },
+  {
+    pageBreak: true,
+    icon: 'clipboard-list',
+    title: 'Recomendador: contexto del cliente',
+    subtitle: 'Un cuestionario breve para recomendar mejor y proponer alternativas.',
+    cards: contextoCliente
   },
   {
     pageBreak: true,
@@ -167,6 +265,13 @@ export const SECCIONES = [
     subtitle:
       'Un documento con la cabecera de empresa, el cliente y el pie legal en todas las páginas.',
     cards: pdfPresupuesto
+  },
+  {
+    pageBreak: true,
+    icon: 'badge-percent',
+    title: 'Presupuestos: precios y promociones',
+    subtitle: 'El precio de cada línea tiene en cuenta al cliente, la cantidad y las promociones.',
+    cards: preciosPromociones
   },
   {
     pageBreak: true,

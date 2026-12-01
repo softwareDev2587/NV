@@ -4,7 +4,31 @@ Traza de lo que lleva cada informe de novedades para el cliente. Antes de prepar
 
 Los informes se guardan en esta carpeta como `Informe-nyv-AAAA-MM-DD.pdf`. El contenido de cada uno estaba en `scripts/novedades/contenido.mjs` en el momento de generarlo; el de los informes anteriores se recupera con `git show <commit>:scripts/novedades/contenido.mjs`.
 
-**Punto de partida del siguiente informe:** commit `405fe57` (informe 2). Las novedades nuevas son las posteriores a ese commit.
+**Punto de partida del siguiente informe:** commit `9d05fff` (informe 3). Las novedades nuevas son las posteriores a ese commit.
+
+---
+
+## Informe 3 — 2026-11-20
+
+- **Archivo:** `Informe-nyv-2026-11-20.pdf` (también en `Test-nv/`, junto al informe anterior).
+- **Cubre:** hasta el commit `9d05fff` (SPEC 25 y SPEC 26). A petición del cliente, **mantiene el contenido del informe 2** (`Novedades-NV-solo-novedades.pdf`) y le suma lo nuevo; no es solo el incremental.
+- **Specs incluidas:** 25 y 26, más lo del informe 2.
+
+### Incluido
+
+| Sección                                     | Tarjetas                                                                                                                                                                                                                              |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Recomendador: contexto del cliente (nuevo)  | Cuestionario opcional · Seis preguntas de la visita · Recomendaciones más afinadas · Alternativas a un producto · Contexto a la vista · Respuestas conservadas                                                                        |
+| Presupuestos: precios y promociones (nuevo) | Precio especial del cliente · De dónde sale el precio · Promociones por cantidad · Precio que sigue la cantidad · Mínimo según el precio aplicado · Origen del precio en la línea · Cambio de cliente con aviso · Promoción en el PDF |
+| Mejoras y ajustes (ampliada)                | Insignia «Novedad» · «Ref. alta» en los precios · Sin Dto ERP %                                                                                                                                                                       |
+| Resto de secciones                          | Igual que el informe 2; la tarjeta «Todas las columnas del ERP» ya no menciona Dto ERP %.                                                                                                                                             |
+
+### Excluido a propósito
+
+- Cliente libre en el presupuesto: sigue rechazado por el backend (ver informe 2).
+- Precio especial en el PDF y reaplicar promociones al cambiar de cliente: fuera de alcance de la SPEC 25.
+- Filtro por fresco/congelado, alérgenos u origen: el recomendador solo orienta al modelo (SPEC 26).
+- Commit de enlaces simbólicos de skills y demás cambios internos.
 
 ---
 
